@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="id">
+<head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="theme-color" content="#1E3A5F">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bel Sekolah IT Arisa</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+/* Layout: panel kontrol bel — jam besar di atas, kartu suara, jadwal; gaya kertas & tinta seperti aplikasi Arisa lain */
+:root{
+  --paper:#F6F4EE; --sheet:#FFFFFF; --ink:#1E3A5F; --ink-soft:#5A7190; --line:#D7DCE3; --field:#FFFFFF;
+  --accent:#0066CC; --accent-soft:#E3EEFA; --gold:#F6B92B; --gold-soft:#FFF1CC; --ok:#24965F; --ok-soft:#DDF3E7;
+  --bad:#C8372D; --bad-soft:#FBE3E0; --shadow:#1E3A5F;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111C29; --sheet:#16233A; --ink:#E9EFF6; --ink-soft:#9DB0C7; --line:#2A3B52; --field:#0F1A2B;
+  --accent:#5AA8F5; --accent-soft:#1A3150; --gold:#F7C548; --gold-soft:#3A3220; --ok:#45C486; --ok-soft:#173527;
+  --bad:#F06B5F; --bad-soft:#3D2023; --shadow:#05090F; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:42px;height:45px;flex:none}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,5vw,28px);line-height:1;margin:0}
+.brand h1 span{color:var(--bad)}
+.brand p{margin:3px 0 0;font-size:13px;color:var(--ink-soft);font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;white-space:nowrap;background:var(--sheet)}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--ink-soft);font-style:normal}
+.pill.on{background:var(--ok-soft)} .pill.on i{background:var(--ok)}
+.card{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--shadow);padding:16px}
+/* jam */
+.clock{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.clock .time{font-family:var(--f-display);font-weight:800;font-size:clamp(52px,14vw,96px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.clock .time small{font-size:.42em;color:var(--ink-soft);margin-left:4px}
+.clock .date{font-weight:800;color:var(--ink-soft);font-size:15px;margin-top:4px}
+.next{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:2px dashed var(--ink-soft);border-radius:10px;padding:10px 12px}
+.next .ic{font-size:30px;line-height:1}
+.next b{display:block;font-family:var(--f-display);font-size:20px;line-height:1.15}
+.next span{font-size:14px;font-weight:700;color:var(--ink-soft)}
+.next.off{background:var(--paper)}
+/* sedang diputar */
+.now{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 14px;box-shadow:4px 4px 0 var(--gold)}
+.now .eq{display:flex;gap:3px;align-items:flex-end;height:26px;flex:none}
+.now .eq i{width:5px;background:var(--gold);border-radius:2px;animation:eq .9s ease-in-out infinite}
+.now .eq i:nth-child(2){animation-delay:.2s}.now .eq i:nth-child(3){animation-delay:.4s}.now .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:6px}50%{height:26px}}
+.now .meta{flex:1;min-width:0}
+.now b{display:block;font-family:var(--f-display);font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+.now .bar i{display:block;height:100%;background:var(--gold);width:0}
+.now small{font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.stop{flex:none;background:var(--bad);color:#fff;border:2px solid #fff;border-radius:10px;padding:10px 16px;font-weight:800;font-size:16px}
+/* tab */
+.tabs{display:flex;gap:6px;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;padding:4px;box-shadow:3px 3px 0 var(--shadow)}
+.tabs button{flex:1;border:0;background:none;border-radius:8px;padding:9px 6px;font-weight:800;font-size:15px;color:var(--ink-soft)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+/* kartu suara */
+.sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.snd{display:flex;flex-direction:column;gap:10px;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--shadow);padding:14px}
+.snd .top{display:flex;align-items:center;gap:12px}
+.snd .ic{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:32px;border:2px solid var(--ink);background:var(--c,var(--gold-soft))}
+.snd b{display:block;font-family:var(--f-display);font-size:21px;line-height:1.15}
+.snd small{color:var(--ink-soft);font-weight:700}
+.snd .acts{display:flex;gap:8px}
+.play{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ok);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px;font-weight:800;font-size:17px;box-shadow:2px 2px 0 var(--shadow)}
+.play.playing{background:var(--bad)}
+.play:active,.btn:active{transform:translate(2px,2px);box-shadow:none}
+.more{flex:none;width:48px;border:2px solid var(--ink);background:var(--sheet);border-radius:10px;font-weight:800;font-size:18px}
+.snd.add{border-style:dashed;box-shadow:none;align-items:center;justify-content:center;text-align:center;color:var(--ink-soft);min-height:150px;font-weight:800}
+.snd.add .ic{background:var(--paper)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--sheet);border:2px solid var(--ink);border-radius:10px;padding:9px 14px;font-weight:800;font-size:15px;box-shadow:2px 2px 0 var(--shadow);white-space:nowrap}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.danger{color:var(--bad);border-color:var(--bad);box-shadow:2px 2px 0 var(--bad)}
+.btn.ghost{box-shadow:none;border-color:var(--line)}
+/* jadwal */
+.master{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.master b{font-family:var(--f-display);font-size:20px;display:block;line-height:1.2}
+.master small{color:var(--ink-soft);font-weight:700}
+.tog{flex:none;width:58px;height:34px;border-radius:999px;background:#9AA7B8;border:2px solid var(--ink);position:relative;transition:background .15s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:transform .15s}
+.tog[aria-checked="true"]{background:var(--ok)}
+.tog[aria-checked="true"]::after{transform:translateX(24px)}
+.tog.sm{width:48px;height:28px}.tog.sm::after{width:18px;height:18px}.tog.sm[aria-checked="true"]::after{transform:translateX(20px)}
+.daytabs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--field);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--sheet)}
+.row.off{opacity:.55}
+.row.next-row{background:var(--gold-soft)}
+.row .t{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.row .m{min-width:0}
+.row .m b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.row .m small{display:block;color:var(--ink-soft);font-weight:700;font-size:13px}
+.row .d{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.row .d i{font-style:normal;font-size:11px;font-weight:800;width:22px;height:20px;border-radius:5px;display:grid;place-items:center;background:var(--paper);color:var(--ink-soft);border:1px solid var(--line)}
+.row .d i.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row .r{display:flex;align-items:center;gap:8px}
+.edit{border:2px solid var(--line);background:var(--field);border-radius:8px;width:40px;height:36px;font-weight:800}
+.empty{color:var(--ink-soft);text-align:center;padding:18px 8px;font-size:14px}
+.hint{font-size:13px;color:var(--ink-soft);font-weight:700;margin:0}
+/* formulir */
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f>span{font-weight:800;font-size:14px}
+.f input,.f select{border:2px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--field);width:100%;min-width:0}
+.f input[type=time]{font-family:var(--f-display);font-size:26px;font-weight:800;padding:4px 10px}
+.f input[type=range]{padding:0;border:0}
+.f input:focus,.f select:focus{border-color:var(--accent);outline:none}
+.perm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.perm b{display:block;font-size:15px}.perm small{display:block;color:var(--ink-soft);font-weight:700;font-size:13px}
+.perm .st{font-weight:800;font-size:13px;white-space:nowrap}.perm .st.ok{color:var(--ok)}.perm .st.no{color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:0}
+.modal .sheet{background:var(--sheet);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;border:2px solid var(--ink);border-bottom:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.modal h3{margin:0 0 12px;font-family:var(--f-display);font-size:22px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+@media (min-width:640px){.modal{align-items:center;padding:16px}.modal .sheet{border-radius:16px;border-bottom:2px solid var(--ink)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;z-index:40;max-width:90vw;text-align:center}
+.toast.err{background:var(--bad);color:#fff}
+.warn{background:var(--bad-soft);border:2px solid var(--bad);border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px}
+@media (max-width:520px){.row{gap:8px;padding:9px 10px}.row .d{gap:2px}.row .d i{width:19px;height:19px;font-size:10px}.clock{grid-template-columns:1fr}.clock .pill{justify-self:start}.row .t{font-size:24px}.now{flex-wrap:wrap}.now .stop{width:100%}}
+@media (prefers-reduced-motion:reduce){.now .eq i{animation:none;height:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="logo.png" alt=""><div><h1>Bel Sekolah <span>IT Arisa</span></h1><p>Bel masuk · istirahat · Indonesia Raya</p></div></div>
+  </header>
+
+  <section class="card clock">
+    <div><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+    <span class="pill" id="autoPill"><i></i><span>Bel otomatis</span></span>
+    <div class="next" id="next"></div>
+  </section>
+
+  <div class="now" id="now" hidden>
+    <div class="eq"><i></i><i></i><i></i><i></i></div>
+    <div class="meta"><b id="nowName"></b><div class="bar"><i id="nowBar"></i></div><small id="nowTime"></small></div>
+    <button class="stop" id="stopBtn" type="button">■ Hentikan</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="bel" aria-selected="true">Bel</button>
+    <button type="button" role="tab" data-tab="jadwal" aria-selected="false">Jadwal</button>
+    <button type="button" role="tab" data-tab="atur" aria-selected="false">Pengaturan</button>
+  </div>
+
+  <main id="bel">
+    <div class="sounds" id="sounds"></div>
+    <input type="file" id="fileIn" accept="audio/*" hidden>
+  </main>
+
+  <main id="jadwal" hidden>
+    <section class="card master">
+      <div><b>Bel otomatis</b><small id="masterTxt"></small></div>
+      <button class="tog" id="masterTog" type="button" role="switch" aria-checked="false" aria-label="Bel otomatis"></button>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="daytabs" id="dayFilter"></div>
+        <button class="btn primary" id="addBtn" type="button">+ Tambah jadwal</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+
+  <main id="atur" hidden>
+    <section class="card">
+      <h3 style="margin:0 0 10px;font-family:var(--f-display);font-size:20px">Suara</h3>
+      <label class="f"><span>Volume bel: <b id="volTxt"></b></span><input type="range" id="vol" min="10" max="100" step="5"></label>
+      <p class="hint" id="volHint">Volume HP diatur ke angka ini setiap kali bel berbunyi, supaya tidak terlewat karena volume kecil.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="testBtn" type="button">⏱ Uji bel otomatis (1 menit lagi)</button>
+      </div>
+    </section>
+    <section class="card" style="margin-top:16px" id="permCard" hidden>
+      <h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:20px">Agar bel selalu berbunyi</h3>
+      <p class="hint">Bel tetap berbunyi walau layar mati atau aplikasi ditutup, asalkan izin di bawah ini aktif dan HP tidak dimatikan.</p>
+      <div id="perms"></div>
+    </section>
+    <section class="card" style="margin-top:16px" id="webCard" hidden>
+      <div class="warn">Versi browser: bel otomatis hanya berbunyi selama halaman ini tetap terbuka (jangan ditutup / jangan biarkan komputer tidur). Untuk bel yang tetap berbunyi saat layar mati, gunakan aplikasi Android.</div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h3 style="margin:0 0 10px;font-family:var(--f-display);font-size:20px">Data</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="tplBtn" type="button">Isi contoh jadwal</button>
+        <button class="btn danger" id="clearBtn" type="button">Hapus semua jadwal</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="modalBody"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const NATIVE=window.AndroidBell||null;
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],H3=['M','S','S','R','K','J','S'],HS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const p2=n=>String(n).padStart(2,'0');
+const fmtDur=s=>s>0?`${Math.floor(s/60)}:${p2(Math.round(s%60))}`:'';
+
+/* ---------- data ---------- */
+const BUILTIN=[{id:'masuk',name:'Bel Masuk',icon:'🔔',color:'#FFF1CC',src:'sounds/bel-masuk.mp3'},
+  {id:'istirahat',name:'Bel Istirahat',icon:'☕',color:'#DDF3E7',src:'sounds/bel-istirahat.mp3'},
+  {id:'raya',name:'Indonesia Raya',icon:'🇮🇩',color:'#FBE3E0',src:'sounds/indonesia-raya.mp3'}];
+let D=Object.assign({auto:false,vol:90,names:{},custom:[],items:[]},store.get('bel.data',{}));
+const save=()=>{store.set('bel.data',D);syncNative();render()};
+function sounds(){return [...BUILTIN.map(b=>({...b,name:D.names[b.id]||b.name,builtin:true})),...D.custom.map(c=>({...c,icon:'🎵',color:'#E3EEFA',builtin:false}))]}
+const soundById=id=>sounds().find(s=>s.id===id);
+const nativePath=s=>s.builtin?'asset:bel/'+s.src:s.path; // jalur untuk pemutar Android
+const TEMPLATE=[
+  {time:'07:00',days:[1],sound:'raya',label:'Upacara bendera (Senin)'},
+  {time:'07:15',days:[1,2,3,4,5,6],sound:'masuk',label:'Masuk kelas'},
+  {time:'09:45',days:[1,2,3,4,5,6],sound:'istirahat',label:'Istirahat pertama'},
+  {time:'10:15',days:[1,2,3,4,5,6],sound:'masuk',label:'Masuk setelah istirahat'},
+  {time:'12:00',days:[1,2,3,4,6],sound:'istirahat',label:'Istirahat & salat Zuhur'},
+  {time:'11:30',days:[5],sound:'istirahat',label:'Istirahat & salat Jumat'},
+  {time:'12:45',days:[1,2,3,4,6],sound:'masuk',label:'Masuk setelah ishoma'}];
+const uid=()=>'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- jadwal berikutnya ---------- */
+function nextBell(from=new Date()){let best=null;
+  for(const it of D.items){if(!it.on)continue;const [h,m]=it.time.split(':').map(Number);
+    for(let k=0;k<8;k++){const d=new Date(from);d.setDate(d.getDate()+k);d.setHours(h,m,0,0);
+      if(d<=from||!it.days.includes(d.getDay()))continue;if(!best||d<best.at)best={at:d,it};break}}
+  return best}
+function untilTxt(ms){const m=Math.round(ms/60000);if(m<1)return 'kurang dari 1 menit lagi';const h=Math.floor(m/60),r=m%60;
+  if(h>=24){const d=Math.floor(h/24);return `${d} hari ${h%24} jam lagi`}return (h?`${h} jam `:'')+(r?`${r} menit `:'')+'lagi'}
+
+/* ---------- pemutar ---------- */
+let audio=null,playingId=null,tick=null;
+function play(id){const s=soundById(id);if(!s)return;
+  if(NATIVE){NATIVE.setVolume(D.vol);NATIVE.play(s.id,nativePath(s),s.name);startPoll();return}
+  stopLocal();getSrc(s).then(src=>{audio=new Audio(src);audio.volume=D.vol/100;audio.play().catch(()=>toast('Ketuk layar sekali agar suara bisa diputar',true));playingId=id;
+    audio.onended=()=>{playingId=null;audio=null;renderNow()};startPoll()})}
+function stop(){if(NATIVE)NATIVE.stop();stopLocal();renderNow()}
+function stopLocal(){if(audio){audio.pause();audio=null}playingId=null}
+function status(){if(NATIVE){try{return JSON.parse(NATIVE.status())}catch(e){return{}}}
+  return audio?{id:playingId,pos:audio.currentTime,dur:audio.duration||0,playing:!audio.paused}:{}}
+function startPoll(){if(!tick)tick=setInterval(renderNow,400);renderNow()}
+function renderNow(){const st=status(),s=st.playing&&soundById(st.id);
+  $('now').hidden=!s;if(s){$('nowName').textContent=s.name;$('nowBar').style.width=(st.dur?st.pos/st.dur*100:0)+'%';$('nowTime').textContent=`${fmtDur(st.pos)} / ${fmtDur(st.dur)}`}
+  document.querySelectorAll('.play[data-id]').forEach(b=>{const on=s&&b.dataset.id===st.id;b.classList.toggle('playing',!!on);b.innerHTML=on?'■ Hentikan':'▶ Putar'});
+  if(!st.playing&&tick&&!NATIVE){clearInterval(tick);tick=null}}
+$('stopBtn').onclick=stop;
+
+/* ---------- suara tambahan (dari HP / komputer) ---------- */
+const DB=(()=>{let db;const open=()=>new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('bel-arisa',1);r.onupgradeneeded=()=>r.result.createObjectStore('snd');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)});
+  return{put:(k,v)=>open().then(d=>new Promise(r=>{const t=d.transaction('snd','readwrite');t.objectStore('snd').put(v,k);t.oncomplete=r})),
+    get:k=>open().then(d=>new Promise(r=>{const q=d.transaction('snd').objectStore('snd').get(k);q.onsuccess=()=>r(q.result)})),
+    del:k=>open().then(d=>new Promise(r=>{const t=d.transaction('snd','readwrite');t.objectStore('snd').delete(k);t.oncomplete=r}))}})();
+const urlCache={};
+async function getSrc(s){if(s.builtin)return s.src;if(urlCache[s.id])return urlCache[s.id];const b=await DB.get(s.id);if(!b)return '';return urlCache[s.id]=URL.createObjectURL(b)}
+const durOf=src=>new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(a.duration||0);a.onerror=()=>r(0);a.src=src});
+const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
+$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>25*1024*1024){toast('File terlalu besar (maksimal 25 MB)',true);return}
+  const id='c'+Date.now().toString(36),url=URL.createObjectURL(f),dur=await durOf(url);if(!dur){toast('File suara tidak bisa dibaca',true);return}
+  const name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)||'Suara baru';let path='';
+  if(NATIVE){toast('Menyimpan suara…');path=NATIVE.saveSound(id,await blobB64(f),(f.name.split('.').pop()||'mp3').toLowerCase());if(!path){toast('Gagal menyimpan suara',true);return}}
+  else{await DB.put(id,f);urlCache[id]=url}
+  D.custom.push({id,name,dur,path});save();toast('Suara ditambahkan')};
+
+/* ---------- tampilan ---------- */
+let durs=store.get('bel.durs',{});
+async function loadDurs(){for(const b of BUILTIN)if(!durs[b.id]){durs[b.id]=await durOf(b.src);store.set('bel.durs',durs)}renderSounds()}
+function renderSounds(){
+  $('sounds').innerHTML=sounds().map(s=>`<div class="snd"><div class="top"><div class="ic" style="--c:${s.color}">${s.icon}</div><div><b>${esc(s.name)}</b><small>${fmtDur(s.builtin?durs[s.id]:s.dur)||'&nbsp;'}${s.builtin?'':' · suara tambahan'}</small></div></div>
+    <div class="acts"><button class="play" type="button" data-id="${s.id}">▶ Putar</button><button class="more" type="button" data-more="${s.id}" aria-label="Ubah ${esc(s.name)}">⋯</button></div></div>`).join('')
+    +`<button class="snd add" type="button" id="addSnd"><div class="ic">＋</div>Tambah suara dari ${NATIVE?'HP':'komputer'}<small>MP3 / M4A / WAV</small></button>`;
+  renderNow()}
+$('sounds').addEventListener('click',e=>{const p=e.target.closest('.play'),m=e.target.closest('[data-more]');
+  if(p){const st=status();if(st.playing&&st.id===p.dataset.id)stop();else play(p.dataset.id);return}
+  if(m){editSound(m.dataset.more);return}
+  if(e.target.closest('#addSnd'))$('fileIn').click()});
+function editSound(id){const s=soundById(id),used=D.items.filter(i=>i.sound===id).length;
+  modal(`<h3>${esc(s.icon)} Ubah suara</h3><label class="f"><span>Nama</span><input id="sName" maxlength="40" value="${esc(s.name)}"></label>
+    ${s.builtin?'<p class="hint">Suara bawaan tidak bisa dihapus, tapi namanya bisa diganti.</p>':`<p class="hint">Dipakai di ${used} jadwal.</p>`}
+    <div class="acts">${s.builtin?'':'<button class="btn danger" id="sDel" type="button">Hapus suara</button>'}<button class="btn ghost" id="mCancel" type="button">Batal</button><button class="btn primary" id="sOk" type="button">Simpan</button></div>`);
+  $('sOk').onclick=()=>{const n=$('sName').value.trim();if(!n)return;if(s.builtin)D.names[id]=n;else D.custom.find(c=>c.id===id).name=n;closeModal();save()};
+  if(!s.builtin)$('sDel').onclick=()=>{if(used){toast(`Ganti dulu suara di ${used} jadwal yang memakainya`,true);return}
+    D.custom=D.custom.filter(c=>c.id!==id);if(NATIVE)NATIVE.deleteSound(s.path);else DB.del(id);closeModal();save()}}
+
+let dayF=-1; // -1 = semua hari
+function renderList(){
+  $('dayFilter').innerHTML=[[-1,'Semua'],...[1,2,3,4,5,6,0].map(d=>[d,HS[d]])].map(([d,n])=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${dayF===d}">${n}</button>`).join('');
+  const nb=nextBell(),its=D.items.filter(i=>dayF<0||i.days.includes(dayF)).sort((a,b)=>a.time.localeCompare(b.time));
+  $('list').innerHTML=its.length?its.map(it=>{const s=soundById(it.sound);return `<div class="row${it.on?'':' off'}${nb&&nb.it===it?' next-row':''}">
+    <div class="t">${it.time}</div>
+    <div class="m"><b>${esc(it.label||s?.name||'Bel')}</b><small>${s?s.icon+' '+esc(s.name):'⚠ suara tidak ditemukan'}</small>
+      <div class="d">${[1,2,3,4,5,6,0].map(d=>`<i class="${it.days.includes(d)?'on':''}" title="${HARI[d]}">${H3[d]}</i>`).join('')}</div></div>
+    <div class="r"><button class="tog sm" type="button" role="switch" aria-checked="${it.on}" data-tog="${it.id}" aria-label="Aktifkan ${esc(it.label)}"></button><button class="edit" type="button" data-edit="${it.id}" aria-label="Ubah">✎</button></div></div>`}).join('')
+    :`<div class="empty">${D.items.length?'Tidak ada jadwal di hari ini.':'Belum ada jadwal. Tekan "+ Tambah jadwal" atau "Isi contoh jadwal" di Pengaturan.'}</div>`;
+  $('masterTog').setAttribute('aria-checked',D.auto);
+  $('masterTxt').textContent=D.auto?`Aktif · ${D.items.filter(i=>i.on).length} jadwal berjalan`:'Nonaktif · bel tidak berbunyi otomatis'}
+$('dayFilter').onclick=e=>{const b=e.target.closest('.chip');if(b){dayF=+b.dataset.d;renderList()}};
+$('list').onclick=e=>{const t=e.target.closest('[data-tog]'),ed=e.target.closest('[data-edit]');
+  if(t){const it=D.items.find(i=>i.id===t.dataset.tog);it.on=!it.on;save()}
+  if(ed)editItem(D.items.find(i=>i.id===ed.dataset.edit))};
+$('masterTog').onclick=()=>{D.auto=!D.auto;save();toast(D.auto?'Bel otomatis AKTIF':'Bel otomatis dimatikan');if(D.auto)checkPerms(true)};
+$('addBtn').onclick=()=>editItem(null);
+function editItem(it){const isNew=!it;it=it?{...it,days:it.days.slice()}:{id:uid(),time:'07:15',days:[1,2,3,4,5,6],sound:'masuk',label:'',on:true};
+  modal(`<h3>${isNew?'Tambah jadwal':'Ubah jadwal'}</h3>
+    <label class="f"><span>Jam</span><input type="time" id="iTime" value="${it.time}" required></label>
+    <label class="f"><span>Keterangan</span><input id="iLabel" maxlength="50" placeholder="mis. Masuk kelas, Istirahat, Pulang" value="${esc(it.label)}"></label>
+    <label class="f"><span>Suara</span><select id="iSound">${sounds().map(s=>`<option value="${s.id}" ${s.id===it.sound?'selected':''}>${s.icon} ${esc(s.name)}</option>`).join('')}</select></label>
+    <div class="f"><span>Hari</span><div class="daytabs" id="iDays">${[1,2,3,4,5,6,0].map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${it.days.includes(d)}">${HS[d]}</button>`).join('')}</div>
+      <div class="daytabs" style="margin-top:6px"><button type="button" class="chip" data-set="1,2,3,4,5,6">Senin–Sabtu</button><button type="button" class="chip" data-set="1,2,3,4,5">Senin–Jumat</button><button type="button" class="chip" data-set="1,2,3,4,6">Kecuali Jumat</button></div></div>
+    <div class="acts">${isNew?'':'<button class="btn danger" id="iDel" type="button">Hapus</button>'}<button class="btn ghost" id="iTest" type="button">▶ Dengar</button><button class="btn ghost" id="mCancel" type="button">Batal</button><button class="btn primary" id="iOk" type="button">Simpan</button></div>`);
+  $('iDays').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const d=+b.dataset.d;it.days=it.days.includes(d)?it.days.filter(x=>x!==d):[...it.days,d];b.setAttribute('aria-pressed',it.days.includes(d))};
+  $('modalBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{it.days=b.dataset.set.split(',').map(Number);$('iDays').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',it.days.includes(+c.dataset.d)))});
+  $('iTest').onclick=()=>play($('iSound').value);
+  $('iOk').onclick=()=>{const t=$('iTime').value;if(!/^\d\d:\d\d$/.test(t)){toast('Isi jam dulu',true);return}if(!it.days.length){toast('Pilih minimal satu hari',true);return}
+    Object.assign(it,{time:t,label:$('iLabel').value.trim(),sound:$('iSound').value});
+    const i=D.items.findIndex(x=>x.id===it.id);if(i>=0)D.items[i]=it;else D.items.push(it);closeModal();save();
+    if(!D.auto)toast('Jadwal disimpan. Nyalakan "Bel otomatis" agar berbunyi.');else toast('Jadwal disimpan')};
+  if(!isNew)$('iDel').onclick=()=>{D.items=D.items.filter(x=>x.id!==it.id);closeModal();save()}}
+
+function renderClock(){const n=new Date();
+  $('time').innerHTML=`${p2(n.getHours())}:${p2(n.getMinutes())}<small>${p2(n.getSeconds())}</small>`;
+  $('date').textContent=`${HARI[n.getDay()]}, ${n.getDate()} ${BULAN[n.getMonth()]} ${n.getFullYear()}`;
+  const pill=$('autoPill');pill.classList.toggle('on',D.auto);pill.lastChild.textContent=D.auto?'Bel otomatis aktif':'Bel otomatis mati';
+  const nb=D.auto&&nextBell(n),nx=$('next');nx.classList.toggle('off',!nb);
+  if(!D.auto)nx.innerHTML=`<div class="ic">🔕</div><div><b>Bel otomatis mati</b><span>Nyalakan di tab Jadwal agar bel berbunyi sesuai jam.</span></div>`;
+  else if(!nb)nx.innerHTML=`<div class="ic">📭</div><div><b>Belum ada jadwal aktif</b><span>Tambahkan jadwal di tab Jadwal.</span></div>`;
+  else{const s=soundById(nb.it.sound),today=nb.at.toDateString()===n.toDateString();
+    nx.innerHTML=`<div class="ic">${s?s.icon:'🔔'}</div><div><b>${p2(nb.at.getHours())}:${p2(nb.at.getMinutes())} · ${esc(nb.it.label||s?.name||'Bel')}</b><span>${today?'Hari ini':HARI[nb.at.getDay()]} · ${esc(s?.name||'')} · ${untilTxt(nb.at-n)}</span></div>`}}
+
+/* ---------- bel otomatis di browser (tanpa Android) ---------- */
+let lastFire='';
+function webScheduler(){if(NATIVE||!D.auto)return;const n=new Date(),key=`${n.toDateString()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;
+  if(key===lastFire)return;const hm=key.slice(-5);const it=D.items.find(i=>i.on&&i.time===hm&&i.days.includes(n.getDay()));
+  if(it){lastFire=key;play(it.sound);toast(`🔔 ${it.label||soundById(it.sound)?.name}`)}}
+let testTimer=null;
+$('testBtn').onclick=()=>{const s=soundById('masuk');
+  if(NATIVE){NATIVE.setVolume(D.vol);NATIVE.testIn(60,nativePath(s),'Uji bel otomatis');}
+  else{clearTimeout(testTimer);testTimer=setTimeout(()=>play('masuk'),60000)}
+  toast('Bel uji akan berbunyi 1 menit lagi. Coba matikan layar.')};
+
+/* ---------- Android: sinkronisasi & izin ---------- */
+function syncNative(){if(!NATIVE)return;const items=D.items.map(i=>{const s=soundById(i.sound);return s?{time:i.time,days:i.days,on:i.on,label:i.label||s.name,path:nativePath(s)}:null}).filter(Boolean);
+  NATIVE.setSchedule(JSON.stringify(items),!!D.auto,D.vol)}
+function checkPerms(prompt){if(!NATIVE)return;let p={};try{p=JSON.parse(NATIVE.perms())}catch(e){}
+  const rows=[['notif','Izin notifikasi','Untuk tombol "Hentikan" saat bel berbunyi.'],['exact','Alarm tepat waktu','Agar bel berbunyi tepat di menit yang dijadwalkan.'],['battery','Tanpa pembatasan baterai','Pilih IT Arisa → "Jangan optimalkan" agar HP tidak menidurkan bel.']];
+  $('perms').innerHTML=rows.map(([k,t,d])=>`<div class="perm"><div><b>${t}</b><small>${d}</small></div>${p[k]?'<span class="st ok">✓ Aktif</span>':`<button class="btn" type="button" data-perm="${k}">Aktifkan</button>`}</div>`).join('');
+  if(prompt&&(!p.exact||!p.notif))toast('Periksa izin di Pengaturan agar bel selalu berbunyi');}
+$('perms').onclick=e=>{const b=e.target.closest('[data-perm]');if(b)NATIVE.openSetting(b.dataset.perm)};
+window.onAppResume=()=>{checkPerms();renderNow()};
+
+/* ---------- pengaturan ---------- */
+$('vol').oninput=e=>{D.vol=+e.target.value;$('volTxt').textContent=D.vol+'%';store.set('bel.data',D);if(audio)audio.volume=D.vol/100;if(NATIVE)NATIVE.setVolume(D.vol)};
+$('vol').onchange=()=>save();
+$('tplBtn').onclick=()=>confirmBox('Tambahkan contoh jadwal (upacara Senin, masuk, istirahat, ishoma)? Jam bisa diubah setelahnya.',()=>{TEMPLATE.forEach(t=>D.items.push({...t,id:uid(),on:true,days:t.days.slice()}));save();setTab('jadwal');toast('Contoh jadwal ditambahkan — sesuaikan jamnya')},'Tambahkan');
+$('clearBtn').onclick=()=>confirmBox('Hapus semua jadwal bel?',()=>{D.items=[];save()},'Hapus semua');
+
+/* ---------- umum ---------- */
+function render(){renderSounds();renderList();renderClock();$('vol').value=D.vol;$('volTxt').textContent=D.vol+'%'}
+function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));for(const s of ['bel','jadwal','atur'])$(s).hidden=s!==t;if(t==='atur')checkPerms()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+function modal(h){$('modalBody').innerHTML=h;$('modal').hidden=false;const c=$('mCancel');if(c)c.onclick=closeModal}
+function closeModal(){$('modal').hidden=true}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+function confirmBox(text,fn,yes){modal(`<p style="margin:0 0 14px;font-weight:700">${esc(text)}</p><div class="acts"><button class="btn ghost" id="mCancel" type="button">Batal</button><button class="btn primary" id="cYes" type="button">${yes}</button></div>`);$('cYes').onclick=()=>{closeModal();fn()}}
+let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.classList.toggle('err',!!err);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
+window.appBack=()=>{if(!$('modal').hidden){closeModal();return true}if($('bel').hidden){setTab('bel');return true}return false};
+$('permCard').hidden=!NATIVE;$('webCard').hidden=!!NATIVE;
+if(!NATIVE)$('volHint').textContent='Volume pemutaran di aplikasi. Pastikan volume komputer/speaker juga cukup keras.';
+render();loadDurs();syncNative();if(NATIVE){startPoll();checkPerms()}
+setInterval(()=>{renderClock();webScheduler()},1000);
+let lastMin=-1;setInterval(()=>{const m=new Date().getMinutes();if(m!==lastMin){lastMin=m;renderList()}},5000);
+</script>
+
+<style>.arisa-home{flex:none;width:42px;height:42px;margin-right:6px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;font-size:22px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;opacity:.9}@media (max-width:480px){.arisa-home+.brand .logo,.arisa-home+.brand>img{display:none}.arisa-home{width:38px;height:38px;margin-right:4px}}</style>
+<script>
+(function(){var h=document.querySelector('header,.top');if(h){var b=document.createElement('button');b.type='button';b.className='arisa-home';b.setAttribute('aria-label','Kembali ke menu IT Arisa');b.textContent='⌂';
+  b.onclick=function(){location.href='../index.html'};h.insertBefore(b,h.firstChild)}
+  try{window.AndroidScreen&&AndroidScreen.setOrientation('auto')}catch(e){}})();
+</script>
+<script src="../pwa.js"></script></body>
+</html>

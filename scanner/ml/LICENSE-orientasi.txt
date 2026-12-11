@@ -1,0 +1,2 @@
+orientasi.ort: model orientasi dokumen PP-LCNet (PaddleClas text_image_orientation) dari paket rapid-orientation 0.0.4, lisensi Apache-2.0.
+Diubah: operator disederhanakan & dikonversi ke format ORT untuk berjalan offline.

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="id">
+<head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="theme-color" content="#1E3A5F">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dokumen IT Arisa</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+/* Layout: kepala biru, tombol besar "Buka file", daftar baru dibuka; penampil layar penuh dengan bilah atas */
+:root{--paper:#F6F4EE;--sheet:#FFFFFF;--ink:#1E3A5F;--ink-soft:#5A7190;--line:#D9DEE6;--gold:#F6B92B;--shadow:#1E3A5F;--bad:#C0392B;--desk:#E4E7EC;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#111C29;--sheet:#16233A;--ink:#E9EFF6;--ink-soft:#9DB0C7;--line:#2A3B55;--shadow:#05090F;--desk:#0B141F;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#1E3A5F,#2C5A8F);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));border-bottom:4px solid var(--gold)}
+.brand b{display:block;font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1}
+.brand b span{color:var(--gold)}
+.brand small{font-weight:700;opacity:.85;font-size:13px}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.pick{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--sheet);border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--shadow);padding:16px}
+.pick:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.pick .ic{flex:none;width:58px;height:58px;border-radius:14px;background:var(--gold);color:#1E2A3A;display:grid;place-items:center;font-size:30px;font-weight:800}
+.pick b{display:block;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.pick small{display:block;color:var(--ink-soft);font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chip{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;color:#fff}
+.k-word{background:#2B579A}.k-excel{background:#217346}.k-pdf{background:#C4302B}.k-ppt{background:#C9502A}.k-text{background:#5A7190}.k-img{background:#7B4FA0}
+.note{color:var(--ink-soft);font-weight:700;font-size:13px;line-height:1.5}
+h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.item .tag{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+.item .tx{flex:1;min-width:0;cursor:pointer}
+.item .tx b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .tx small{color:var(--ink-soft);font-weight:700;font-size:12px}
+.item .del{flex:none;border:0;background:transparent;color:var(--bad);font-weight:800;font-size:13px;padding:8px;min-height:40px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+.drop{outline:4px dashed var(--gold);outline-offset:-10px}
+/* ---- penampil ---- */
+#viewer{position:fixed;inset:0;z-index:50;background:var(--desk);display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+.bar{flex:none;display:flex;align-items:center;gap:6px;background:#1E3A5F;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));border-bottom:3px solid var(--gold)}
+.bar button{flex:none;min-width:42px;height:42px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:18px;font-weight:800;padding:0 8px}
+.bar .nm{flex:1;min-width:0}
+.bar .nm b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .nm small{font-size:12px;opacity:.8;font-weight:700}
+.bar .z{font-size:12px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.bar .z{display:none}.bar button{min-width:38px;height:38px}}
+.tabs{flex:none;display:flex;gap:4px;overflow-x:auto;background:var(--sheet);border-bottom:1.5px solid var(--line);padding:6px 8px}
+.tabs[hidden]{display:none}
+.tabs button{flex:none;border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.tabs button.on{background:#217346;border-color:#217346;color:#fff}
+#scroller{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;touch-action:pan-x pan-y}
+#doc{padding:12px;transform-origin:0 0;min-width:min-content}
+.msg{max-width:520px;margin:40px auto;background:var(--sheet);border:2px solid var(--ink);border-radius:14px;padding:18px;text-align:center;color:var(--ink)}
+.msg b{display:block;font-family:var(--f-display);font-size:20px;margin-bottom:6px}
+.msg .btn{margin-top:12px;border:2px solid var(--ink);background:var(--gold);color:#1E2A3A;border-radius:10px;padding:8px 16px;font-weight:800}
+.spin{width:44px;height:44px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--gold);margin:0 auto 10px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+#pageNo{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(30,58,95,.88);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;pointer-events:none;z-index:2;transition:opacity .3s}
+/* Word */
+.docx-wrapper{background:transparent!important;padding:0!important}
+.docx-wrapper>section.docx{box-shadow:0 2px 8px rgba(0,0,0,.25)!important;margin:0 auto 14px!important}
+/* PDF */
+.pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pg canvas{display:block;width:100%;height:100%}
+/* Excel */
+table.xl{border-collapse:collapse;background:#fff;color:#111;font:13px/1.35 Arial,"Helvetica Neue",sans-serif}
+table.xl td,table.xl th{border:1px solid #D4D4D4;padding:3px 6px;white-space:pre;vertical-align:bottom;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+table.xl th{background:#EFEFEF;color:#555;font-weight:400;text-align:center;position:sticky;top:0;z-index:1}
+table.xl th.rn{position:sticky;left:0;z-index:1;min-width:38px}
+table.xl tr:first-child th.rn{z-index:2}
+table.xl td.n{text-align:right}
+.xl-more{margin:10px 2px;font:700 13px var(--f-body);color:var(--ink-soft)}
+/* PowerPoint */
+.slide{position:relative;width:960px;margin:0 auto 16px;background:#fff;color:#000;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:Calibri,Arial,sans-serif}
+.slide .sh{position:absolute;display:flex;flex-direction:column;overflow:hidden;word-wrap:break-word}
+.slide .sh p{margin:0;line-height:1.15;white-space:pre-wrap}
+.slide img{position:absolute;object-fit:fill}
+.slide table{position:absolute;border-collapse:collapse;font-size:20px}
+.slide td{border:1px solid #999;padding:4px 6px;vertical-align:top}
+.slide .ph{position:absolute;display:grid;place-items:center;border:1px dashed #aaa;color:#888;font-size:14px}
+.sno{width:960px;margin:0 auto 6px;font:800 24px var(--f-body);color:var(--ink-soft)}
+/* teks */
+pre.txt{background:#fff;color:#111;margin:0 auto;max-width:900px;padding:18px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:pre-wrap;word-break:break-word;font:14px/1.55 ui-monospace,Consolas,"Roboto Mono",monospace}
+pre.txt.prose{font:16px/1.6 Georgia,"Times New Roman",serif}
+.legacy{max-width:900px;margin:0 auto 10px;background:#FFF4D6;color:#5C4400;border:1.5px solid var(--gold);border-radius:10px;padding:8px 12px;font:700 13px var(--f-body)}
+.imgv{display:block;margin:0 auto;max-width:100%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>Dokumen <span>IT Arisa</span></b><small>Baca file tanpa internet</small></div></header>
+<div class="wrap" id="home">
+  <button class="pick" id="pickBtn" type="button"><span class="ic">+</span><span><b>Buka file</b><small>Pilih dokumen dari HP, WhatsApp, atau Download</small></span></button>
+  <input type="file" id="file" hidden accept=".docx,.doc,.xlsx,.xlsm,.xls,.ods,.csv,.pdf,.pptx,.ppt,.txt,.json,.xml,.md,.log,.html,.htm,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/*">
+  <div class="chips"><span class="chip k-word">Word</span><span class="chip k-excel">Excel</span><span class="chip k-pdf">PDF</span><span class="chip k-ppt">PowerPoint</span><span class="chip k-text">CSV / Teks</span><span class="chip k-img">Gambar</span></div>
+  <p class="note">Dari WhatsApp atau File Manager: tekan file → <b>Buka dengan</b> → <b>IT Arisa</b>. Cubit layar untuk memperbesar.</p>
+  <h2>Baru dibuka</h2>
+  <div class="list" id="recent"></div>
+</div>
+
+<div id="viewer" hidden>
+  <div class="bar">
+    <button type="button" id="closeBtn" aria-label="Tutup">←</button>
+    <div class="nm"><b id="vName"></b><small id="vInfo"></small></div>
+    <button type="button" id="zOut" aria-label="Perkecil">−</button><span class="z" id="zLbl">100%</span><button type="button" id="zIn" aria-label="Perbesar">+</button>
+    <button type="button" id="shareBtn" aria-label="Bagikan atau buka dengan aplikasi lain">⇪</button>
+  </div>
+  <div class="tabs" id="tabs" hidden></div>
+  <div id="scroller"><div id="doc"></div><div id="pageNo" hidden></div></div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND={word:['Word','k-word','DOC'],excel:['Excel','k-excel','XLS'],pdf:['PDF','k-pdf','PDF'],ppt:['PowerPoint','k-ppt','PPT'],text:['Teks','k-text','TXT'],img:['Gambar','k-img','IMG'],csv:['CSV','k-excel','CSV']};
+const sizeTxt=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+/* ---------- pemuatan pustaka sesuai kebutuhan ---------- */
+const libs={};
+const loadJs=src=>libs[src]||(libs[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete libs[src];rej(new Error('Gagal memuat '+src))};document.head.appendChild(s)}));
+const needZip=()=>loadJs('lib/jszip.min.js');
+const needXlsx=()=>loadJs('lib/xlsx.full.min.js');
+
+/* ---------- kenali jenis file (dari nama, lalu dari isi) ---------- */
+function extOf(n){const m=/\.([a-z0-9]+)$/i.exec(n||'');return m?m[1].toLowerCase():''}
+async function sniff(name,buf,mime){
+  const e=extOf(name),b=new Uint8Array(buf,0,Math.min(8,buf.byteLength));
+  const map={docx:'docx',docm:'docx',dotx:'docx',doc:'doc',xlsx:'xlsx',xlsm:'xlsx',xls:'xls',ods:'xls',csv:'csv',tsv:'csv',pdf:'pdf',pptx:'pptx',ppsx:'pptx',ppt:'ppt',pps:'ppt',
+    txt:'txt',json:'txt',xml:'txt',md:'txt',log:'txt',ini:'txt',html:'txt',htm:'txt',jpg:'img',jpeg:'img',png:'img',gif:'img',webp:'img',bmp:'img',heic:'img'};
+  if(map[e])return map[e];
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)return 'pdf';
+  if(b[0]===0x50&&b[1]===0x4B){await needZip();try{const z=await JSZip.loadAsync(buf);if(z.file('word/document.xml'))return 'docx';if(z.file('xl/workbook.xml'))return 'xlsx';if(z.file('ppt/presentation.xml'))return 'pptx';if(z.file('content.xml'))return 'xls'}catch(x){}}
+  if(b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0){await needXlsx();try{const c=XLSX.CFB.read(new Uint8Array(buf),{type:'array'});const has=n=>XLSX.CFB.find(c,n);
+    if(has('WordDocument'))return 'doc';if(has('Workbook')||has('Book'))return 'xls';if(has('PowerPoint Document'))return 'ppt'}catch(x){}}
+  if((b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===0x50)||(b[0]===0x47&&b[1]===0x49))return 'img';
+  if(/^image\//.test(mime||''))return 'img';
+  if(/^text\/csv|comma-separated/.test(mime||''))return 'csv';
+  if(/^text\//.test(mime||''))return 'txt';
+  // teks biasa? (tanpa byte nol di awal file)
+  const head=new Uint8Array(buf,0,Math.min(2048,buf.byteLength));if(head.length&&!head.includes(0))return 'txt';
+  return '';
+}
+const kindOf=t=>({docx:'word',doc:'word',xlsx:'excel',xls:'excel',csv:'csv',pdf:'pdf',pptx:'ppt',ppt:'ppt',txt:'text',img:'img'}[t]||'text');
+
+/* ---------- daftar "Baru dibuka" (disimpan di HP) ---------- */
+const DBN='arisa-dok';let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const store=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+const MAX_KEEP=20,MAX_STORE=40*1048576;
+async function remember(f){
+  if(f.blob.size>MAX_STORE)return;
+  try{const all=(await store('readonly',s=>s.getAll()))||[];
+    const same=all.find(x=>x.name===f.name&&x.size===f.blob.size);const id=same?same.id:'f'+Date.now().toString(36);
+    await store('readwrite',s=>s.put({id,name:f.name,size:f.blob.size,type:f.type,mime:f.blob.type,date:Date.now(),blob:f.blob}));
+    const rest=all.filter(x=>x.id!==id).sort((a,b)=>b.date-a.date);let total=f.blob.size;const drop=[];
+    rest.forEach((x,i)=>{total+=x.size;if(i>=MAX_KEEP-1||total>200*1048576)drop.push(x.id)});
+    if(drop.length)await store('readwrite',s=>{drop.forEach(id=>s.delete(id))});
+    current.id=id;renderRecent()}catch(e){}
+}
+const fmtDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} ${z(d.getHours())}.${z(d.getMinutes())}`};
+async function renderRecent(){let all=[];try{all=(await store('readonly',s=>s.getAll()))||[]}catch(e){}
+  all.sort((a,b)=>b.date-a.date);
+  $('recent').innerHTML=all.length?all.map(x=>{const k=KIND[kindOf(x.type)];return `<div class="item"><span class="tag ${k[1]}">${k[2]}</span><div class="tx" role="button" tabindex="0" data-open="${x.id}"><b>${esc(x.name)}</b><small>${k[0]} · ${sizeTxt(x.size)} · ${fmtDate(x.date)}</small></div><button class="del" type="button" data-del="${x.id}">Hapus</button></div>`}).join('')
+    :'<p class="note empty">Belum ada. File yang dibuka akan muncul di sini supaya mudah dibuka lagi.</p>'}
+$('recent').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){const x=await store('readonly',s=>s.get(o.dataset.open));if(x)openBlob(x.blob,x.name,true)}
+  if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Yakin?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Hapus'}},3000);return}
+    await store('readwrite',s=>s.delete(d.dataset.del));renderRecent()}});
+$('recent').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.open)e.target.click()});
+
+/* ---------- membuka file ---------- */
+$('pickBtn').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)openBlob(f,f.name)};
+document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)openBlob(f,f.name)});
+
+let current=null,Z=1,fit=1,renderZoom=null,openSeq=0;
+const doc=$('doc'),scroller=$('scroller');
+function showMsg(title,text,actions){doc.style.zoom='';doc.innerHTML=`<div class="msg"><b>${esc(title)}</b><div class="note">${text}</div>${actions||''}</div>`}
+async function openBlob(blob,name,fromRecent){
+  const seq=++openSeq;name=name||'Dokumen';
+  $('viewer').hidden=false;$('vName').textContent=name;$('vInfo').textContent=sizeTxt(blob.size);$('tabs').hidden=true;$('tabs').innerHTML='';$('pageNo').hidden=true;
+  Z=1;fit=1;renderZoom=null;cleanup();doc.style.zoom='';doc.innerHTML='<div class="msg"><div class="spin"></div><b>Membuka…</b><div class="note">Mohon tunggu sebentar</div></div>';
+  scroller.scrollTo(0,0);history.pushState({v:1},'');
+  try{
+    const buf=await blob.arrayBuffer();if(seq!==openSeq)return;
+    const type=await sniff(name,buf,blob.type);
+    current={blob,name,type,id:null};
+    $('vInfo').textContent=`${KIND[kindOf(type)][0]} · ${sizeTxt(blob.size)}`;
+    if(!fromRecent)remember(current);
+    const R={docx:showDocx,doc:showDoc,xlsx:showSheet,xls:showSheet,csv:showCsv,pdf:showPdf,pptx:showPptx,ppt:showPpt,txt:showText,img:showImg}[type];
+    if(!R){showMsg('Format belum didukung',`File <b>${esc(name)}</b> tidak bisa ditampilkan di sini. Tekan ⇪ untuk membukanya dengan aplikasi lain.`);return}
+    await R(buf,seq);
+  }catch(e){if(seq!==openSeq)return;console.error(e);
+    showMsg('File tidak bisa dibuka','File mungkin rusak, terkunci kata sandi, atau formatnya tidak dikenal.<br><small>'+esc(e&&e.message||e)+'</small><br>Tekan ⇪ untuk membukanya dengan aplikasi lain.')}
+  updZoom();
+}
+function closeViewer(){openSeq++;cleanup();$('viewer').hidden=true;doc.innerHTML='';current=null}
+$('closeBtn').onclick=()=>history.back();
+window.addEventListener('popstate',()=>{if(!$('viewer').hidden)closeViewer()});
+window.appBack=()=>{if(!$('viewer').hidden){history.back();return true}return false};
+
+/* ---------- perbesar / perkecil (tombol & cubit) ---------- */
+function updZoom(){$('zLbl').textContent=Math.round(Z*100)+'%';if(renderZoom)renderZoom();else doc.style.zoom=String(fit*Z)}
+function setZoom(z,fx,fy){z=Math.max(.4,Math.min(5,z));if(Math.abs(z-Z)<.001)return;
+  fx=fx??scroller.clientWidth/2;fy=fy??scroller.clientHeight/2;
+  const cx=(scroller.scrollLeft+fx)/Z,cy=(scroller.scrollTop+fy)/Z;Z=z;updZoom();
+  scroller.scrollLeft=cx*Z-fx;scroller.scrollTop=cy*Z-fy}
+$('zIn').onclick=()=>setZoom(Z*1.25);$('zOut').onclick=()=>setZoom(Z/1.25);
+let pinch=null;
+scroller.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=scroller.getBoundingClientRect();
+  pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:Z,fx:(a.clientX+b.clientX)/2-r.left,fy:(a.clientY+b.clientY)/2-r.top,raf:0}}},{passive:true});
+scroller.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const[a,b]=e.touches;
+  const z=pinch.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d;
+  if(!pinch.raf)pinch.raf=requestAnimationFrame(()=>{if(pinch){pinch.raf=0;setZoom(z,pinch.fx,pinch.fy)}})},{passive:false});
+scroller.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
+scroller.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=scroller.getBoundingClientRect();setZoom(Z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
+let fitFn=null;window.addEventListener('resize',()=>{if(fitFn&&!$('viewer').hidden){fitFn();updZoom()}});
+
+let cleanups=[];
+function cleanup(){cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];renderZoom=null;fitFn=null}
+const blobUrl=b=>{const u=URL.createObjectURL(b);cleanups.push(()=>URL.revokeObjectURL(u));return u};
+
+/* ---------- Word (.docx) ---------- */
+async function showDocx(buf,seq){
+  await needZip();await loadJs('lib/docx-preview.min.js');if(seq!==openSeq)return;
+  const box=document.createElement('div');
+  await docx.renderAsync(buf,box,null,{inWrapper:true,ignoreLastRenderedPageBreak:true,breakPages:true,experimental:true,useBase64URL:true,renderHeaders:true,renderFooters:true,renderFootnotes:true});
+  if(seq!==openSeq)return;doc.innerHTML='';doc.appendChild(box);
+  fitFn=()=>{const p=box.querySelector('section.docx');const w=p?p.offsetWidth:800;fit=Math.min(1.4,(scroller.clientWidth-24)/w)};fitFn();
+  const n=box.querySelectorAll('section.docx').length;if(n)$('vInfo').textContent+=` · ${n} halaman`;
+}
+
+/* ---------- Word lama (.doc): ambil teksnya ---------- */
+async function showDoc(buf,seq){
+  await needXlsx();const c=XLSX.CFB.read(new Uint8Array(buf),{type:'array'});
+  const wd=XLSX.CFB.find(c,'WordDocument');if(!wd)throw new Error('bukan file Word');
+  const w=u8(wd.content),dv=new DataView(w.buffer,w.byteOffset,w.byteLength);
+  if(dv.getUint16(0x0B,true)&0x01){}/* fEncrypted di bit 8 dari 0x0A */
+  const flags=dv.getUint16(0x0A,true);if(flags&0x0100)throw new Error('dokumen terkunci kata sandi');
+  const tbl=XLSX.CFB.find(c,(flags&0x0200)?'1Table':'0Table');let text='';
+  try{const t=u8(tbl.content),tv=new DataView(t.buffer,t.byteOffset,t.byteLength);
+    const fcClx=dv.getUint32(0x01A2,true),lcbClx=dv.getUint32(0x01A6,true);let p=fcClx;const end=fcClx+lcbClx;
+    while(p<end&&t[p]===1)p+=3+tv.getUint16(p+1,true);
+    if(t[p]!==2)throw 0;const lcb=tv.getUint32(p+1,true);p+=5;const n=(lcb-4)/12;
+    for(let i=0;i<n;i++){const cp0=tv.getUint32(p+i*4,true),cp1=tv.getUint32(p+(i+1)*4,true);let fc=tv.getUint32(p+(n+1)*4+i*8+2,true);const len=cp1-cp0;
+      if(fc&0x40000000){fc=(fc&~0x40000000)>>1;text+=new TextDecoder('windows-1252').decode(w.subarray(fc,fc+len))}
+      else text+=new TextDecoder('utf-16le').decode(w.subarray(fc,fc+len*2))}
+  }catch(e){text=roughText(w)}
+  text=cleanWord(text);if(seq!==openSeq)return;
+  doc.innerHTML=`<div class="legacy">Format Word lama (.doc): hanya teks yang ditampilkan. Untuk tampilan lengkap, simpan ulang sebagai .docx.</div><pre class="txt prose">${esc(text)}</pre>`;
+  textFit();
+}
+const u8=x=>x instanceof Uint8Array?x:new Uint8Array(x);
+function cleanWord(s){
+  s=s.replace(/\x13[^\x13\x14\x15]*\x14([^\x15]*)\x15/g,'$1').replace(/\x13[^\x15]*\x15/g,'');
+  return s.replace(/\r\x07|\x07/g,'\t').replace(/\r|\x0B|\x0C/g,'\n').replace(/[\x00-\x08\x0E-\x1F]/g,'').replace(/\n{3,}/g,'\n\n').trim()}
+function roughText(b){let out='',run='';for(let i=0;i+1<b.length;i+=2){const c=b[i]|(b[i+1]<<8);if((c>=32&&c<0xD800)||c===13||c===10||c===9)run+=String.fromCharCode(c);else{if(run.length>5&&/[a-z]{3}/i.test(run))out+=run+'\n';run=''}}return out}
+
+/* ---------- Excel (.xlsx/.xls/.ods) & CSV ---------- */
+async function showSheet(buf,seq){await needXlsx();const wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true,dense:false});if(seq===openSeq)showBook(wb)}
+async function showCsv(buf,seq){await needXlsx();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);
+  const wb=XLSX.read(t.replace(/^﻿/,''),{type:'string',raw:true});if(seq===openSeq)showBook(wb)}
+function showBook(wb){
+  const names=wb.SheetNames.filter(n=>!(wb.Workbook&&wb.Workbook.Sheets&&(wb.Workbook.Sheets.find(s=>s.name===n)||{}).Hidden));
+  const show=i=>{[...$('tabs').children].forEach((b,j)=>b.classList.toggle('on',i===j));doc.innerHTML=sheetHTML(wb.Sheets[names[i]]);scroller.scrollTo(0,0)};
+  if(names.length>1){$('tabs').hidden=false;$('tabs').innerHTML=names.map((n,i)=>`<button type="button" data-i="${i}">${esc(n)}</button>`).join('');$('tabs').onclick=e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)}}
+  $('vInfo').textContent+=` · ${names.length} sheet`;fit=1;show(0);
+}
+function sheetHTML(ws){
+  if(!ws||!ws['!ref'])return '<div class="msg"><b>Sheet kosong</b></div>';
+  const U=XLSX.utils,r=U.decode_range(ws['!ref']),MR=3000,MC=80;
+  const r1=Math.min(r.e.r,r.s.r+MR-1),c1=Math.min(r.e.c,r.s.c+MC-1);
+  const span={},hide=new Set();
+  (ws['!merges']||[]).forEach(m=>{if(m.s.r>r1||m.s.c>c1)return;span[m.s.r+','+m.s.c]=[Math.min(m.e.r,r1)-m.s.r+1,Math.min(m.e.c,c1)-m.s.c+1];
+    for(let y=m.s.r;y<=Math.min(m.e.r,r1);y++)for(let x=m.s.c;x<=Math.min(m.e.c,c1);x++)if(y!==m.s.r||x!==m.s.c)hide.add(y+','+x)});
+  const cols=ws['!cols']||[],rows=ws['!rows']||[];
+  let h='<table class="xl"><colgroup><col>';
+  for(let c=r.s.c;c<=c1;c++){const k=cols[c]||{};const w=k.hidden?0:(k.wpx||(k.wch?k.wch*7+10:(k.width?k.width*7:0)));h+=w?`<col style="width:${w}px;min-width:${w}px">`:'<col>'}
+  h+='</colgroup><tr><th class="rn"></th>';for(let c=r.s.c;c<=c1;c++)h+=`<th>${U.encode_col(c)}</th>`;h+='</tr>';
+  for(let y=r.s.r;y<=r1;y++){if(rows[y]&&rows[y].hidden)continue;h+=`<tr><th class="rn">${y+1}</th>`;
+    for(let x=r.s.c;x<=c1;x++){const k=y+','+x;if(hide.has(k))continue;const cell=ws[U.encode_cell({r:y,c:x})];
+      let v='';if(cell){try{v=cell.w!=null?cell.w:U.format_cell(cell)}catch(e){v=String(cell.v??'')}}
+      const sp=span[k];h+=`<td${cell&&cell.t==='n'?' class="n"':''}${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''}>${esc(v)}</td>`}
+    h+='</tr>'}
+  h+='</table>';
+  if(r.e.r>r1||r.e.c>c1)h+=`<p class="xl-more">Ditampilkan ${r1-r.s.r+1} baris × ${c1-r.s.c+1} kolom pertama (dari ${r.e.r-r.s.r+1} × ${r.e.c-r.s.c+1}).</p>`;
+  return h}
+
+/* ---------- PDF ---------- */
+async function showPdf(buf,seq){
+  await loadJs('lib/pdf.min.js');if(seq!==openSeq)return;
+  pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+  let task=pdfjsLib.getDocument({data:new Uint8Array(buf),standardFontDataUrl:'lib/standard_fonts/',isEvalSupported:false,useSystemFonts:true});
+  let pdf;
+  try{pdf=await task.promise}catch(e){
+    if(e&&e.name==='PasswordException'){const pw=prompt('PDF ini memakai kata sandi. Masukkan kata sandi:');if(pw==null)throw new Error('kata sandi diperlukan');
+      task=pdfjsLib.getDocument({data:new Uint8Array(buf),password:pw,standardFontDataUrl:'lib/standard_fonts/',isEvalSupported:false});pdf=await task.promise}else throw e}
+  if(seq!==openSeq){pdf.destroy();return}
+  cleanups.push(()=>pdf.destroy());
+  const N=pdf.numPages;$('vInfo').textContent+=` · ${N} halaman`;
+  const p1=await pdf.getPage(1),v1=p1.getViewport({scale:1});
+  const pages=[];doc.innerHTML='';fit=1;
+  let base=0;const calcBase=()=>{base=Math.min(scroller.clientWidth-24,1100)};calcBase();fitFn=calcBase;
+  for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='pg';d.dataset.n=i;doc.appendChild(d);pages.push({el:d,n:i,ar:v1.height/v1.width,page:i===1?p1:null,done:0,task:null,cv:null})}
+  const size=P=>{P.el.style.width=base*Z+'px';P.el.style.height=base*Z*P.ar+'px'};
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  async function draw(P){const want=Z;if(P.done===want||P.busy)return;P.busy=true;
+    try{if(!P.page)P.page=await pdf.getPage(P.n);const vp0=P.page.getViewport({scale:1});
+      if(Math.abs(vp0.height/vp0.width-P.ar)>.001){P.ar=vp0.height/vp0.width;size(P)}
+      let sc=base*want*dpr/vp0.width;const maxPx=4096;if(vp0.width*sc>maxPx)sc=maxPx/vp0.width;if(vp0.width*sc*vp0.height*sc>16e6)sc=Math.sqrt(16e6/(vp0.width*vp0.height));
+      const vp=P.page.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+      P.task=P.page.render({canvasContext:cv.getContext('2d'),viewport:vp});await P.task.promise;
+      if(P.cv)P.cv.width=0;P.el.innerHTML='';P.el.appendChild(cv);P.cv=cv;P.done=want}
+    catch(e){if(!(e&&e.name==='RenderingCancelledException'))console.warn(e)}
+    finally{P.busy=false;P.task=null;if(P.vis&&P.done!==Z)draw(P)}}
+  function free(P){if(P.task)P.task.cancel();if(P.cv){P.cv.width=0;P.cv=null}P.el.innerHTML='';P.done=0}
+  const io=new IntersectionObserver(es=>es.forEach(en=>{const P=pages[+en.target.dataset.n-1];P.vis=en.isIntersecting;if(P.vis)draw(P);else free(P)}),{root:scroller,rootMargin:'1200px 0px'});
+  pages.forEach(P=>{size(P);io.observe(P.el)});cleanups.push(()=>io.disconnect());
+  let t=0;renderZoom=()=>{pages.forEach(size);clearTimeout(t);t=setTimeout(()=>pages.forEach(P=>{if(P.vis)draw(P)}),220)};
+  // nomor halaman saat digulir
+  const pn=$('pageNo');let ht=0;
+  const onScroll=()=>{const mid=scroller.scrollTop+scroller.clientHeight/2;let n=1;for(const P of pages){if(P.el.offsetTop<=mid)n=P.n;else break}
+    pn.textContent=`${n} / ${N}`;pn.hidden=false;pn.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>pn.style.opacity=0,1200)};
+  scroller.addEventListener('scroll',onScroll,{passive:true});cleanups.push(()=>scroller.removeEventListener('scroll',onScroll));
+}
+
+/* ---------- PowerPoint (.pptx): teks, gambar, tabel ---------- */
+async function showPptx(buf,seq){
+  await needZip();const z=await JSZip.loadAsync(buf);
+  const xml=async p=>{const f=z.file(p);return f?new DOMParser().parseFromString(await f.async('string'),'application/xml'):null};
+  const all=(el,n)=>el?[...el.getElementsByTagNameNS('*',n)]:[];
+  const one=(el,n)=>el?el.getElementsByTagNameNS('*',n)[0]||null:null;
+  const kids=(el,n)=>el?[...el.children].filter(c=>!n||c.localName===n):[];
+  const kid=(el,n)=>kids(el,n)[0]||null;
+  const dir=p=>p.replace(/[^/]*$/,'');
+  const resolve=(base,t)=>{if(t.startsWith('/'))return t.slice(1);const s=(dir(base)+t).split('/'),o=[];for(const x of s){if(x==='..')o.pop();else if(x!=='.')o.push(x)}return o.join('/')};
+  async function rels(p){const r=await xml(dir(p)+'_rels/'+p.split('/').pop()+'.rels');const m={};all(r,'Relationship').forEach(e=>m[e.getAttribute('Id')]={t:resolve(p,e.getAttribute('Target')),type:e.getAttribute('Type')||'',ext:e.getAttribute('TargetMode')==='External'});return m}
+  const pres=await xml('ppt/presentation.xml');if(!pres)throw new Error('bukan file PowerPoint');
+  const sz=one(pres,'sldSz'),CX=+(sz&&sz.getAttribute('cx'))||9144000,CY=+(sz&&sz.getAttribute('cy'))||6858000;
+  const W=960,S=W/CX,H=CY*S;
+  const prel=await rels('ppt/presentation.xml');
+  const slides=all(one(pres,'sldIdLst'),'sldId').map(e=>prel[e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||e.getAttribute('r:id')]).filter(Boolean).map(r=>r.t);
+  // warna tema
+  const theme={};const thr=Object.values(prel).find(r=>/theme$/.test(r.type));
+  if(thr){const th=await xml(thr.t);const cs=one(th,'clrScheme');kids(cs).forEach(c=>{const v=one(c,'srgbClr'),s=one(c,'sysClr');theme[c.localName]=v?v.getAttribute('val'):s?(s.getAttribute('lastClr')||'000000'):'000000'})}
+  const alias={tx1:'dk1',bg1:'lt1',tx2:'dk2',bg2:'lt2'};
+  function color(el){if(!el)return null;const s=kid(el,'srgbClr')||one(el,'srgbClr');if(s)return '#'+s.getAttribute('val');
+    const c=kid(el,'schemeClr')||one(el,'schemeClr');if(c){const v=theme[alias[c.getAttribute('val')]||c.getAttribute('val')];return v?'#'+v:null}
+    const p=one(el,'prstClr');if(p)return p.getAttribute('val');return null}
+  const imgCache={};
+  async function img(path){if(path in imgCache)return imgCache[path];const f=z.file(path);let u=null;
+    if(f&&/\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(path)){const b=await f.async('blob');u=blobUrl(/\.svg$/i.test(path)?new Blob([b],{type:'image/svg+xml'}):b)}return imgCache[path]=u}
+  function xfrm(el){const x=kid(el,'xfrm')||one(kid(el,'spPr')||kid(el,'grpSpPr'),'xfrm');if(!x)return null;const o=kid(x,'off'),e=kid(x,'ext');if(!o||!e)return null;
+    const r={x:+o.getAttribute('x'),y:+o.getAttribute('y'),w:+e.getAttribute('cx'),h:+e.getAttribute('cy'),rot:+(x.getAttribute('rot')||0)/60000};
+    const co=kid(x,'chOff'),ce=kid(x,'chExt');if(co&&ce){r.cx=+co.getAttribute('x');r.cy=+co.getAttribute('y');r.cw=+ce.getAttribute('cx')||1;r.ch=+ce.getAttribute('cy')||1}return r}
+  const phInfo=sp=>{const ph=one(kid(sp,'nvSpPr')||kid(sp,'nvPicPr')||sp,'ph');return ph?{type:ph.getAttribute('type')||'body',idx:ph.getAttribute('idx')}:null};
+  async function layerOf(path){const d=await xml(path),r=await rels(path);return{d,r,path,tree:one(d,'spTree')}}
+  function findPh(layer,info){if(!layer||!info)return null;let byIdx=null,byType=null;
+    for(const sp of all(layer.tree,'sp')){const p=phInfo(sp);if(!p)continue;if(info.idx!=null&&p.idx===info.idx)byIdx=byIdx||sp;if(p.type===info.type)byType=byType||sp}
+    return byIdx||byType||(info.type==='ctrTitle'&&findPh(layer,{type:'title'}))||(info.type==='subTitle'&&findPh(layer,{type:'body'}))}
+  function bg(layer){const b=one(layer&&layer.d,'bg');if(!b)return null;const pr=one(b,'bgPr');if(pr){const bl=one(pr,'blip');if(bl)return{img:bl,r:layer.r};const c=color(kid(pr,'solidFill'));if(c)return{c};const g=one(pr,'gs');if(g)return{c:color(g)}}
+    const ref=one(b,'bgRef');if(ref){const c=color(ref);if(c)return{c}}return null}
+  const defSize=t=>({title:44,ctrTitle:44,subTitle:24,body:24}[t]||18);
+
+  async function drawTree(box,tree,layer,T,ctx){
+    for(const el of kids(tree)){const n=el.localName;
+      if(n==='grpSp'){const g=xfrm(kid(el,'grpSpPr')?kid(el,'grpSpPr'):el);let T2=T;
+        if(g&&g.cw){const sx=g.w/g.cw,sy=g.h/g.ch;T2=p=>T({x:g.x+(p.x-g.cx)*sx,y:g.y+(p.y-g.cy)*sy,w:p.w*sx,h:p.h*sy,rot:p.rot})}
+        await drawTree(box,el,layer,T2,ctx);continue}
+      const info=n==='sp'||n==='pic'?phInfo(el):null;
+      if(ctx.skipPh&&info)continue;
+      let xf=xfrm(el);let lsp=null,msp=null;
+      if(info&&ctx.layout){lsp=findPh(ctx.layout,info);msp=findPh(ctx.master,info)}
+      if(!xf&&lsp)xf=xfrm(lsp);if(!xf&&msp)xf=xfrm(msp);if(!xf)continue;
+      const p=T(xf),st=`left:${p.x*S}px;top:${p.y*S}px;width:${p.w*S}px;height:${p.h*S}px;${p.rot?`transform:rotate(${p.rot}deg);`:''}`;
+      if(n==='pic'){const bl=one(el,'blip');const id=bl&&(bl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed')||bl.getAttribute('r:embed'));
+        const rr=id&&layer.r[id];const u=rr&&!rr.ext?await img(rr.t):null;
+        if(u){const i=new Image();i.src=u;i.alt='';i.style.cssText=st;box.appendChild(i)}
+        else if(rr){const d=document.createElement('div');d.className='ph';d.style.cssText=st;d.textContent='[gambar]';box.appendChild(d)}continue}
+      if(n==='graphicFrame'){const tbl=one(el,'tbl');const d=document.createElement('div');
+        if(tbl){d.innerHTML='<table>'+kids(tbl,'tr').map(tr=>'<tr>'+kids(tr,'tc').filter(tc=>!tc.getAttribute('hMerge')&&!tc.getAttribute('vMerge')).map(tc=>{
+            const gs=tc.getAttribute('gridSpan'),rs=tc.getAttribute('rowSpan'),f=color(kid(one(tc,'tcPr'),'solidFill'));
+            return `<td${gs?` colspan="${gs}"`:''}${rs?` rowspan="${rs}"`:''}${f?` style="background:${f}"`:''}>${all(tc,'p').map(pp=>esc(all(pp,'t').map(t=>t.textContent).join(''))).join('<br>')}</td>`}).join('')+'</tr>').join('')+'</table>';
+          const t=d.firstChild;t.style.cssText=st+'height:auto';box.appendChild(t)}
+        else{d.className='ph';d.style.cssText=st;d.textContent=one(el,'chart')?'[grafik]':'[objek]';box.appendChild(d)}continue}
+      if(n!=='sp'&&n!=='cxnSp')continue;
+      const spPr=kid(el,'spPr'),fill=color(kid(spPr,'solidFill')),ln=kid(spPr,'ln'),lc=ln&&!kid(ln,'noFill')?color(kid(ln,'solidFill')):null;
+      const geom=one(spPr,'prstGeom'),gname=geom?geom.getAttribute('prst'):'';
+      const d=document.createElement('div');d.className='sh';let css=st;
+      if(fill)css+=`background:${fill};`;if(lc)css+=`border:${Math.max(1,(+(ln.getAttribute('w')||12700))*S)}px solid ${lc};`;
+      if(gname==='ellipse')css+='border-radius:50%;';if(gname==='roundRect')css+='border-radius:12px;';
+      const tb=kid(el,'txBody');
+      if(tb){const bp=kid(tb,'bodyPr'),lbp=one(lsp&&kid(lsp,'txBody'),'bodyPr');
+        const anchor=(bp&&bp.getAttribute('anchor'))||(lbp&&lbp.getAttribute('anchor'))||(info&&/title/i.test(info.type)&&info.type!=='subTitle'?'ctr':'t');
+        css+=`justify-content:${anchor==='ctr'?'center':anchor==='b'?'flex-end':'flex-start'};`;
+        const ins=(a,dv)=>(+(bp&&bp.getAttribute(a)||dv))*S;css+=`padding:${ins('tIns',45720)}px ${ins('rIns',91440)}px ${ins('bIns',45720)}px ${ins('lIns',91440)}px;`;
+        const af=one(bp,'normAutofit'),fs=af&&af.getAttribute('fontScale')?+af.getAttribute('fontScale')/100000:1;
+        const lvlSz=lv=>{for(const src of [lsp,msp]){const ls=one(src&&kid(src,'txBody'),'lvl'+(lv+1)+'pPr');const r=one(ls,'defRPr');if(r&&r.getAttribute('sz'))return +r.getAttribute('sz')/100}
+          if(ctx.mTx&&info){const g=info.type==='title'||info.type==='ctrTitle'?ctx.mTx.title:info.type==='body'||info.type==='subTitle'||info.type==='obj'?ctx.mTx.body:ctx.mTx.other;const r=one(one(g,'lvl'+(lv+1)+'pPr'),'defRPr');if(r&&r.getAttribute('sz'))return +r.getAttribute('sz')/100}
+          return defSize(info&&info.type)};
+        let html='';const bullets=info&&(info.type==='body'||info.type==='obj')&&!(info.idx==null&&info.type==='body'&&false);
+        for(const pp of kids(tb,'p')){const pPr=kid(pp,'pPr'),lv=+(pPr&&pPr.getAttribute('lvl')||0);const al=pPr&&pPr.getAttribute('algn');
+          let line='',has=false,firstSz=null;
+          for(const r of kids(pp)){if(r.localName==='br'){line+='\n';continue}if(r.localName!=='r'&&r.localName!=='fld')continue;
+            const t=one(r,'t');if(!t)continue;has=true;const rp=kid(r,'rPr');let s=rp&&rp.getAttribute('sz')?+rp.getAttribute('sz')/100:lvlSz(lv);if(firstSz==null)firstSz=s;
+            const c=color(kid(rp,'solidFill'));let rs=`font-size:${s*fs*12700*S}px;`;if(rp&&rp.getAttribute('b')==='1')rs+='font-weight:700;';if(rp&&rp.getAttribute('i')==='1')rs+='font-style:italic;';
+            if(rp&&rp.getAttribute('u')&&rp.getAttribute('u')!=='none')rs+='text-decoration:underline;';if(c)rs+=`color:${c};`;
+            line+=`<span style="${rs}">${esc(t.textContent)}</span>`}
+          const buNone=pPr&&kid(pPr,'buNone'),buChar=pPr&&kid(pPr,'buChar');
+          const bu=has&&!buNone&&(buChar||bullets)?`<span>${esc(buChar?buChar.getAttribute('char'):'•')} </span>`:'';
+          const sz0=(firstSz||lvlSz(lv))*fs*12700*S;
+          html+=`<p style="text-align:${al==='ctr'?'center':al==='r'?'right':al==='just'?'justify':'left'};${lv?`margin-left:${lv*28}px;`:''}font-size:${sz0}px;min-height:${sz0*1.1}px">${bu}${line||' '}</p>`}
+        d.innerHTML=html}
+      d.style.cssText=css;box.appendChild(d)}
+  }
+  doc.innerHTML='';fit=1;
+  fitFn=()=>{fit=Math.min(1.5,(scroller.clientWidth-24)/W)};fitFn();
+  $('vInfo').textContent+=` · ${slides.length} slide`;
+  const layers={};const layerC=p=>layers[p]||(layers[p]=layerOf(p));
+  for(let i=0;i<slides.length;i++){if(seq!==openSeq)return;
+    const sl=await layerC(slides[i]);const lay=Object.values(sl.r).find(r=>/slideLayout$/.test(r.type));const L=lay?await layerC(lay.t):null;
+    const mr=L&&Object.values(L.r).find(r=>/slideMaster$/.test(r.type));const M=mr?await layerC(mr.t):null;
+    const mTx=M&&one(M.d,'txStyles')?{title:one(M.d,'titleStyle'),body:one(M.d,'bodyStyle'),other:one(M.d,'otherStyle')}:null;
+    const lab=document.createElement('div');lab.className='sno';lab.textContent='Slide '+(i+1);doc.appendChild(lab);
+    const box=document.createElement('div');box.className='slide';box.style.height=H+'px';doc.appendChild(box);
+    const b=bg(sl)||bg(L)||bg(M);
+    if(b&&b.c)box.style.background=b.c;
+    if(b&&b.img){const id=b.img.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');const rr=id&&b.r[id];const u=rr&&await img(rr.t);if(u){box.style.background=`#fff url(${u}) center/cover`}}
+    const T=p=>p;const showM=one(sl.d,'cSld')&&(sl.d.documentElement.getAttribute('showMasterSp')!=='0');
+    if(showM&&M&&L&&L.d.documentElement.getAttribute('showMasterSp')!=='0')await drawTree(box,M.tree,M,T,{skipPh:true});
+    if(showM&&L)await drawTree(box,L.tree,L,T,{skipPh:true});
+    await drawTree(box,sl.tree,sl,T,{layout:L,master:M,mTx});
+  }
+  if(!slides.length)showMsg('Presentasi kosong','Tidak ada slide di file ini.');
+}
+
+/* ---------- PowerPoint lama (.ppt): ambil teksnya ---------- */
+async function showPpt(buf,seq){
+  await needXlsx();const c=XLSX.CFB.read(new Uint8Array(buf),{type:'array'});const s=XLSX.CFB.find(c,'PowerPoint Document');if(!s)throw new Error('bukan file PowerPoint');
+  const b=u8(s.content),dv=new DataView(b.buffer,b.byteOffset,b.byteLength),out=[];let p=0;
+  while(p+8<=b.length){const vi=dv.getUint16(p,true),type=dv.getUint16(p+2,true),len=dv.getUint32(p+4,true);p+=8;
+    if((vi&0xF)===0xF)continue; // wadah: masuk ke dalamnya
+    if(type===0x0FA0)out.push(new TextDecoder('utf-16le').decode(b.subarray(p,p+len)));
+    else if(type===0x0FA8)out.push(new TextDecoder('windows-1252').decode(b.subarray(p,p+len)));
+    p+=len}
+  const txt=out.map(t=>t.replace(/\r/g,'\n').trim()).filter(t=>t&&!/^\*$/.test(t)&&!/^(Click to|Klik untuk)/i.test(t)).join('\n\n');if(seq!==openSeq)return;
+  doc.innerHTML=`<div class="legacy">Format PowerPoint lama (.ppt): hanya teks yang ditampilkan. Untuk tampilan lengkap, simpan ulang sebagai .pptx.</div><pre class="txt prose">${esc(txt||'(tidak ada teks)')}</pre>`;textFit();
+}
+
+/* ---------- teks & gambar ---------- */
+function textFit(){fit=1;fitFn=null}
+async function showText(buf,seq){let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);
+  if(/\.json$/i.test(current.name)){try{t=JSON.stringify(JSON.parse(t),null,2)}catch(e){}}
+  if(t.length>3e6)t=t.slice(0,3e6)+'\n\n… (file terlalu panjang, sisanya tidak ditampilkan)';
+  doc.innerHTML=`<pre class="txt">${esc(t)}</pre>`;textFit()}
+async function showImg(buf,seq){const u=blobUrl(current.blob.type?current.blob:new Blob([buf]));
+  doc.innerHTML=`<img class="imgv" alt="" src="${u}">`;textFit()}
+
+/* ---------- bagikan / buka dengan aplikasi lain ---------- */
+const MIME={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',doc:'application/msword',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',
+  csv:'text/csv',pdf:'application/pdf',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',ppt:'application/vnd.ms-powerpoint',txt:'text/plain',img:'image/jpeg'};
+$('shareBtn').onclick=async()=>{if(!current)return;const m=(current.type==='img'&&/^image\//.test(current.blob.type)?current.blob.type:MIME[current.type])||current.blob.type||'application/octet-stream';
+  if(window.AndroidSave){const b=new Uint8Array(await current.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));AndroidSave.share(btoa(s),current.name,m);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(current.blob);a.download=current.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+
+/* ---------- file kiriman dari aplikasi lain (WhatsApp, File Manager) ---------- */
+(async()=>{renderRecent();const q=new URLSearchParams(location.search),f=q.get('open');
+  if(f&&/^[\w.-]+$/.test(f)){try{const r=await fetch('/_incoming/'+f);if(!r.ok)throw new Error(r.status);const b=await r.blob();
+    history.replaceState(null,'',location.pathname);openBlob(b,q.get('n')||f)}
+    catch(e){alert('File tidak bisa dibaca. Coba pilih lewat tombol "Buka file".')}}})();
+try{window.AndroidScreen&&AndroidScreen.setOrientation('auto')}catch(e){}
+</script>
+
+<style>.arisa-home{flex:none;width:42px;height:42px;margin-right:6px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;font-size:22px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;opacity:.9}@media (max-width:480px){.arisa-home+.brand .logo,.arisa-home+.brand>img{display:none}.arisa-home{width:38px;height:38px;margin-right:4px}}</style>
+<script>
+(function(){var h=document.querySelector('header,.top');if(h){var b=document.createElement('button');b.type='button';b.className='arisa-home';b.setAttribute('aria-label','Kembali ke menu IT Arisa');b.textContent='⌂';
+  b.onclick=function(){location.href='../index.html'};h.insertBefore(b,h.firstChild)}
+  })();
+</script>
+<script src="../pwa.js"></script></body>
+</html>

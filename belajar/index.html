@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+<head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="theme-color" content="#1E3A5F">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>@font-face{font-family:'Baloo 2';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}</style>
+<title>Belajar IT Arisa</title>
+<style>
+/* Menu utama: lembar buku kotak-kotak, tiga kartu jenjang besar (TK, SD, SMP) */
+:root{
+  --paper:#FAFBF6; --grid:#DCE7EF; --sheet:#FFFFFF; --ink:#1E3A5F; --ink-soft:#5A7190;
+  --margin:#E2574C; --pencil:#F6B92B; --shadow:#1E3A5F;
+  --tk:#E0731F; --sd:#E2574C; --smp:#0066CC;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111C29; --grid:#1C2B3D; --sheet:#16233A; --ink:#E9EFF6; --ink-soft:#9DB0C7; --margin:#F06B5F; --pencil:#F7C548; --shadow:#05090F;
+  --tk:#F5A15C; --sd:#F06B5F; --smp:#5AA8F5; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));min-height:100vh;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--pencil);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:48px;height:48px;flex:none}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:clamp(24px,5.5vw,34px);line-height:1;margin:0}
+.brand h1 span{color:var(--margin)}
+.brand p{margin:3px 0 0;font-size:14px;color:var(--ink-soft);font-weight:700}
+.icon-btn{white-space:nowrap;flex:none;background:var(--sheet);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;box-shadow:2px 2px 0 var(--shadow)}
+h2{font-family:var(--f-display);font-weight:700;font-size:24px;margin:6px 0 0}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;
+  box-shadow:5px 5px 0 var(--shadow);padding:18px 14px 20px;transition:transform .1s}
+.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--shadow)}
+.card img{width:100%;max-width:170px;aspect-ratio:1;border-radius:22px;display:block}
+.card b{font-family:var(--f-display);font-size:32px;line-height:1;color:var(--c)}
+.card span{font-weight:800;font-size:15px}
+.card small{color:var(--ink-soft);font-weight:700;font-size:13px;line-height:1.35}
+.card div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.card[data-j="tk"]{--c:var(--tk)} .card[data-j="sd"]{--c:var(--sd)} .card[data-j="smp"]{--c:var(--smp)}
+.note{color:var(--ink-soft);font-size:14px;text-align:center;margin:0}
+@media (max-width:560px){
+  .levels{grid-template-columns:1fr;gap:12px}
+  .card{flex-direction:row;text-align:left;padding:12px;gap:14px}
+  .card img{width:84px;border-radius:16px}
+  .card div{align-items:flex-start;gap:2px}
+  .card b{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.subj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subj button{display:flex;align-items:center;gap:10px;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;box-shadow:3px 3px 0 var(--shadow);text-align:left}
+.subj button i{font-style:normal;flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:22px;border:2px solid var(--ink);background:var(--paper)}
+.subj button b{font-family:var(--f-display);font-size:20px;line-height:1.1;display:block}
+.subj button small{display:block;color:var(--ink-soft);font-weight:700;font-size:12px}
+.subj button[aria-pressed="true"]{background:var(--pencil)}
+.subj button[aria-pressed="true"] small{color:var(--ink)}
+@media (max-width:420px){.subj button{padding:8px 10px}.subj button i{width:36px;height:36px;font-size:18px}.subj button b{font-size:17px}}
+</style>
+
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="3" y="3" width="38" height="38" rx="8" fill="var(--pencil)" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M10 15h7M13.5 11.5v7M10 27h7" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+        <text x="31" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Baloo 2,sans-serif">Aa</text>
+      </svg>
+      <div><h1>Belajar <span>IT Arisa</span></h1><p>Matematika · Bahasa Indonesia · TK SD SMP</p></div>
+    </div>
+    <span id="soundBtn" hidden></span>
+  </header>
+  <h2>Pilih pelajaran</h2>
+  <div class="subj" id="subj">
+    <button type="button" data-s="mtk"><i>+−</i><span><b>Matematika</b><small>Berhitung, bangun, aljabar</small></span></button>
+    <button type="button" data-s="bi"><i>Aa</i><span><b>Bahasa Indonesia</b><small>Huruf, kata, kalimat, teks</small></span></button>
+  </div>
+  <h2 id="jTitle">Pilih jenjang</h2>
+  <div class="levels" id="levels"></div>
+  <p class="note">Bintang terbaik tiap pelajaran dan jenjang tersimpan di perangkat ini.</p>
+</div>
+<script>
+const CARDS={
+  mtk:[['tk','img/tk.jpg','TK','TK A &amp; TK B','Usia 4–6 tahun · berhitung, bentuk, pola'],['sd','img/sd.jpg','SD','Kelas 1–6','Bilangan, pecahan, bangun datar &amp; ruang'],['smp','img/smp.jpg','SMP','Kelas 7–9','Aljabar, persamaan, geometri, statistika']],
+  bi:[['bi-tk','img/bi-tk.jpg','TK','TK A &amp; TK B','Huruf, gambar dan kata, suku kata'],['bi-sd','img/bi-sd.jpg','SD','Kelas 1–6','Tanda baca, sinonim, kata baku, peribahasa'],['bi-smp','img/bi-smp.jpg','SMP','Kelas 7–9','Jenis teks, majas, kalimat efektif']]};
+let subj='mtk';try{subj=localStorage.getItem('menu_pelajaran')||'mtk'}catch(e){}if(!CARDS[subj])subj='mtk';
+function render(){document.querySelectorAll('#subj button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===subj));
+  document.getElementById('jTitle').textContent='Pilih jenjang · '+(subj==='mtk'?'Matematika':'Bahasa Indonesia');
+  document.getElementById('levels').innerHTML=CARDS[subj].map(([p,img,b,s,sm])=>`<button class="card" data-p="${p}" data-j="${b.toLowerCase()}" type="button"><img src="${img}" alt=""><div><b>${b}</b><span>${s}</span><small>${sm}</small></div></button>`).join('')}
+document.getElementById('subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;subj=b.dataset.s;try{localStorage.setItem('menu_pelajaran',subj)}catch(x){}render()});
+document.getElementById('levels').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)location.href=b.dataset.p+'.html'});
+window.appBack=()=>false; // di menu utama, tombol kembali menutup aplikasi
+render();
+</script>
+
+<style>
+/* Smart TV / papan interaktif: perbesar tampilan di layar lebar dan tampilkan sorotan remote */
+@media (orientation:landscape) and (min-width:1200px){html{zoom:1.3}}
+@media (orientation:landscape) and (min-width:1600px){html{zoom:1.6}}
+@media (orientation:landscape) and (min-width:2400px){html{zoom:2.2}}
+html.tv button:focus,html.tv [tabindex]:focus,html.tv a:focus{outline:5px solid #F6B92B!important;outline-offset:4px!important;position:relative;z-index:2}
+.hdr-btns{display:flex;gap:8px;flex:none;align-items:center}
+@media (max-width:480px){.hdr-btns{flex-direction:column;align-items:stretch;gap:6px}.hdr-btns .icon-btn{text-align:center}}
+</style>
+<script>
+/* Navigasi remote TV: panah = pindah sorotan, OK/Enter = pilih, Kembali = tombol back */
+(function(){
+  const SEL='button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+  const visible=el=>{if(el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'};
+  const center=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
+  function first(){const pref=['startBtn','nextBtn','againBtn'];for(const id of pref){const e=document.getElementById(id);if(e&&visible(e))return e}
+    const o=document.querySelector('#opts button');if(o&&visible(o))return o;return [...document.querySelectorAll(SEL)].find(visible)}
+  function move(dir){
+    const cur=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(SEL)&&visible(document.activeElement)?document.activeElement:null;
+    if(!cur){const f=first();if(f)focusEl(f);return}
+    const a=cur.getBoundingClientRect(),ca=center(a);let best=null,bs=Infinity;
+    for(const el of document.querySelectorAll(SEL)){if(el===cur||!visible(el))continue;const b=el.getBoundingClientRect(),cb=center(b);
+      const dx=cb.x-ca.x,dy=cb.y-ca.y;
+      const ok=dir==='ArrowRight'?b.left>=a.right-4:dir==='ArrowLeft'?b.right<=a.left+4:dir==='ArrowDown'?b.top>=a.bottom-4:b.bottom<=a.top+4;
+      if(!ok)continue;
+      const along=(dir==='ArrowLeft'||dir==='ArrowRight')?Math.abs(dx):Math.abs(dy),across=(dir==='ArrowLeft'||dir==='ArrowRight')?Math.abs(dy):Math.abs(dx);
+      const sc=along+across*2.5;if(sc<bs){bs=sc;best=el}}
+    if(best)focusEl(best);else if(dir==='ArrowDown'||dir==='ArrowUp')scrollBy({top:dir==='ArrowDown'?160:-160,behavior:'smooth'});
+  }
+  function focusEl(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  addEventListener('keydown',e=>{
+    const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){document.documentElement.classList.add('tv');e.preventDefault();move(e.key)}
+    else if(e.key==='Enter'||e.keyCode===23){const a=document.activeElement;
+      if(a&&a.matches&&a.matches(SEL)&&visible(a)){if(e.keyCode===23){e.preventDefault();a.click()}}
+      else{const f=first();if(f){e.preventDefault();document.documentElement.classList.add('tv');focusEl(f)}}}
+  },true);
+  addEventListener('pointerdown',()=>document.documentElement.classList.remove('tv'));
+  // setelah layar berganti (soal baru, hasil), sorot tombol utama bila memakai remote
+  new MutationObserver(()=>{if(!document.documentElement.classList.contains('tv'))return;const a=document.activeElement;
+    if(!a||a===document.body||!visible(a)){const f=first();if(f)setTimeout(()=>focusEl(f),30)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','disabled'],childList:true});
+})();
+</script>
+<script>
+/* Tombol cadangan posisi layar (di sebelah tombol Suara): Otomatis -> Mendatar -> Tegak */
+(function(){
+  const N=window.AndroidScreen;if(!N)return; // hanya di APK
+  const snd=document.getElementById('soundBtn');if(!snd)return;
+  const MODES=['auto','landscape','portrait'],LABEL={auto:'Otomatis',landscape:'Mendatar',portrait:'Tegak'};
+  let mode='auto';try{mode=localStorage.getItem('layarMode')||'auto'}catch(e){}
+  if(!MODES.includes(mode))mode='auto';
+  const wrap=document.createElement('div');wrap.className='hdr-btns';snd.parentNode.insertBefore(wrap,snd);wrap.appendChild(snd);
+  const b=document.createElement('button');b.className='icon-btn';b.id='screenBtn';b.type='button';wrap.appendChild(b);
+  const apply=()=>{b.textContent='Layar: '+LABEL[mode];b.setAttribute('aria-label','Posisi layar: '+LABEL[mode]+'. Tekan untuk mengganti.');N.setOrientation(mode)};
+  b.onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];try{localStorage.setItem('layarMode',mode)}catch(e){}apply()};
+  apply();
+})();
+</script>
+<style>
+@media (max-width:480px){.hdr-btns{display:grid!important;grid-template-columns:1fr 1fr;gap:5px}.hdr-btns .icon-btn{padding:5px 7px;font-size:11.5px;text-align:center}.hdr-btns #screenBtn{grid-column:1/-1}}
+</style>
+<script>
+/* ===== Suara Belajar IT Arisa: efek suara + musik latar, semuanya disintesis (tanpa file audio) =====
+   Snd.play(nama) · Snd.mood('calm'|'battle') · tombol "Musik" di header (tersimpan) */
+(function(){
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+let musicOn=LS('snd_musik','1')==='1';
+let ctx=null,master=null,sfxBus=null,musicBus=null,noiseBuf=null;
+function init(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(master);
+  sfxBus=ctx.createGain();sfxBus.gain.value=1.1;sfxBus.connect(comp);
+  musicBus=ctx.createGain();musicBus.gain.value=0;musicBus.connect(comp);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return ctx}
+const fxOn=()=>{try{return typeof soundOn==='undefined'||soundOn}catch(e){return true}};
+const N=n=>440*Math.pow(2,(n-69)/12); // nomor MIDI -> Hz
+// nada dasar: osilator + amplop
+function note(f,t,dur,{type='sine',vol=.3,bus=sfxBus,a=.005,f2=null,lp=null}={}){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  let out=o;if(lp){const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);out=fl}
+  out.connect(g).connect(bus);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,{vol=.2,type='bandpass',f=1200,f2=null,q=1,bus=sfxBus}={}){
+  const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl).connect(g).connect(bus);s.start(t,Math.random());s.stop(t+dur+.05)}
+
+/* ---------- efek suara ---------- */
+const FX={
+  click:t=>note(1350,t,.05,{type:'square',vol:.16,lp:3000}),
+  select:t=>{note(880,t,.08,{type:'triangle',vol:.3});note(1320,t+.05,.1,{type:'triangle',vol:.26})},
+  tick:t=>note(900+Math.random()*500,t,.05,{type:'triangle',vol:.4}),
+  land:t=>{note(N(84),t,.35,{type:'sine',vol:.28});note(N(91),t+.04,.45,{type:'sine',vol:.18});note(N(96),t+.08,.5,{type:'triangle',vol:.06})},
+  pop:t=>note(520,t,.15,{type:'sine',vol:.45,f2:1040}),
+  lock:t=>{note(420,t,.07,{type:'square',vol:.22,lp:1800});note(640,t+.05,.08,{type:'square',vol:.2,lp:1800})},
+  ok:t=>{[72,76,79,84].forEach((n,i)=>note(N(n),t+i*.065,.22,{type:'triangle',vol:.2}));note(N(96),t+.26,.35,{type:'sine',vol:.08})},
+  no:t=>{note(240,t,.3,{type:'sawtooth',vol:.3,f2:140,lp:900});note(180,t+.12,.32,{type:'sawtooth',vol:.24,f2:110,lp:700})},
+  vs:t=>{noise(t,.45,{vol:.35,f:300,f2:4000,q:.8});note(140,t+.38,.6,{type:'sine',vol:.6,f2:38});noise(t+.38,.25,{vol:.25,type:'lowpass',f:900});
+    note(N(64),t+.4,.5,{type:'square',vol:.08,lp:2500});note(N(71),t+.4,.5,{type:'square',vol:.06,lp:2500})},
+  whoosh:t=>noise(t,.8,{vol:.6,f:400,f2:3500,q:.7}),
+  warn:t=>note(1046,t,.1,{type:'square',vol:.22,lp:2500}),
+  start:t=>{[60,64,67,72,76,79,84].forEach((n,i)=>note(N(n),t+i*.06,.25,{type:'triangle',vol:.16}));note(N(84),t+.42,.6,{type:'sine',vol:.12})},
+  win:t=>{const s=[[67,.0],[72,.12],[76,.24],[79,.36],[84,.52]];s.forEach(([n,d])=>{note(N(n),t+d,.3,{type:'square',vol:.09,lp:3500});note(N(n-12),t+d,.3,{type:'triangle',vol:.12})});
+    [72,76,79,84].forEach(n=>note(N(n),t+.7,1.1,{type:'triangle',vol:.1}));noise(t+.7,.9,{vol:.06,f:7000,q:.5})},
+  champ:t=>{const m=[[60,0],[64,.15],[67,.3],[72,.45],[67,.62],[72,.77],[76,.92],[84,1.12]];
+    m.forEach(([n,d])=>{note(N(n),t+d,.35,{type:'square',vol:.09,lp:3500});note(N(n-12),t+d,.35,{type:'triangle',vol:.13})});
+    [60,64,67,72,76].forEach(n=>note(N(n),t+1.35,1.8,{type:'triangle',vol:.08}));note(N(36),t+1.35,1.8,{type:'sine',vol:.25});
+    for(let i=0;i<70;i++)noise(t+1.3+Math.random()*2.4,.05+Math.random()*.05,{vol:.05+Math.random()*.08,f:1500+Math.random()*2500,q:1.5}); // tepuk tangan
+    for(let i=0;i<10;i++)note(N(96+Math.floor(Math.random()*8)),t+1.4+i*.18,.25,{type:'sine',vol:.05})},
+  star:t=>{note(N(88),t,.25,{type:'sine',vol:.25});note(N(95),t+.08,.35,{type:'sine',vol:.2})},
+};
+let lastClick=0;
+function play(name){if(!fxOn()||!init())return;if(ctx.state==='suspended')ctx.resume();const f=FX[name];if(f)f(ctx.currentTime+.01)}
+
+/* ---------- musik latar (generatif, berulang) ---------- */
+const SONGS={
+  calm:{bpm:96,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],scale:[72,74,76,79,81,84],lead:'triangle',hat:false},
+  battle:{bpm:128,chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],scale:[69,72,74,76,79,81],lead:'square',hat:true}};
+let mood='calm',step=0,nextT=0,timer=null,motif=null;
+function makeMotif(){const S=SONGS[mood].scale,m=[];for(let i=0;i<16;i++)m.push(Math.random()<(i%4===0?.85:.45)?S[Math.floor(Math.random()*S.length)]:null);return m}
+function schedule(){const song=SONGS[mood],spb=60/song.bpm/4; // detik per langkah (1/16)
+  while(nextT<ctx.currentTime+.15){const bar=Math.floor(step/16)%4,s=step%16,ch=song.chords[bar],t=nextT;
+    if(step%64===0)motif=makeMotif(); // melodi baru tiap 4 birama
+    if(s%4===0)note(N(ch[0]-24),t,spb*3.5,{type:'triangle',vol:.22,bus:musicBus,lp:600});                      // bas
+    if(song.hat&&s%2===0)note(N(ch[(s/2)%3]-12),t,spb*1.6,{type:'sawtooth',vol:.05,bus:musicBus,lp:1200});   // bas berdenyut (battle)
+    if(s%8===0)note(110,t,.2,{type:'sine',vol:.35,bus:musicBus,f2:40});                                        // kick
+    if(song.hat&&s%4===2)noise(t,.05,{vol:.08,type:'highpass',f:7000,bus:musicBus});                            // hi-hat
+    if(s%8===4&&song.hat)noise(t,.12,{vol:.1,f:1800,q:.8,bus:musicBus});                                       // snare
+    if(s===0||s===8)ch.forEach(n=>note(N(n),t,spb*7,{type:'sine',vol:.05,bus:musicBus,a:.05}));                 // pad akor
+    const mn=motif[s];if(mn&&(s%2===0||song.hat))note(N(mn),t,spb*1.8,{type:song.lead,vol:song.hat?.045:.08,bus:musicBus,lp:2600});
+    nextT+=spb;step++}}
+function startMusic(){if(!musicOn||!init()||timer)return;if(ctx.state==='suspended')ctx.resume();nextT=ctx.currentTime+.1;step=0;motif=makeMotif();
+  musicBus.gain.cancelScheduledValues(ctx.currentTime);musicBus.gain.setTargetAtTime(.32,ctx.currentTime,.6);timer=setInterval(schedule,40)}
+function stopMusic(){if(!timer)return;clearInterval(timer);timer=null;if(ctx)musicBus.gain.setTargetAtTime(0,ctx.currentTime,.15)}
+function setMood(m){if(!SONGS[m]||m===mood)return;mood=m;if(timer){step=Math.ceil(step/16)*16;motif=makeMotif()}}
+function setMusic(on){musicOn=on;try{localStorage.setItem('snd_musik',on?'1':'0')}catch(e){}if(on)startMusic();else stopMusic();renderBtn()}
+
+/* ---------- tombol Musik di header ---------- */
+let btn=null;
+function renderBtn(){if(btn){btn.textContent=`Musik: ${musicOn?'nyala':'mati'}`;btn.setAttribute('aria-pressed',musicOn)}}
+function addBtn(){const snd=document.getElementById('soundBtn');if(!snd)return;
+  let wrap=snd.closest('.hdr-btns');if(!wrap){wrap=document.createElement('div');wrap.className='hdr-btns';snd.parentNode.insertBefore(wrap,snd);wrap.appendChild(snd)}
+  btn=document.createElement('button');btn.type='button';btn.className='icon-btn';btn.id='musicBtn';
+  wrap.insertBefore(btn,snd.nextSibling);btn.onclick=()=>{setMusic(!musicOn);if(musicOn)play('select')};renderBtn()}
+addBtn();
+
+// mulai setelah sentuhan pertama (aturan browser), jeda saat aplikasi di latar belakang
+const kick=()=>{init();if(ctx&&ctx.state==='suspended')ctx.resume();startMusic()};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,kick,{once:true,capture:true}));
+startMusic();
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
+window.appPause=()=>{if(ctx)ctx.suspend()};window.appResume=()=>{if(ctx)ctx.resume()};
+// bunyi klik halus untuk setiap tombol
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b||b.disabled||b.id==='musicBtn'||b.closest('.mz-opt,.opt'))return;
+  const now=Date.now();if(now-lastClick<60)return;lastClick=now;play('click')},true);
+// ganti efek bawaan halaman (benar / salah / menang) dengan versi yang lebih meriah
+try{if(typeof sfx==='object'){sfx.ok=()=>play('ok');sfx.no=()=>play('no');sfx.win=()=>play('win')}}catch(e){}
+window.Snd={play,mood:setMood,music:setMusic,_out:()=>master};
+})();
+</script>
+
+
+<style>.arisa-home{flex:none;width:42px;height:42px;margin-right:6px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;font-size:22px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;opacity:.9}@media (max-width:480px){.arisa-home+.brand .logo,.arisa-home+.brand>img{display:none}.arisa-home{width:38px;height:38px;margin-right:4px}}</style>
+<script>
+(function(){var h=document.querySelector('header,.top');if(h){var b=document.createElement('button');b.type='button';b.className='arisa-home';b.setAttribute('aria-label','Kembali ke menu IT Arisa');b.textContent='⌂';
+  b.onclick=function(){location.href='../index.html'};h.insertBefore(b,h.firstChild)}
+  })();
+</script>
+<script src="../pwa.js"></script></body>
+</html>
