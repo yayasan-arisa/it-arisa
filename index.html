@@ -38,37 +38,7 @@ a{color:inherit;text-decoration:none}
 .clock{margin-left:auto;text-align:right;font:800 34px/1 var(--f-d);font-variant-numeric:tabular-nums}
 .clock small{display:block;font:700 12px var(--f-b);opacity:.75;margin-top:4px}
 
-/* slider */
-.slider{position:relative;margin-top:-58px;z-index:2}
-.view{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(20,36,58,.25);aspect-ratio:16/8;max-height:min(440px,56vh);width:100%;background:#1E3A5F;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-@media (max-width:600px){.view{aspect-ratio:16/10;border-radius:18px}}
-.track{display:flex;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.track.drag{transition:none}
-.sl{flex:0 0 100%;height:100%;position:relative;overflow:hidden;color:#fff;cursor:pointer}
-.sl img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.sl .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(8,16,28,.78) 100%)}
-.sl .tx{position:absolute;left:0;right:0;bottom:0;padding:22px 26px 34px}
-.sl .tx b{display:block;font:800 clamp(20px,4.4vw,34px)/1.1 var(--f-d);text-shadow:0 2px 12px rgba(0,0,0,.35)}
-.sl .tx span{display:block;margin-top:6px;font-weight:700;font-size:clamp(13px,2.2vw,16px);opacity:.92;max-width:640px}
-.sl .tx span.go{display:inline-flex;align-self:flex-start;width:auto;opacity:1;align-items:center;gap:6px;margin-top:12px;background:var(--gold);color:#1E2A3A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
-/* slide bawaan (tanpa foto) */
-.sl.def{background:var(--g)}
-.sl.def .art{position:absolute;right:6%;top:50%;transform:translateY(-58%) rotate(-6deg);width:min(34%,220px);aspect-ratio:1;border-radius:28%;box-shadow:0 20px 40px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.85)}
-.sl.def .art.logo{border:0;box-shadow:none;border-radius:0;transform:translateY(-58%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.35));object-fit:contain}
-.sl.def .tx{right:40%;top:0;display:flex;flex-direction:column;justify-content:center;padding:24px 26px}
-.sl.def .sh{background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.14),transparent 60%)}
-.sl.def .bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.88);color:#1E3A5F;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:3;transition:transform .15s,background .15s}
-.nav:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
-.nav.p{left:12px}.nav.n{right:12px}
-.nav svg{width:20px;height:20px}
-@media (max-width:600px){.nav{width:32px;height:32px;top:auto;bottom:6px;transform:none}.nav:hover{transform:scale(1.06)}.nav.p{left:10px}.nav.n{right:10px}.nav svg{width:16px;height:16px}
-  .dots{bottom:18px}.sl .tx{padding:16px 18px 46px}.sl.def .tx{padding:16px 18px 46px}}
-.dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;z-index:3}
-.dots button{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
-.dots button.on{width:24px;background:var(--gold)}
-.one .nav,.one .dots{display:none}
-
+.slider{position:relative;margin-top:-58px;z-index:2;--bz-max:min(520px,62vh)}
 /* modul */
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
 .sec h2{font:800 20px var(--f-d);margin:0}
@@ -94,9 +64,8 @@ a{color:inherit;text-decoration:none}
 @media (orientation:landscape) and (max-height:520px){
   .top{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:44px}.bar img{width:34px;height:36px}.brand b{font-size:20px}.brand small{display:none}
   .hello{margin-top:4px}.hello h1{font-size:19px}.hello p{display:none}.clock{font-size:19px}.clock small{display:none}
-  .view{max-height:44vh;aspect-ratio:21/8}.slider{margin-top:-36px}
-  .grid{grid-template-columns:repeat(3,1fr)}.sec{margin-top:18px}
-  .sl.def .art{width:min(24%,150px)}}
+  .slider{margin-top:-36px;--bz-max:46vh}
+  .grid{grid-template-columns:repeat(3,1fr)}.sec{margin-top:18px}}
 @media (prefers-reduced-motion:reduce){.track,.app,.app::after{transition:none}}
 </style>
 </head>
@@ -111,20 +80,14 @@ a{color:inherit;text-decoration:none}
 </div></header>
 
 <main class="in">
-  <section class="slider" aria-roledescription="carousel" aria-label="Informasi sekolah">
-    <div class="view" id="view">
-      <div class="track" id="track"></div>
-      <button class="nav p" id="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="nav n" id="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="dots" id="dots"></div>
-    </div>
-  </section>
+  <section class="slider" aria-label="Informasi sekolah"><div id="bz"></div></section>
 
   <div class="sec"><h2>Aplikasi</h2><span>6 modul</span></div>
   <div class="grid" id="grid"></div>
-  <p class="foot">TK · SD · SMP IT Arisa — Yayasan Arisa<br>IT Arisa versi <span id="ver">2.7 (web)</span></p>
+  <p class="foot">TK · SD · SMP IT Arisa — Yayasan Arisa<br>IT Arisa versi <span id="ver">2.8 (web)</span></p>
 </main>
 
+<script src="akun/banner.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -147,64 +110,8 @@ function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('clock').inn
   $('hi').textContent=sapa()+(nm?', '+nm:'')+' 👋'}
 tick();setInterval(tick,5000);
 
-/* ---------- slider ---------- */
-const DEF=[
-  {def:1,judul:'Selamat datang di IT Arisa',ket:'Aplikasi sekolah TK, SD & SMP IT Arisa — semua kebutuhan guru dalam satu tempat.',art:'img/logo.png',logo:1,g:'linear-gradient(135deg,#1E3A5F,#2E5E94 60%,#3B7BC0)'},
-  {def:1,judul:'Absen guru tercatat otomatis',ket:'Kirim izin lewat WhatsApp, rekap bulanan langsung siap untuk kepala sekolah.',art:'img/absen.jpg',link:'absen',g:'linear-gradient(135deg,#0F6B3A,#1F8A4C 55%,#3DB36D)'},
-  {def:1,judul:'Foto & video bercap waktu',ket:'Timestamp menambahkan tanggal, jam, lokasi, dan peta ke setiap dokumentasi kegiatan.',art:'img/timestamp.jpg',link:'timestamp',g:'linear-gradient(135deg,#B8610A,#E58A12 55%,#F6B92B)'},
-  {def:1,judul:'Belajar sambil bermain',ket:'Matematika & Bahasa Indonesia untuk TK, SD, SMP — lengkap dengan mode versus.',art:'img/belajar.jpg',link:'belajar',g:'linear-gradient(135deg,#5B2A86,#7B3FB5 55%,#2E7DD7)'}];
-let SL=DEF,idx=0,timer=0,sig='';
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function render(){
-  const v=$('view');v.classList.toggle('one',SL.length<2);
-  $('track').innerHTML=SL.map((s,i)=>{
-    const go=s.link?`<span class="go">Buka ${esc((APPS.find(a=>a[0]===s.link)||[,'aplikasi'])[1])} ${AR}</span>`:'';
-    if(s.def)return `<div class="sl def" style="--g:${s.g}" data-i="${i}" role="group" aria-label="${i+1} dari ${SL.length}"><span class="bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="sh"></div><img class="art${s.logo?' logo':''}" src="${s.art}" alt="" draggable="false"><div class="tx"><b>${esc(s.judul)}</b><span>${esc(s.ket)}</span>${go}</div></div>`;
-    return `<div class="sl" data-i="${i}" role="group" aria-label="${i+1} dari ${SL.length}"><img class="ph" src="${s.img}" alt="${esc(s.judul)}" draggable="false"><div class="sh"></div>${s.judul||s.ket||go?`<div class="tx">${s.judul?`<b>${esc(s.judul)}</b>`:''}${s.ket?`<span>${esc(s.ket)}</span>`:''}${go}</div>`:''}</div>`}).join('');
-  $('dots').innerHTML=SL.map((s,i)=>`<button aria-label="Slide ${i+1}" data-i="${i}"></button>`).join('');
-  if(idx>=SL.length)idx=0;show(idx,true);play();
-}
-function show(i,instant){idx=(i+SL.length)%SL.length;const t=$('track');if(instant)t.classList.add('drag');t.style.transform=`translateX(${-idx*100}%)`;
-  if(instant){t.offsetWidth;t.classList.remove('drag')}
-  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===idx))}
-function play(){clearInterval(timer);if(SL.length>1)timer=setInterval(()=>{if(!document.hidden&&!drag)show(idx+1)},6000)}
-$('prev').onclick=e=>{e.stopPropagation();show(idx-1);play()};
-$('next').onclick=e=>{e.stopPropagation();show(idx+1);play()};
-$('dots').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();show(+b.dataset.i);play()}};
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){show(idx-1);play()}else if(e.key==='ArrowRight'){show(idx+1);play()}});
-/* geser dengan jari / mouse */
-let drag=null,moved=false;
-const view=$('view');
-view.addEventListener('dragstart',e=>e.preventDefault());
-view.addEventListener('pointerdown',e=>{if(e.target.closest('.nav,.dots')||SL.length<2)return;drag={x:e.clientX,y:e.clientY,w:view.clientWidth,dx:0,lock:0};moved=false});
-view.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.lock){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;drag.lock=Math.abs(dx)>Math.abs(dy)?1:2;if(drag.lock===1){try{view.setPointerCapture(e.pointerId)}catch(_){}$('track').classList.add('drag')}}
-  if(drag.lock!==1)return;moved=true;drag.dx=dx;$('track').style.transform=`translateX(calc(${-idx*100}% + ${dx}px))`});
-function endDrag(){if(!drag)return;const d=drag;drag=null;$('track').classList.remove('drag');
-  if(d.lock===1&&Math.abs(d.dx)>d.w*.18)show(idx+(d.dx<0?1:-1));else show(idx);play()}
-view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
-view.addEventListener('click',e=>{if(moved){moved=false;return}if(e.target.closest('.nav,.dots'))return;const s=SL[idx];if(s&&s.link)location.href=s.link+'/index.html'});
-document.addEventListener('visibilitychange',play);
-
-/* gambar dari admin: disimpan di HP (Cache Storage) & diperbarui dari Firebase bila berubah */
-const CK='arisa-banner',CU='banner.json';
-async function fromCache(){try{const c=await caches.open(CK),r=await c.match(CU);if(!r)return null;return await r.json()}catch(e){return null}}
-async function toCache(d){try{const c=await caches.open(CK);await c.put(CU,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}catch(e){}}
-function apply(d){if(!d||!Array.isArray(d.slides))return;const s=d.ver+'|'+d.slides.length;if(s===sig)return;sig=s;SL=d.slides.length?d.slides:DEF;render()}
-render();
-fromCache().then(d=>{if(d)apply(d)});
-async function refresh(){
-  const A=window.ArisaAkun;if(!A||!A.aktif||!navigator.onLine)return;
-  try{const u=await A.user();if(!u)return;
-    const meta=await A.db.collection('pengaturan').doc('banner').get();const m=meta.exists?meta.data():{ver:0,urutan:[]};
-    const cur=await fromCache();if(cur&&cur.ver===m.ver)return;
-    const snap=await A.db.collection('slide').get();const all={};snap.docs.forEach(x=>{all[x.id]=x.data()});
-    const ord=(m.urutan||[]).filter(id=>all[id]).concat(Object.keys(all).filter(id=>(m.urutan||[]).indexOf(id)<0));
-    const d={ver:m.ver||0,slides:ord.map(id=>({img:all[id].img,judul:all[id].judul||'',ket:all[id].ket||'',link:all[id].link||''}))};
-    await toCache(d);apply(d);
-  }catch(e){console.warn('banner',e)}
-}
-addEventListener('load',()=>setTimeout(refresh,900));
+/* slider gambar dari admin (akun/banner.js) */
+if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:true});
 
 try{window.AndroidScreen&&AndroidScreen.setOrientation('auto');if(window.AndroidApp)$('ver').textContent=AndroidApp.version()}catch(e){}
 window.appBack=()=>false;

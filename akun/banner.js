@@ -1,0 +1,156 @@
+/* IT Arisa - slider gambar/pengumuman (dipakai di beranda & halaman masuk)
+   Gambar diatur admin (Firestore: slide/* + pengaturan/banner), disimpan di HP (Cache Storage) dan
+   hanya diunduh ulang bila admin mengubahnya. Foto tidak pernah terpotong: tampil utuh, sisi kosong
+   diisi latar buram dari foto yang sama. Ukuran ideal: 1600 x 900 piksel (16:9). */
+(function(){
+  'use strict';
+  var me = document.currentScript, ROOT = new URL('../', me.src).href;
+  var APPS = { belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen' };
+  var DEF = [
+    { def: 1, judul: 'Selamat datang di IT Arisa', ket: 'Aplikasi sekolah TK, SD & SMP IT Arisa — semua kebutuhan guru dalam satu tempat.', art: 'img/logo.png', logo: 1, g: 'linear-gradient(135deg,#1E3A5F,#2E5E94 60%,#3B7BC0)' },
+    { def: 1, judul: 'Absen guru tercatat otomatis', ket: 'Kirim izin lewat WhatsApp, rekap bulanan langsung siap untuk kepala sekolah.', art: 'img/absen.jpg', link: 'absen', g: 'linear-gradient(135deg,#0F6B3A,#1F8A4C 55%,#3DB36D)' },
+    { def: 1, judul: 'Foto & video bercap waktu', ket: 'Timestamp menambahkan tanggal, jam, lokasi, dan peta ke setiap dokumentasi kegiatan.', art: 'img/timestamp.jpg', link: 'timestamp', g: 'linear-gradient(135deg,#B8610A,#E58A12 55%,#F6B92B)' },
+    { def: 1, judul: 'Belajar sambil bermain', ket: 'Matematika & Bahasa Indonesia untuk TK, SD, SMP — lengkap dengan mode versus.', art: 'img/belajar.jpg', link: 'belajar', g: 'linear-gradient(135deg,#5B2A86,#7B3FB5 55%,#2E7DD7)' }];
+  var AR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  var CSS = '' +
+    '.bz{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(10,22,40,.28);aspect-ratio:16/9;width:100%;background:#16304F;touch-action:pan-y;user-select:none;-webkit-user-select:none;max-height:var(--bz-max,none)}' +
+    '@media (max-width:600px){.bz{border-radius:18px}}' +
+    '.bz-track{display:flex;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}.bz-track.drag{transition:none}' +
+    '.bz-sl{flex:0 0 100%;height:100%;position:relative;overflow:hidden;color:#fff;cursor:pointer}' +
+    '.bz-bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.7) saturate(1.2);pointer-events:none}' +
+    '.bz-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}' +
+    '.bz-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(8,16,28,.8) 100%);pointer-events:none}' +
+    '.bz-tx{position:absolute;left:0;right:0;bottom:0;padding:22px 26px 36px;font-family:Nunito,system-ui,sans-serif}' +
+    '.bz-tx b{display:block;font:800 clamp(19px,4vw,32px)/1.12 "Baloo 2",system-ui;text-shadow:0 2px 12px rgba(0,0,0,.35)}' +
+    '.bz-tx span{display:block;margin-top:6px;font-weight:700;font-size:clamp(13px,2vw,16px);opacity:.92;max-width:640px}' +
+    '.bz-tx a.bz-go,.bz-tx span.bz-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#F6B92B;color:#1E2A3A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;width:auto;opacity:1;text-decoration:none}' +
+    '.bz-sl.def{background:var(--g)}' +
+    '.bz-sl.def .bz-art{position:absolute;right:6%;top:50%;transform:translateY(-58%) rotate(-6deg);width:min(32%,220px);aspect-ratio:1;border-radius:28%;box-shadow:0 20px 40px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.85)}' +
+    '.bz-sl.def .bz-art.logo{border:0;box-shadow:none;border-radius:0;transform:translateY(-58%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.35));object-fit:contain}' +
+    '.bz-sl.def .bz-tx{right:40%;top:0;display:flex;flex-direction:column;justify-content:center}' +
+    '.bz-sl.def .bz-sh{background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.14),transparent 60%)}' +
+    '.bz-bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}' +
+    '.bz-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#1E3A5F;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4;touch-action:manipulation;cursor:pointer;padding:0}' +
+    '.bz-nav.p{left:12px}.bz-nav.n{right:12px}.bz-nav svg{width:20px;height:20px}' +
+    '@media (max-width:600px){.bz-nav{width:32px;height:32px;top:auto;bottom:7px;transform:none}.bz-nav.p{left:10px}.bz-nav.n{right:10px}.bz-nav svg{width:16px;height:16px}.bz-dots{bottom:18px!important}.bz-tx{padding:16px 18px 48px}}' +
+    '.bz-dots{position:absolute;left:56px;right:56px;bottom:12px;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}' +
+    '.bz-dots button{pointer-events:auto;width:8px;height:8px;border:0;padding:0;border-radius:99px;background:rgba(255,255,255,.5);transition:width .3s,background .3s;cursor:pointer}' +
+    '.bz-dots button.on{width:24px;background:#F6B92B}' +
+    '.bz.one .bz-nav,.bz.one .bz-dots{display:none}' +
+    '.bz-zoom{position:absolute;right:12px;top:12px;z-index:3;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:5px 10px;font:800 11px Nunito,system-ui;pointer-events:none;display:flex;gap:5px;align-items:center}' +
+    '.bz-lb{position:fixed;inset:0;z-index:2147483600;background:rgba(6,12,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));color:#fff;font-family:Nunito,system-ui,sans-serif}' +
+    '.bz-lb img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
+    '.bz-lb b{font:800 20px "Baloo 2",system-ui;margin-top:14px;text-align:center}.bz-lb p{margin:4px 0 0;opacity:.85;text-align:center;max-width:640px;font-weight:700}' +
+    '.bz-lb .x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}' +
+    '@media (prefers-reduced-motion:reduce){.bz-track{transition:none}}';
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var CK = 'arisa-banner', CU = 'banner.json';
+  function fromCache(){ try { return caches.open(CK).then(function(c){ return c.match(CU); }).then(function(r){ return r ? r.json() : null; }).catch(function(){ return null; }); } catch (e) { return Promise.resolve(null); } }
+  function toCache(d){ try { return caches.open(CK).then(function(c){ return c.put(CU, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); }).catch(function(){}); } catch (e) { return Promise.resolve(); } }
+
+  /* ambil dari Firebase hanya bila versi berubah (gambar dari admin boleh dilihat publik) */
+  var fresh = null;
+  function refresh(){
+    if (fresh) return fresh;
+    var A = window.ArisaAkun;
+    if (!A || !A.aktif || !navigator.onLine) return Promise.resolve(null);
+    fresh = A.firebase().then(function(){
+      return A.db.collection('pengaturan').doc('banner').get();
+    }).then(function(meta){
+      var m = meta.exists ? meta.data() : { ver: 0, urutan: [] };
+      return fromCache().then(function(cur){
+        if (cur && cur.ver === (m.ver || 0) && cur.bawaan === (m.bawaan !== false)) return null;
+        return A.db.collection('slide').get().then(function(snap){
+          var all = {}; snap.docs.forEach(function(x){ all[x.id] = x.data(); });
+          var ur = m.urutan || [];
+          var ord = ur.filter(function(id){ return all[id]; }).concat(Object.keys(all).filter(function(id){ return ur.indexOf(id) < 0; }));
+          var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, slides: ord.map(function(id){ var s = all[id]; return { img: s.img, judul: s.judul || '', ket: s.ket || '', link: s.link || '' }; }) };
+          return toCache(d).then(function(){ return d; });
+        });
+      });
+    }).catch(function(e){ console.warn('banner', e); return null; });
+    return fresh;
+  }
+
+  function mount(host, opt){
+    opt = opt || {};
+    if (!document.getElementById('bzCss')) { var st = document.createElement('style'); st.id = 'bzCss'; st.textContent = CSS; document.head.appendChild(st); }
+    var DEFS = DEF.map(function(s){ var o = {}; for (var k in s) o[k] = s[k]; o.art = ROOT + s.art; return o; });
+    host.classList.add('bz'); host.setAttribute('aria-roledescription', 'carousel');
+    host.innerHTML = '<div class="bz-track"></div>' +
+      '<button class="bz-nav p" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<button class="bz-nav n" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '<div class="bz-dots"></div>';
+    var track = host.querySelector('.bz-track'), dots = host.querySelector('.bz-dots');
+    var SL = DEFS, idx = 0, timer = 0, sig = '', drag = null, moved = false;
+
+    function render(){
+      host.classList.toggle('one', SL.length < 2);
+      track.innerHTML = SL.map(function(s, i){
+        var go = (s.link && opt.link) ? '<span class="bz-go">Buka ' + esc(APPS[s.link] || 'aplikasi') + ' ' + AR + '</span>' : '';
+        var lab = ' role="group" aria-label="' + (i + 1) + ' dari ' + SL.length + '"';
+        if (s.def) return '<div class="bz-sl def" style="--g:' + s.g + '" data-i="' + i + '"' + lab + '><span class="bz-bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bz-bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="bz-sh"></div>' +
+          '<img class="bz-art' + (s.logo ? ' logo' : '') + '" src="' + s.art + '" alt="" draggable="false"><div class="bz-tx"><b>' + esc(s.judul) + '</b><span>' + esc(s.ket) + '</span>' + go + '</div></div>';
+        var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
+        return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '" alt="" draggable="false"><img class="bz-ph" src="' + s.img + '" alt="' + esc(s.judul) + '" draggable="false">' + tx + '</div>';
+      }).join('');
+      dots.innerHTML = SL.map(function(s, i){ return '<button aria-label="Slide ' + (i + 1) + '" data-i="' + i + '"></button>'; }).join('');
+      if (idx >= SL.length) idx = 0;
+      show(idx, true); play();
+    }
+    function show(i, instant){
+      idx = (i + SL.length) % SL.length;
+      if (instant) track.classList.add('drag');
+      track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+      if (instant) { void track.offsetWidth; track.classList.remove('drag'); }
+      [].forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === idx); });
+    }
+    function play(){ clearInterval(timer); if (SL.length > 1) timer = setInterval(function(){ if (!document.hidden && !drag && !document.querySelector('.bz-lb')) show(idx + 1); }, 6000); }
+    host.querySelector('.bz-nav.p').onclick = function(e){ e.stopPropagation(); show(idx - 1); play(); };
+    host.querySelector('.bz-nav.n').onclick = function(e){ e.stopPropagation(); show(idx + 1); play(); };
+    dots.onclick = function(e){ var b = e.target.closest('button'); if (b) { e.stopPropagation(); show(+b.dataset.i); play(); } };
+    host.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    host.addEventListener('pointerdown', function(e){
+      if (e.target.closest('.bz-nav,.bz-dots') || SL.length < 2) return;
+      drag = { x: e.clientX, y: e.clientY, w: host.clientWidth, dx: 0, lock: 0 }; moved = false;
+    });
+    host.addEventListener('pointermove', function(e){
+      if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; drag.lock = Math.abs(dx) > Math.abs(dy) ? 1 : 2; if (drag.lock === 1) track.classList.add('drag'); }
+      if (drag.lock !== 1) return; moved = true; drag.dx = dx;
+      track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + dx + 'px))';
+    });
+    function end(){ if (!drag) return; var d = drag; drag = null; track.classList.remove('drag');
+      if (d.lock === 1 && Math.abs(d.dx) > d.w * .18) show(idx + (d.dx < 0 ? 1 : -1)); else show(idx); play(); }
+    addEventListener('pointerup', end); addEventListener('pointercancel', end); host.addEventListener('pointerleave', function(){ if (drag && !drag.lock) drag = null; });
+    host.addEventListener('click', function(e){
+      if (moved) { moved = false; return; }
+      if (e.target.closest('.bz-nav,.bz-dots')) return;
+      var s = SL[idx]; if (!s) return;
+      if (s.link && opt.link) { location.href = ROOT + s.link + '/index.html'; return; }
+      if (s.img) lightbox(s);
+    });
+    document.addEventListener('visibilitychange', play);
+
+    function lightbox(s){
+      var lb = document.createElement('div'); lb.className = 'bz-lb';
+      lb.innerHTML = '<button class="x" aria-label="Tutup">✕</button><img src="' + s.img + '" alt="">' + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<p>' + esc(s.ket) + '</p>' : '');
+      lb.onclick = function(e){ if (e.target.tagName !== 'IMG') lb.remove(); };
+      document.body.appendChild(lb);
+    }
+    function apply(d){
+      if (!d || !Array.isArray(d.slides)) return;
+      var s = d.ver + '|' + d.slides.length + '|' + d.bawaan; if (s === sig) return; sig = s;
+      SL = d.slides.length ? d.slides.concat(d.bawaan === false ? [] : DEFS) : DEFS;
+      // foto saja tanpa tautan juga bisa diperbesar
+      render();
+    }
+    render();
+    fromCache().then(function(d){ if (d) apply(d); });
+    var go = function(){ setTimeout(function(){ refresh().then(function(d){ if (d) apply(d); }); }, opt.delay || 700); };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+    return { show: show };
+  }
+  window.ArisaBanner = { mount: mount, refresh: refresh };
+})();
