@@ -72,7 +72,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
 </head><body>
 <header>
   <div class="top"><a href="index.html" aria-label="Kembali">‹</a><h1>Rekap &amp; Admin</h1></div>
-  <div class="tabs"><button data-t="rekap" class="on">Rekap Absen</button><button data-t="pakai">Pemakaian</button><button data-t="banner" id="tBan">Banner</button><button data-t="user" id="tUser">Pengguna <span id="nPend"></span></button></div>
+  <div class="tabs"><button data-t="rekap" class="on">Rekap Absen</button><button data-t="pakai">Pemakaian</button><button data-t="banner" id="tBan">Banner</button><button data-t="galeri" id="tGal">Galeri</button><button data-t="user" id="tUser">Pengguna <span id="nPend"></span></button></div>
 </header>
 <main>
   <div id="load"><div class="spin"></div></div>
@@ -107,7 +107,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
         <div><label>Bulan</label><input type="month" id="gBulan"></div>
         <div><label>Unit</label><select id="gUnit"><option value="">Semua unit</option><option value="TK">Semua TK</option><option value="SD">Semua SD</option><option value="SMP">Semua SMP</option><option value="__staf">Semua guru &amp; staf</option><option value="__murid">Semua murid</option></select></div>
         <div><label>Tanggal (kosong = sebulan)</label><input type="date" id="gTgl"></div>
-        <div><label>Modul</label><select id="gModul"><option value="">Semua modul</option><option>Belajar</option><option>Timestamp</option><option>Absen Guru</option><option>Bel Sekolah</option><option>Scanner</option><option>Dokumen</option></select></div>
+        <div><label>Modul</label><select id="gModul"><option value="">Semua modul</option><option>Belajar</option><option>Timestamp</option><option>Absen Guru</option><option>Bel Sekolah</option><option>Scanner</option><option>Dokumen</option><option>Galeri</option></select></div>
         <div><label>Cari nama</label><input id="gCari" placeholder="nama / email"></div>
       </div>
       <div class="acts">
@@ -133,6 +133,16 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
       <div class="small" id="bInfo" style="margin-top:10px;color:var(--mut);font-size:13px"></div>
     </div>
     <div id="bList"></div>
+  </section>
+  <section id="pGaleri" class="hide">
+    <div class="card">
+      <h2>Sambungan Galeri ke Google Drive</h2>
+      <p style="margin:6px 0 12px;color:var(--mut);font-size:13px">Foto galeri disimpan di Google Drive lewat skrip <b>Apps Script</b>. Ikuti <b>PANDUAN-GALERI.txt</b>, lalu tempel alamat <b>Web app</b> (berakhiran <code>/exec</code>) di bawah ini.</p>
+      <label for="glUrl">Alamat Web app</label>
+      <input id="glUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn y" id="glSave">Simpan</button><button class="btn g" id="glTes">Tes sambungan</button><a class="btn g" href="../galeri/index.html">Buka Galeri</a></div>
+      <div id="glInfo" style="margin-top:12px;font-size:14px"></div>
+    </div>
   </section>
   <section id="pUser" class="hide">
     <div class="card">
@@ -173,7 +183,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
       ME=p;$('load').classList.add('hide');
       if(p.role!=='admin'&&p.role!=='kepsek'){$('deny').classList.remove('hide');return}
       var jj=A.jenjang(p.unit);if(p.role==='kepsek'&&jj)$('gUnit').value=$('fUnit').value=jj;
-      $('tUser').classList.toggle('hide',p.role!=='admin');$('tBan').classList.toggle('hide',p.role!=='admin');
+      $('tUser').classList.toggle('hide',p.role!=='admin');$('tBan').classList.toggle('hide',p.role!=='admin');$('tGal').classList.toggle('hide',p.role!=='admin');
       tab('rekap');muat();
       if(p.role==='admin')muatUser();
     });
@@ -181,11 +191,26 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
 
   function tab(t){
     document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
-    $('pRekap').classList.toggle('hide',t!=='rekap');$('pUser').classList.toggle('hide',t!=='user');$('pPakai').classList.toggle('hide',t!=='pakai');$('pBanner').classList.toggle('hide',t!=='banner');
+    $('pRekap').classList.toggle('hide',t!=='rekap');$('pUser').classList.toggle('hide',t!=='user');$('pPakai').classList.toggle('hide',t!=='pakai');$('pBanner').classList.toggle('hide',t!=='banner');$('pGaleri').classList.toggle('hide',t!=='galeri');
+    if(t==='galeri'&&!GL_OK)muatGaleri();
     if(t==='banner'&&!BN_OK)muatBanner();
     if(t==='pakai'&&!PK)muatPakai();
   }
   document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+
+  /* ---------------- galeri: alamat Apps Script ---------------- */
+  var GL_OK=false;
+  function muatGaleri(){GL_OK=true;A.db.collection('pengaturan').doc('galeri').get().then(function(s){$('glUrl').value=s.exists&&s.data().url||''}).catch(function(e){$('glInfo').textContent=err(e)})}
+  function glUrl(){var u=$('glUrl').value.trim();return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)?u:''}
+  $('glSave').onclick=function(){var u=glUrl();if(!u){$('glInfo').innerHTML='<span style="color:var(--bad)">Alamat harus berbentuk https://script.google.com/macros/s/…/exec</span>';return}
+    var b=this;b.disabled=true;A.db.collection('pengaturan').doc('galeri').set({url:u,upd:Date.now()}).then(function(){toast('Alamat galeri disimpan');$('glTes').click()}).catch(function(e){toast(err(e))}).then(function(){b.disabled=false})};
+  $('glTes').onclick=function(){var u=glUrl();if(!u){$('glInfo').innerHTML='<span style="color:var(--bad)">Isi alamat Web app dulu.</span>';return}
+    $('glInfo').textContent='Menghubungi Google Drive…';
+    A.auth.currentUser.getIdToken().then(function(t){return fetch(u,{method:'POST',body:JSON.stringify({aksi:'tes',token:t})})}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok)throw new Error(j.error);
+      $('glInfo').innerHTML='<span style="color:#1F8A4C">✓ Tersambung.</span> Akun: '+esc(j.nama)+' · sisa ruang Drive ±'+(j.sisaMB>=1024?(j.sisaMB/1024).toFixed(1).replace('.',',')+' GB':j.sisaMB+' MB')+
+        (j.folder?' · <a href="'+esc(j.folder)+'" target="_blank" rel="noopener">buka folder di Drive</a>':'');
+    }).catch(function(e){$('glInfo').innerHTML='<span style="color:var(--bad)">Gagal: '+esc(e.message||e)+'</span><br><small>Pastikan skrip sudah di-Deploy sebagai Web app dengan akses <b>Anyone</b>.</small>'})};
 
   /* ---------------- rekap absen ---------------- */
   function tglID(s){if(!s)return'';var p=s.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
@@ -268,18 +293,18 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
   }
   function ringkasPakai(R){
     var sum={};R.forEach(function(r){var o=sum[r.uid]||(sum[r.uid]={uid:r.uid,nama:r.nama,email:r.email,unit:(r.unit||'')+(r.kelas?' · '+r.kelas:''),m:{},n:0,dt:0,hari:{}});
-      o.m[r.modul]=(o.m[r.modul]||0)+r.detik;o.n++;o.dt+=r.detik;o.hari[r.tgl]=1});
+      o.m[r.modul]=(o.m[r.modul]||0)+r.detik;o.n+=(r.sesi||1);o.dt+=r.detik;o.hari[r.tgl]=1});
     return Object.keys(sum).map(function(k){return sum[k]}).sort(function(a,b){return b.dt-a.dt});
   }
   function tampilPakai(){
     var R=saringPakai(),S=ringkasPakai(R),tot=R.reduce(function(a,r){return a+r.detik},0);
-    $('gSesi').textContent=R.length;$('gJam').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' jam':menit(tot)+' mnt';$('gGuru').textContent=S.length;
+    $('gSesi').textContent=R.reduce(function(a,r){return a+(r.sesi||1)},0);$('gJam').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' jam':menit(tot)+' mnt';$('gGuru').textContent=S.length;
     $('gSum').innerHTML=S.length?'<tr><th>Nama</th><th>Unit</th><th>Hari aktif</th><th>Dibuka</th>'+MODUL.map(function(m){return'<th>'+m+'</th>'}).join('')+'<th>Total</th></tr>'+
       S.map(function(o){return'<tr><td>'+nmLink(o.uid,o.nama)+'</td><td>'+esc(o.unit)+'</td><td class="n">'+Object.keys(o.hari).length+'</td><td class="n">'+o.n+'×</td>'+
         MODUL.map(function(m){return'<td class="n">'+(o.m[m]?menit(o.m[m]):'–')+'</td>'}).join('')+'<td class="n"><b>'+menit(o.dt)+'</b></td></tr>'}).join('')
       :'<tr><td class="empty">Belum ada catatan pemakaian bulan ini.</td></tr>';
     $('gDet').innerHTML=R.length?'<tr><th>Tanggal</th><th>Hari</th><th>Jam</th><th>Nama</th><th>Modul</th><th>Bagian</th><th>Lama</th><th>Perangkat</th></tr>'+
-      R.slice(0,500).map(function(r){return'<tr><td>'+tglID(r.tgl)+'</td><td>'+esc(r.hari)+'</td><td>'+jamStr(r.mulai)+'–'+jamStr(r.selesai)+'</td><td>'+nmLink(r.uid,r.nama)+'</td><td>'+esc(r.modul)+'</td><td>'+esc(bagStr(r))+'</td><td class="n">'+durasi(r.detik)+'</td><td>'+esc(r.perangkat)+'</td></tr>'}).join('')+
+      R.slice(0,500).map(function(r){return'<tr><td>'+tglID(r.tgl)+'</td><td>'+esc(r.hari)+'</td><td>'+jamStr(r.mulai)+'–'+jamStr(r.selesai)+'</td><td>'+nmLink(r.uid,r.nama)+'</td><td>'+esc(r.modul)+'</td><td>'+esc(bagStr(r))+'</td><td class="n">'+durasi(r.detik)+(r.sesi>1?'<br><small>'+r.sesi+' sesi</small>':'')+'</td><td>'+esc(r.perangkat)+'</td></tr>'}).join('')+
       (R.length>500?'<tr><td colspan="8" class="empty">Menampilkan 500 terbaru — unduh Excel untuk semua data.</td></tr>':''):'';
   }
   $('gMuat').onclick=muatPakai;$('gBulan').onchange=function(){$('gTgl').value='';muatPakai()};
@@ -332,7 +357,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
   }
   function hariPanjang(s){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return HARI_[d.getDay()]+', '+p[2]+' '+BLN[p[1]-1]+' '+p[0]}
   function tampilLog(){
-    var L=itemLog(),hari={},tot=0,n=0;L.forEach(function(x){if(x.k==='p'){hari[x.tgl]=1;tot+=x.r.detik;n++}});
+    var L=itemLog(),hari={},tot=0,n=0;L.forEach(function(x){if(x.k==='p'){hari[x.tgl]=1;tot+=x.r.detik;n+=(x.r.sesi||1)}});
     $('lHari').textContent=Object.keys(hari).length;$('lSesi').textContent=n;$('lJam').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' jam':menit(tot)+' mnt';
     if(!L.length){$('logL').innerHTML='<div class="card empty">Belum ada aktivitas pada '+($('logD').value?'tanggal':'bulan')+' ini.</div>';return}
     var h='',cur='',dayTot={};L.forEach(function(x){if(x.k==='p')dayTot[x.tgl]=(dayTot[x.tgl]||0)+x.r.detik});
@@ -387,7 +412,9 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
         '</div></div>'}).join('');
   }
   function simpanMeta(){
-    return A.db.collection('pengaturan').doc('banner').set({ver:Date.now(),urutan:BN.list.map(function(s){return s.id}),bawaan:$('bDef').checked});
+    try{localStorage.setItem('arisa.banner.baru','1')}catch(e){}   // HP admin langsung melihat perubahan
+    var teks={};BN.list.forEach(function(s){teks[s.id]={judul:s.judul||'',ket:s.ket||'',link:s.link||''}});
+    return A.db.collection('pengaturan').doc('banner').set({ver:Date.now(),urutan:BN.list.map(function(s){return s.id}),bawaan:$('bDef').checked,teks:teks});
   }
   function kecilkan(file){
     return new Promise(function(ok,no){
@@ -396,8 +423,8 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
         var sc=Math.min(1,1600/im.naturalWidth,1200/im.naturalHeight),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
         var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
         var q=.85,d=c.toDataURL('image/jpeg',q);
-        while(d.length>750000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
-        if(d.length>750000){c.width=Math.round(w*.7);c.height=Math.round(h*.7);c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.7)}
+        while(d.length>450000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+        if(d.length>450000){c.width=Math.round(w*.7);c.height=Math.round(h*.7);c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.7)}
         ok({img:d,w:im.naturalWidth,h:im.naturalHeight})};
       im.onerror=function(){URL.revokeObjectURL(url);no(new Error('Gambar tidak bisa dibaca'))};im.src=url});
   }

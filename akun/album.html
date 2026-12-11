@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id"><head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Album foto · IT Arisa</title>
+<meta name="theme-color" content="#1E3A5F">
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<script src="akun.js" data-page="akun"></script>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--navy:#1E3A5F;--gold:#F6B92B;--bg:#F4F1EA;--card:#fff;--ink:#14243A;--mut:#64748B}
+@media (prefers-color-scheme: dark){:root{--bg:#0E1A2B;--card:#16233A;--ink:#E9EFF6;--mut:#9DB0C7;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,sans-serif;min-height:100vh}
+.hd{background:radial-gradient(120% 140% at 0% 0%,#2E5E94 0%,#1E3A5F 55%,#162D4B 100%);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 22px}
+.in{max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;opacity:.9;font-size:13px}.brand img{width:34px;height:37px}
+.hd h1{font:800 26px/1.15 'Baloo 2',system-ui;margin:12px 0 4px}
+.hd p{margin:0;opacity:.8;font-size:13px}
+.ket{margin-top:8px;opacity:.9;white-space:pre-wrap;font-size:14px}
+main{padding:14px 16px calc(30px + env(safe-area-inset-bottom))}
+.empty{text-align:center;color:var(--mut);padding:50px 16px}
+.btn{display:inline-block;margin-top:14px;background:var(--gold);color:#1E2A3A;border-radius:12px;padding:11px 18px;text-decoration:none;font-weight:800}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
+.spin{width:34px;height:34px;border:4px solid rgba(30,58,95,.15);border-top-color:var(--navy);border-radius:50%;margin:40px auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+</style>
+</head><body>
+<header class="hd"><div class="in">
+  <div class="brand"><img src="../img/logo.png" alt=""><span>Galeri Yayasan Arisa Medan</span></div>
+  <h1 id="jd">Album foto</h1><p id="mt"></p><div class="ket" id="kt"></div>
+</div></header>
+<main class="in"><div id="isi"><div class="spin"></div></div>
+<p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa · Since 2026</p></main>
+<script src="galeri-lihat.js"></script>
+<script>
+(function(){
+  var A=window.ArisaAkun,G=window.ArisaGaleri,$=function(i){return document.getElementById(i)};
+  var BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function tgl(s){var p=String(s||'').split('-');return p.length===3?(+p[2])+' '+BL[+p[1]-1]+' '+p[0]:''}
+  function pesan(h){$('isi').innerHTML='<div class="empty">'+h+'</div>'}
+  var id=(new URLSearchParams(location.search).get('a')||'').replace(/[^\w-]/g,'');
+  if(!id||!A||!A.aktif){pesan('Album tidak ditemukan.');return}
+  var masuk='<br><a class="btn" href="index.html?next='+encodeURIComponent(A.root+'galeri/index.html?a='+id)+'">Masuk dengan akun IT Arisa</a>';
+  A.firebase().then(function(){return A.user()}).then(function(){return A.db.collection('galeri').doc(id).get()}).then(function(s){
+    if(!s.exists){pesan('Album tidak ditemukan atau sudah dihapus.');return}
+    var a=s.data();
+    $('jd').textContent=a.judul||'Album foto';document.title=(a.judul||'Album')+' · IT Arisa';
+    $('mt').textContent=[a.unit,tgl(a.tgl),(a.n||0)+' foto'].filter(Boolean).join(' · ');
+    $('kt').textContent=a.ket||'';
+    var F=(a.foto||[]).slice().reverse();
+    if(!F.length){pesan('Belum ada foto di album ini.');return}
+    var g=document.createElement('div');$('isi').innerHTML='';$('isi').appendChild(g);G.grid(g,F);
+  }).catch(function(e){
+    if(/permission/i.test((e&&(e.code||e.message))||''))pesan('Album ini hanya bisa dilihat oleh pengguna IT Arisa.'+masuk);
+    else pesan('Tidak bisa memuat album. Periksa internet lalu muat ulang halaman.');
+  });
+})();
+</script>
+<script src="../pwa.js"></script></body></html>

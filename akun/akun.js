@@ -65,10 +65,10 @@
   if (PAGE !== 'akun') {
     var c0 = cache();
     if (!c0 || !BOLEH[c0.role]) { toLogin(); return; }
-    // akun murid hanya boleh membuka beranda & modul Belajar
+    // akun murid hanya boleh membuka beranda, Belajar & Galeri (melihat saja)
     if (c0.role === 'murid') {
       var rel0 = location.href.split(/[?#]/)[0].slice(ROOT.length);
-      if (rel0 && rel0 !== 'index.html' && !/^belajar\//.test(rel0)) {
+      if (rel0 && rel0 !== 'index.html' && !/^(belajar|galeri)\//.test(rel0)) {
         document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'index.html'); return;
       }
     }
@@ -88,13 +88,15 @@
 
   /* ---------- catat perubahan localStorage (untuk sinkron) ---------- */
   function skip(k){
-    return !k || /^(arisa\.(akun|sync|absen|verif|use)|firebase|arisaInstallHide|__)/.test(k);
+    return !k || /^(arisa\.(akun|sync|absen|verif|use|banner)|firebase|arisaInstallHide|__)/.test(k);
   }
   var META_K = 'arisa.sync.meta', meta = jget(META_K, {}), quiet = false, dirtyT = 0;
   function touch(k){
     if (quiet || skip(k)) return;
     meta[k] = Date.now(); jset(META_K, meta);
-    clearTimeout(dirtyT); dirtyT = setTimeout(function(){ A.sync && A.sync(); }, 4000);
+    // hemat kuota: unggah paling sering tiap 2 menit (murid tiap 10 menit); sisanya saat aplikasi ditutup/ditinggal
+    var c = cache(), gap = (c && c.role === 'murid' ? 10 : 2) * 60000, last = +(rawGet('arisa.sync.last') || 0);
+    clearTimeout(dirtyT); dirtyT = setTimeout(function(){ A.sync && A.sync(); }, Math.max(4000, last + gap - Date.now()));
     if (k === 'ag.hist') setTimeout(function(){ A.absenScan && A.absenScan(); }, 800);
   }
   Storage.prototype.setItem = function(k, v){ _set.call(this, k, v); if (this === LS) touch(String(k)); };
@@ -161,13 +163,27 @@
   function enc(k){ return encodeURIComponent(k).replace(/[.~!*'()]/g, function(c){ return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%/g, '~'); }
   function dec(k){ try { return decodeURIComponent(k.replace(/~/g, '%')); } catch (e) { return null; } }
   var syncing = null;
-  A.sync = function(){
+  var PULL_GAP = 10 * 60000;   // unduh data online paling sering tiap 10 menit
+  A.sync = function(force){
     var p = cache();
     if (!p || !BOLEH[p.role] || !navigator.onLine) return Promise.resolve(false);
     if (syncing) return syncing;
+    var now = Date.now(), last = +(rawGet('arisa.sync.last') || 0), pull = +(rawGet('arisa.sync.pull') || 0);
     syncing = A.firebase().then(function(){
       if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return false;
       var ref = A.db.collection('userdata').doc(p.uid);
+      if (!force && last && now - pull < PULL_GAP) {
+        // baru saja diunduh: cukup unggah yang berubah sejak sinkron terakhir (tanpa membaca server)
+        meta = jget(META_K, {});
+        var uD = {}, uT = {}, m = 0, k2;
+        for (k2 in meta) if (!skip(k2) && meta[k2] > last) {
+          var v2 = rawGet(k2); if (v2 != null && v2.length > MAXV) continue;
+          uD[enc(k2)] = v2; uT[enc(k2)] = meta[k2]; m++;
+        }
+        if (!m) return true;
+        return ref.set({ d: uD, t: uT, upd: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).then(function(){ return true; });
+      }
+      rawSet('arisa.sync.pull', String(now));
       return ref.get().then(function(s){
         var R = s.exists ? s.data() : {}, rd = R.d || {}, rt = R.t || {};
         meta = jget(META_K, {});
@@ -193,7 +209,7 @@
         if (!n) return true;
         return ref.set({ d: upD, t: upT, upd: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).then(function(){ return true; });
       });
-    }).then(function(r){ syncing = null; jset('arisa.sync.last', Date.now()); return r; },
+    }).then(function(r){ syncing = null; if (r) jset('arisa.sync.last', now); return r; },
             function(e){ syncing = null; console.warn('sinkron gagal', e); return false; });
     return syncing;
   };
@@ -276,6 +292,25 @@
     return A.firebase().then(function(){
       if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return;
       var b = A.db.batch(), col = A.db.collection('pemakaian'), done = ids.slice(0, 400);
+      if (p.role === 'murid') {   // murid banyak: digabung jadi 1 catatan per hari per modul (hemat ruang & kuota)
+        var g = {};
+        done.forEach(function(id){ var r = q[id], key = r.tgl + '_' + r.modul.replace(/\W/g, '');
+          var o = g[key] || (g[key] = { r: r, detik: 0, sesi: 0, mulai: r.mulai, selesai: r.selesai, bagian: [] });
+          o.detik += r.detik; o.sesi++; o.mulai = Math.min(o.mulai, r.mulai); o.selesai = Math.max(o.selesai, r.selesai);
+          (r.bagian || []).forEach(function(x){ if (o.bagian.indexOf(x) < 0) o.bagian.push(x); }); });
+        var FV = firebase.firestore.FieldValue, hariK = jget('arisa.use.hari', {});
+        Object.keys(g).forEach(function(key){ var o = g[key], r = o.r, first = hariK[key] || o.mulai;
+          hariK[key] = Math.min(first, o.mulai);
+          var d = { uid: p.uid, email: p.email, nama: p.nama, unit: p.unit || '', kelas: p.kelas || '',
+            modul: r.modul, mulai: hariK[key], selesai: o.selesai, detik: FV.increment(o.detik), sesi: FV.increment(o.sesi),
+            tgl: r.tgl, hari: r.hari, bulan: r.tgl.slice(0, 7), perangkat: r.perangkat, gabung: true };
+          if (o.bagian.length) d.bagian = FV.arrayUnion.apply(FV, o.bagian);
+          b.set(col.doc(p.uid + '_' + key), d, { merge: true });
+        });
+        var bt = tglLokal(Date.now() - 3 * 86400000);   // ingatan jam mulai harian cukup 3 hari
+        Object.keys(hariK).forEach(function(k){ if (k.slice(0, 10) < bt) delete hariK[k]; });
+        jset('arisa.use.hari', hariK);
+      } else
       done.forEach(function(id){
         var r = q[id];
         b.set(col.doc(p.uid + '_' + id), { uid: p.uid, email: p.email, nama: p.nama, unit: p.unit || '', kelas: p.kelas || '',
@@ -301,7 +336,7 @@
   /* lacak modul yang sedang dibuka: hanya waktu layar aktif & ada sentuhan dalam 5 menit terakhir */
   (function(){
     var rel = location.href.split(/[?#]/)[0].slice(ROOT.length), seg = rel.split('/')[0];
-    var NAMA = { belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen' };
+    var NAMA = { belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri' };
     var modul = NAMA[seg]; if (!modul) return;
     var bagian = rel.indexOf('/') > 0 ? rel.slice(seg.length + 1).replace(/\.html$/, '').replace(/^index$/, '') : '';
     var IDLE = 5 * 60000, GAP = 3 * 60000, cur = null, tick = 0, lastAct = Date.now(), lastTick = 0;
@@ -333,7 +368,9 @@
     if (!navigator.onLine) return;
     A.user().then(function(u){
       if (!u) { setCache(null); toLogin(); return; }
-      return A.profil(u).then(function(p){
+      var c = cache();
+      var cek = c && c.uid === u.uid && Date.now() - (c.t || 0) < 10 * 60000 ? Promise.resolve(c) : A.profil(u);
+      return cek.then(function(p){
         if (!p || !BOLEH[p.role]) { toLogin(); return; }
         A.sync(); A.absenScan(); A.usageFlush();
       });

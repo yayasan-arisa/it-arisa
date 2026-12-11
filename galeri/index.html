@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id"><head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../akun/config.js"></script><script src="../akun/akun.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galeri · IT Arisa</title>
+<meta name="theme-color" content="#1E3A5F">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--navy:#1E3A5F;--gold:#F6B92B;--bg:#F4F1EA;--card:#fff;--ink:#14243A;--mut:#64748B;--line:#E7E3D9;--bad:#C0392B;--good:#1F8A4C;--soft:#EFEBE2;--sh:0 1px 2px rgba(20,36,58,.06),0 8px 24px rgba(20,36,58,.08)}
+@media (prefers-color-scheme: dark){:root{--bg:#0E1A2B;--card:#16233A;--ink:#E9EFF6;--mut:#9DB0C7;--line:rgba(255,255,255,.1);--soft:rgba(255,255,255,.06);--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,sans-serif;min-height:100vh}
+.hd{background:radial-gradient(120% 140% at 0% 0%,#2E5E94 0%,#1E3A5F 55%,#162D4B 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 54px}
+.hd .in,.wrap{max-width:1100px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:12px}
+.ic{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex:none}
+.hd h1{font:800 26px/1.05 'Baloo 2',system-ui;margin:0}.hd h1 span{color:var(--gold)}
+.hd p{margin:2px 0 0;opacity:.75;font-size:13px}
+.wrap{padding:0 16px calc(40px + env(safe-area-inset-bottom));margin-top:-38px}
+.tool{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tool input{flex:1 1 180px;min-width:0;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito,system-ui}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:800 13px Nunito,system-ui;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:800 14px Nunito,system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.y{background:var(--gold);color:#1E2A3A}.btn.p{background:var(--navy);color:#fff}.btn.g{background:var(--soft);color:var(--ink)}.btn.r{background:none;color:var(--bad);border:2px solid rgba(192,57,43,.25)}
+.btn:disabled{opacity:.55;cursor:default}
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.al{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;cursor:pointer;border:0;padding:0;text-align:left;color:inherit;font:inherit;transition:transform .15s}
+.al:hover{transform:translateY(-2px)}
+.al .cv{aspect-ratio:16/10;background:linear-gradient(135deg,#2E5E94,#1E3A5F);position:relative;display:grid;place-items:center;color:rgba(255,255,255,.5)}
+.al .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.al .cv em{z-index:1;position:absolute;right:8px;bottom:8px;background:rgba(6,12,22,.65);color:#fff;font:800 12px Nunito;font-style:normal;padding:3px 9px;border-radius:999px}
+.al .tx{padding:11px 13px 13px}.al b{display:block;font-size:15px;line-height:1.25}
+.al small{color:var(--mut);font-size:12px}
+.tag{display:inline-block;background:#E8EEF6;color:var(--navy);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-right:4px}
+@media (prefers-color-scheme: dark){.tag{background:rgba(255,255,255,.1);color:#cfe0f5}}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px}
+.ahd h2{font:800 24px/1.15 'Baloo 2',system-ui;margin:0}
+.ahd .meta{color:var(--mut);font-size:13px;margin-top:4px}
+.ahd .ket{margin-top:8px;white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.prog{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}
+.prog .b{height:8px;border-radius:99px;background:rgba(127,140,160,.25);overflow:hidden;margin-top:6px}.prog .b i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+#fotos{margin-top:14px}
+.note{background:#FFF8E6;border:1px solid #F3DFA6;border-radius:14px;padding:12px 14px;color:#6B4E00;font-size:14px;margin-top:14px}
+@media (prefers-color-scheme: dark){.note{background:#3A2F12;border-color:#6B5520;color:#F5DFA6}}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(6,12,22,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .bx{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:600px){.sheet{align-items:center}.sheet .bx{border-radius:22px}}
+.bx h3{font:800 20px 'Baloo 2',system-ui;margin:0 0 10px}
+.bx label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px}
+.bx input,.bx select,.bx textarea{width:100%;padding:11px 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito,system-ui}
+.bx textarea{min-height:70px;resize:vertical}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}.ck input{width:20px;height:20px;flex:none;margin-top:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14243A;color:#fff;padding:10px 16px;border-radius:12px;z-index:2147483600;font-size:14px;max-width:90vw;text-align:center}
+.toast.bad{background:var(--bad)}
+.spin{width:34px;height:34px;border:4px solid rgba(30,58,95,.15);border-top-color:var(--navy);border-radius:50%;margin:40px auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.hide{display:none!important}
+</style>
+</head><body>
+<header class="hd"><div class="in bar">
+  <a class="ic" id="back" href="../index.html" aria-label="Kembali"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div style="flex:1;min-width:0"><h1>Galeri <span>Arisa</span></h1><p id="sub">Foto kegiatan &amp; acara sekolah</p></div>
+</div></header>
+
+<main class="wrap">
+  <!-- daftar album -->
+  <section id="vList">
+    <div class="tool">
+      <input id="cari" placeholder="Cari album…" aria-label="Cari album">
+      <div class="chips" id="fUnit"></div>
+      <button class="btn y hide" id="bBaru">+ Album baru</button>
+    </div>
+    <div class="note hide" id="nUrl">Galeri belum disambungkan ke Google Drive. Admin: buka <b>Rekap &amp; Admin → Galeri</b> lalu tempel alamat Web app.</div>
+    <div class="albums" id="albums"><div class="spin"></div></div>
+  </section>
+
+  <!-- isi album -->
+  <section id="vAlbum" class="hide">
+    <div class="card ahd">
+      <h2 id="aJudul"></h2>
+      <div class="meta" id="aMeta"></div>
+      <div class="ket" id="aKet"></div>
+      <div class="acts">
+        <button class="btn y hide" id="bUp">+ Tambah foto</button>
+        <button class="btn g" id="bShare">Bagikan</button>
+        <button class="btn g hide" id="bEdit">Ubah album</button>
+        <button class="btn r hide" id="bDelA">Hapus album</button>
+      </div>
+      <div class="prog hide" id="prog"><span id="pTx"></span><div class="b"><i id="pBar"></i></div></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <div id="fotos"></div>
+  </section>
+</main>
+<script src="../akun/galeri-lihat.js"></script>
+<script>
+(function(){
+  var A=window.ArisaAkun,G=window.ArisaGaleri,$=function(i){return document.getElementById(i)};
+  var DIDORONG=false,P=A&&A.cache(),STAF=!!(P&&A.STAFF[P.role]),ADMIN=!!(P&&P.role==='admin'),URL_GS='',ALB=[],CUR=null,unitF='';
+  var UNIT=['Yayasan','TK','SD','SMP'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function tgl(s){var p=String(s||'').split('-');return p.length===3?(+p[2])+' '+BL[+p[1]-1]+' '+p[0]:''}
+  function toast(m,bad){var t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
+  function err(e){var c=(e&&(e.code||e.message))||String(e);return /permission/i.test(c)?'Akses ditolak — periksa Rules Firestore.':/network|offline|unavailable|Failed to fetch/i.test(c)?'Tidak ada internet.':String((e&&e.message)||e)}
+  var bolehUbah=function(a){return ADMIN||(STAF&&a.oleh===P.uid)};
+  if(!A||!A.aktif){$('albums').innerHTML='<div class="empty">Galeri membutuhkan sistem akun IT Arisa.</div>';return}
+  $('fUnit').innerHTML=['Semua'].concat(UNIT).map(function(u){return '<button class="chip" data-u="'+(u==='Semua'?'':u)+'" aria-pressed="'+(u==='Semua')+'">'+u+'</button>'}).join('');
+  $('fUnit').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;unitF=b.dataset.u;[].forEach.call(this.children,function(c){c.setAttribute('aria-pressed',c===b)});daftar()};
+  $('cari').oninput=daftar;
+  if(STAF)$('bBaru').classList.remove('hide');
+
+  /* ---------- data ---------- */
+  var siap=A.firebase().then(function(){return A.user()}).then(function(u){
+    if(!u)throw new Error('Belum masuk akun');
+    return A.db.collection('pengaturan').doc('galeri').get().then(function(s){URL_GS=s.exists&&s.data().url||''},function(){});
+  });
+  function muat(){
+    return siap.then(function(){return A.db.collection('galeri').get()}).then(function(s){
+      ALB=s.docs.map(function(x){var o=x.data();o.id=x.id;o.foto=o.foto||[];return o});
+      ALB.sort(function(a,b){return (b.tgl||'').localeCompare(a.tgl||'')||(b.dibuatMs||0)-(a.dibuatMs||0)});
+      if(STAF&&!URL_GS)$('nUrl').classList.remove('hide');
+    });
+  }
+  function daftar(){
+    var q=$('cari').value.trim().toLowerCase();
+    var L=ALB.filter(function(a){return(!unitF||a.unit===unitF)&&(!q||((a.judul||'')+' '+(a.ket||'')).toLowerCase().indexOf(q)>=0)});
+    var h=$('albums');h.innerHTML='';
+    if(!L.length){h.innerHTML='<div class="empty">'+(ALB.length?'Tidak ada album yang cocok.':'Belum ada album.'+(STAF?' Tekan <b>+ Album baru</b> untuk mulai.':''))+'</div>';return}
+    L.forEach(function(a){
+      var b=document.createElement('button');b.type='button';b.className='al';
+      b.innerHTML='<div class="cv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><em>'+(a.n||0)+' foto</em></div>'+
+        '<div class="tx"><b>'+esc(a.judul)+'</b><small><span class="tag">'+esc(a.unit||'Yayasan')+'</span>'+esc(tgl(a.tgl))+'</small></div>';
+      var sp=a.sampul||(a.foto[0]&&a.foto[0].id);if(sp){var im=G.img(sp,600);b.querySelector('.cv').appendChild(im)}
+      b.onclick=function(){buka(a.id,true)};
+      h.appendChild(b);
+    });
+  }
+
+  /* ---------- album ---------- */
+  function buka(id,dorong){
+    var a=ALB.find(function(x){return x.id===id});
+    if(!a){toast('Album tidak ditemukan',true);tutupAlbum(false);return}
+    CUR=a;if(dorong){history.pushState({a:id},'','?a='+encodeURIComponent(id));DIDORONG=true}
+    $('vList').classList.add('hide');$('vAlbum').classList.remove('hide');scrollTo(0,0);
+    $('back').href='index.html';$('sub').textContent='Album';
+    renderAlbum();
+  }
+  function renderAlbum(){
+    var a=CUR;
+    $('aJudul').textContent=a.judul;
+    $('aMeta').innerHTML='<span class="tag">'+esc(a.unit||'Yayasan')+'</span>'+esc(tgl(a.tgl))+' · '+(a.n||0)+' foto'+(a.olehNama?' · dibuat '+esc(a.olehNama):'')+(a.publik?' · <span class="tag" style="background:#E3F5EA;color:#1F6B3A">bisa dilihat orang tua</span>':'');
+    $('aKet').textContent=a.ket||'';
+    $('bUp').classList.toggle('hide',!STAF);
+    $('bEdit').classList.toggle('hide',!bolehUbah(a));
+    $('bDelA').classList.toggle('hide',!(ADMIN||(bolehUbah(a)&&!(a.n>0))));
+    var F=a.foto.slice().reverse();   // terbaru di atas
+    if(!F.length){$('fotos').innerHTML='<div class="empty">Belum ada foto di album ini.'+(STAF?' Tekan <b>+ Tambah foto</b>.':'')+'</div>';$('fotos').classList.remove('gl-grid');return}
+    G.grid($('fotos'),F,{aksi:function(f,i,ctl){
+      var out=[];
+      if(bolehUbah(a)&&a.sampul!==f.id){var s=document.createElement('button');s.className='gl-b';s.textContent='Jadikan sampul';
+        s.onclick=function(){A.db.collection('galeri').doc(a.id).update({sampul:f.id,upd:Date.now()}).then(function(){a.sampul=f.id;toast('Sampul album diganti');s.remove()}).catch(function(e){toast(err(e),true)})};out.push(s)}
+      if(ADMIN||(STAF&&f.u===P.uid)){var d=document.createElement('button');d.className='gl-b';d.textContent='Hapus';d.style.color='#FFB4A8';
+        d.onclick=function(){if(!confirm('Hapus foto ini dari galeri?'))return;d.disabled=true;
+          hapusFoto(a,f).then(function(){toast('Foto dihapus');var k=F.indexOf(f);if(k>=0)F.splice(k,1);ctl.segarkan();renderAlbum()}).catch(function(e){d.disabled=false;toast(err(e),true)})};out.push(d)}
+      return out}});
+  }
+  function tutupAlbum(dorong){CUR=null;$('vAlbum').classList.add('hide');$('vList').classList.remove('hide');$('back').href='../index.html';$('sub').textContent='Foto kegiatan & acara sekolah';
+    if(dorong!==false)history.replaceState(null,'','index.html');daftar()}
+  window.addEventListener('popstate',function(){DIDORONG=false;var id=new URLSearchParams(location.search).get('a');if(id)buka(id,false);else tutupAlbum(false)});
+  $('back').onclick=function(e){if(CUR){e.preventDefault();if(DIDORONG){DIDORONG=false;history.back()}else tutupAlbum()}};
+
+  /* ---------- server Google Drive (Apps Script) ---------- */
+  function gs(data){
+    if(!URL_GS)return Promise.reject(new Error('Galeri belum disambungkan ke Google Drive (atur di Rekap & Admin → Galeri).'));
+    return A.auth.currentUser.getIdToken().then(function(tok){data.token=tok;
+      return fetch(URL_GS,{method:'POST',body:JSON.stringify(data),redirect:'follow'})}).then(function(r){return r.json()})
+      .then(function(j){if(!j.ok)throw new Error(j.error||'Gagal');return j});
+  }
+  function hapusFoto(a,f){
+    var FV=firebase.firestore.FieldValue;
+    return gs({aksi:'hapus',id:f.id}).catch(function(e){if(/not found|tidak ditemukan|Unexpected error|No item/i.test(e.message))return;throw e}).then(function(){
+      var d={foto:FV.arrayRemove(f),n:FV.increment(-1),upd:Date.now()};if(a.sampul===f.id)d.sampul='';
+      return A.db.collection('galeri').doc(a.id).update(d)}).then(function(){
+      a.foto=a.foto.filter(function(x){return x.id!==f.id});a.n=Math.max(0,(a.n||1)-1);if(a.sampul===f.id)a.sampul=''});
+  }
+  /* perkecil foto (maks 2048 px, JPEG) — sekaligus membuang data lokasi GPS dari foto */
+  function kecilkan(file){
+    return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,2048/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+        var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+        ok({data:c.toDataURL('image/jpeg',.86).split(',')[1],w:w,h:h})};
+      im.onerror=function(){URL.revokeObjectURL(u);no(new Error(file.name+' bukan gambar yang bisa dibuka'))};im.src=u});
+  }
+  $('bUp').onclick=function(){if(!URL_GS){toast('Galeri belum disambungkan ke Google Drive. Minta admin mengaturnya.',true);return}$('file').click()};
+  $('file').onchange=function(){
+    var files=[].slice.call(this.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name)});this.value='';
+    if(!files.length)return;
+    var a=CUR,FV=firebase.firestore.FieldValue,done=0,gagal=0,berjalan=0,idx=0,b=$('bUp');
+    b.disabled=true;$('prog').classList.remove('hide');
+    function upd(){$('pTx').textContent='Mengunggah '+done+' dari '+files.length+' foto'+(gagal?' · '+gagal+' gagal':'')+'…';$('pBar').style.width=Math.round(done/files.length*100)+'%'}
+    upd();
+    return new Promise(function(selesai){
+      function lanjut(){
+        if(idx>=files.length){if(!berjalan)selesai();return}
+        var f=files[idx++],nama=f.name.replace(/\.[^.]+$/,'')+'.jpg';berjalan++;
+        kecilkan(f).then(function(k){return gs({aksi:'unggah',album:a.id,judul:a.judul,nama:nama,mime:'image/jpeg',data:k.data}).then(function(j){
+          var e={id:j.id,w:k.w,h:k.h,u:P.uid,nm:P.nama,t:Date.now()},d={foto:FV.arrayUnion(e),n:FV.increment(1),upd:Date.now()};
+          if(!a.sampul)d.sampul=j.id;
+          return A.db.collection('galeri').doc(a.id).update(d).then(function(){a.foto.push(e);a.n=(a.n||0)+1;if(!a.sampul)a.sampul=j.id})})})
+        .catch(function(e){gagal++;console.warn(e);toast(err(e),true)})
+        .then(function(){done++;berjalan--;upd();if(CUR===a)renderAlbum();lanjut()});
+      }
+      lanjut();lanjut();   // 2 foto sekaligus
+    }).then(function(){b.disabled=false;$('pTx').textContent=(done-gagal)+' foto berhasil diunggah'+(gagal?', '+gagal+' gagal':'')+'.';setTimeout(function(){$('prog').classList.add('hide')},4000)});
+  };
+
+  /* ---------- buat / ubah / hapus album ---------- */
+  function lembar(a){
+    var s=document.createElement('div');s.className='sheet';
+    var today=new Date(),z=function(n){return(n<10?'0':'')+n},td=today.getFullYear()+'-'+z(today.getMonth()+1)+'-'+z(today.getDate());
+    var defU=P&&A.jenjang(P.unit)||'Yayasan';
+    s.innerHTML='<div class="bx" role="dialog" aria-label="Album"><h3>'+(a?'Ubah album':'Album baru')+'</h3>'+
+      '<label for="sJ">Nama kegiatan</label><input id="sJ" maxlength="80" placeholder="misal: Pentas Seni Akhir Tahun 2026">'+
+      '<div class="row2"><div><label for="sT">Tanggal</label><input id="sT" type="date"></div><div><label for="sU">Unit</label><select id="sU">'+UNIT.map(function(u){return '<option>'+u+'</option>'}).join('')+'</select></div></div>'+
+      '<label for="sK">Keterangan (boleh kosong)</label><textarea id="sK" maxlength="500"></textarea>'+
+      '<label class="ck"><input type="checkbox" id="sP"><span>Orang tua bisa melihat album ini lewat link <b>tanpa login</b> (untuk dibagikan ke grup WhatsApp)</span></label>'+
+      '<div class="acts"><button class="btn y" id="sOk">'+(a?'Simpan':'Buat album')+'</button><button class="btn g" id="sNo">Batal</button></div></div>';
+    document.body.appendChild(s);
+    var q=function(i){return s.querySelector('#'+i)};
+    q('sJ').value=a?a.judul:'';q('sT').value=a?a.tgl:td;q('sU').value=a?(a.unit||'Yayasan'):defU;q('sK').value=a?(a.ket||''):'';q('sP').checked=!!(a&&a.publik);
+    setTimeout(function(){q('sJ').focus()},100);
+    q('sNo').onclick=function(){s.remove()};s.onclick=function(e){if(e.target===s)s.remove()};
+    q('sOk').onclick=function(){
+      var d={judul:q('sJ').value.trim().replace(/\s+/g,' '),tgl:q('sT').value,unit:q('sU').value,ket:q('sK').value.trim(),publik:q('sP').checked,upd:Date.now()};
+      if(d.judul.length<3){toast('Isi nama kegiatan dulu',true);q('sJ').focus();return}
+      if(!d.tgl){toast('Isi tanggal kegiatan',true);return}
+      var bt=this;bt.disabled=true;
+      if(a){A.db.collection('galeri').doc(a.id).update(d).then(function(){Object.assign(a,d);s.remove();renderAlbum();toast('Album disimpan')}).catch(function(e){bt.disabled=false;toast(err(e),true)});return}
+      var ref=A.db.collection('galeri').doc();
+      Object.assign(d,{oleh:P.uid,olehNama:P.nama,foto:[],n:0,sampul:'',dibuatMs:Date.now(),dibuat:firebase.firestore.FieldValue.serverTimestamp()});
+      ref.set(d).then(function(){d.id=ref.id;delete d.dibuat;ALB.unshift(d);s.remove();buka(ref.id,true);toast('Album dibuat — sekarang tambahkan foto')}).catch(function(e){bt.disabled=false;toast(err(e),true)});
+    };
+  }
+  $('bBaru').onclick=function(){lembar(null)};
+  $('bEdit').onclick=function(){lembar(CUR)};
+  $('bDelA').onclick=function(){
+    var a=CUR;if(!confirm(a.n>0?'Hapus album "'+a.judul+'" beserta '+a.n+' fotonya? Foto di Google Drive ikut dipindah ke Sampah.':'Hapus album "'+a.judul+'"?'))return;
+    var b=this;b.disabled=true;
+    (a.n>0?gs({aksi:'hapusAlbum',album:a.id}):Promise.resolve()).then(function(){return A.db.collection('galeri').doc(a.id).delete()})
+      .then(function(){ALB=ALB.filter(function(x){return x!==a});b.disabled=false;toast('Album dihapus');tutupAlbum()}).catch(function(e){b.disabled=false;toast(err(e),true)});
+  };
+  $('bShare').onclick=function(){
+    var a=CUR,link=a.publik?A.akun+'album.html?a='+a.id:location.href.split('?')[0]+'?a='+a.id;
+    var t='📸 '+a.judul+(a.tgl?' ('+tgl(a.tgl)+')':'')+'\n'+(a.publik?'':'(buka dengan akun IT Arisa)\n')+link;
+    if(navigator.share)navigator.share({title:a.judul,text:t}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Link album disalin — tempel di WhatsApp')});
+    else prompt('Salin link album:',link);
+  };
+
+  muat().then(function(){daftar();var id=new URLSearchParams(location.search).get('a');if(id){history.replaceState({a:id},'',location.href);buka(id,false)}})
+    .catch(function(e){$('albums').innerHTML='<div class="empty">'+esc(err(e))+'</div>'});
+})();
+</script>
+<script src="../pwa.js"></script></body></html>

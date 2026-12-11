@@ -50,22 +50,35 @@
   function toCache(d){ try { return caches.open(CK).then(function(c){ return c.put(CU, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); }).catch(function(){}); } catch (e) { return Promise.resolve(); } }
 
   /* ambil dari Firebase hanya bila versi berubah (gambar dari admin boleh dilihat publik) */
-  var fresh = null;
+  var fresh = null, CEK_GAP = 15 * 60000;
   function refresh(){
     if (fresh) return fresh;
     var A = window.ArisaAkun;
     if (!A || !A.aktif || !navigator.onLine) return Promise.resolve(null);
-    fresh = A.firebase().then(function(){
-      return A.db.collection('pengaturan').doc('banner').get();
-    }).then(function(meta){
-      var m = meta.exists ? meta.data() : { ver: 0, urutan: [] };
-      return fromCache().then(function(cur){
-        if (cur && cur.ver === (m.ver || 0) && cur.bawaan === (m.bawaan !== false)) return null;
-        return A.db.collection('slide').get().then(function(snap){
+    fresh = fromCache().then(function(cur){
+      // hemat kuota: cek perubahan paling sering tiap 15 menit per HP
+      var paksa = false; try { paksa = !!localStorage.getItem('arisa.banner.baru'); localStorage.removeItem('arisa.banner.baru'); } catch (e) {}
+      if (!paksa && cur && cur.cek && Date.now() - cur.cek < CEK_GAP) return null;
+      return A.firebase().then(function(){ return A.db.collection('pengaturan').doc('banner').get(); }).then(function(meta){
+        var m = meta.exists ? meta.data() : { ver: 0, urutan: [] };
+        if (cur && cur.ver === (m.ver || 0) && cur.bawaan === (m.bawaan !== false)) { cur.cek = Date.now(); toCache(cur); return null; }
+        var ur = m.urutan || [];
+        if (m.teks) {
+          // gambar tidak pernah berubah setelah diunggah: hanya unduh gambar yang belum ada di HP
+          var punya = {}; ((cur && cur.slides) || []).forEach(function(x){ if (x.id && x.img) punya[x.id] = x.img; });
+          var ids = ur.filter(function(id){ return m.teks[id]; });
+          return Promise.all(ids.map(function(id){
+            return punya[id] ? punya[id] : A.db.collection('slide').doc(id).get().then(function(x){ return x.exists ? x.data().img : null; });
+          })).then(function(imgs){
+            var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, cek: Date.now(), slides: [] };
+            ids.forEach(function(id, i){ if (imgs[i]) { var t = m.teks[id]; d.slides.push({ id: id, img: imgs[i], judul: t.judul || '', ket: t.ket || '', link: t.link || '' }); } });
+            return toCache(d).then(function(){ return d; });
+          });
+        }
+        return A.db.collection('slide').get().then(function(snap){   // format lama
           var all = {}; snap.docs.forEach(function(x){ all[x.id] = x.data(); });
-          var ur = m.urutan || [];
           var ord = ur.filter(function(id){ return all[id]; }).concat(Object.keys(all).filter(function(id){ return ur.indexOf(id) < 0; }));
-          var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, slides: ord.map(function(id){ var s = all[id]; return { img: s.img, judul: s.judul || '', ket: s.ket || '', link: s.link || '' }; }) };
+          var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, cek: Date.now(), slides: ord.map(function(id){ var x = all[id]; return { id: id, img: x.img, judul: x.judul || '', ket: x.ket || '', link: x.link || '' }; }) };
           return toCache(d).then(function(){ return d; });
         });
       });

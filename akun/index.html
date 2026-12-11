@@ -275,7 +275,7 @@ body.me .side .head{display:block;text-align:center}body.me .side .head img{widt
     return A.profil(u,data).then(function(p){
       if(!p){daftar(u);return}
       if(A.BOLEH[p.role]){
-        A.sync().then(function(){A.absenScan()});
+        A.sync(true).then(function(){A.absenScan()});
         if(baru){masuk();return}          // baru masuk/daftar: langsung ke menu aplikasi
         if(kunci){kembali(p);return}
         if(next){masuk();return}
@@ -320,12 +320,12 @@ body.me .side .head{display:block;text-align:center}body.me .side .head img{widt
   $('bLain').onclick=function(){A.auth.signOut().then(function(){A.setCache(null);capL.baru();show('vIn')})};
   $('bCek').onclick=function(){show('vLoad');A.user().then(function(u){if(u)return lanjut(u,false);show('vIn')}).catch(function(e){show('vMe');$('eMe').textContent=pesan(e)})};
   $('bSync').onclick=function(){var b=this;b.disabled=true;b.textContent='Menyinkronkan…';
-    A.sync().then(function(ok){A.absenScan();b.disabled=false;b.textContent='Sinkronkan sekarang';
+    A.sync(true).then(function(ok){A.absenScan();b.disabled=false;b.textContent='Sinkronkan sekarang';
       $('sInfo').textContent=ok?'Terakhir sinkron: '+fmt(Date.now()):'Belum bisa sinkron (periksa internet).'})};
   function keluar(b,errEl){
     if(!confirm('Keluar dari akun ini? Data aplikasi di HP ini disimpan dulu ke akun, lalu dihapus dari HP ini.'))return;
     b.disabled=true;errEl.textContent='';
-    Promise.all([A.sync(),A.usageFlush()]).then(function(r){var ok=r[0];
+    Promise.all([A.sync(true),A.usageFlush()]).then(function(r){var ok=r[0];
       if(!ok&&!confirm('Data belum tersimpan online (tidak ada internet?). Tetap keluar dan hapus data di HP ini?')){b.disabled=false;return}
       var keep=/^(arisaInstallHide|firebase)/,ks=[];
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!keep.test(k))ks.push(k)}

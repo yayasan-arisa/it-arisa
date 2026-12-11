@@ -66,7 +66,7 @@ a{color:inherit;text-decoration:none}
   .hello{margin-top:4px}.hello h1{font-size:19px}.hello p{display:none}.clock{font-size:19px}.clock small{display:none}
   .slider{margin-top:-36px;--bz-max:46vh}
   .grid{grid-template-columns:repeat(3,1fr)}.sec{margin-top:18px}}
-body.murid .grid{grid-template-columns:1fr;max-width:460px}
+body.murid .grid{grid-template-columns:repeat(2,1fr);max-width:620px}
 @media (prefers-reduced-motion:reduce){.track,.app,.app::after{transition:none}}
 </style>
 </head>
@@ -83,7 +83,7 @@ body.murid .grid{grid-template-columns:1fr;max-width:460px}
 <main class="in">
   <section class="slider" aria-label="Informasi sekolah"><div id="bz"></div></section>
 
-  <div class="sec"><h2>Aplikasi</h2><span id="nMod">6 modul</span></div>
+  <div class="sec"><h2>Aplikasi</h2><span id="nMod">7 modul</span></div>
   <div class="grid" id="grid"></div>
   <p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa <span id="ver">2.9 (web)</span> Since 2026</p>
 </main>
@@ -98,13 +98,14 @@ const APPS=[
   ['absen','Absen Guru','Izin & guru pengganti · rekap otomatis','#1F8A4C'],
   ['timestamp','Timestamp','Foto & video dengan tanggal, jam, lokasi','#F6A21B'],
   ['scanner','Scanner','Foto dokumen jadi PDF rapi','#3B6FB6'],
-  ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797']];
+  ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797'],
+  ['galeri','Galeri','Foto kegiatan & acara sekolah','#8E44AD']];
 function badge(k){try{if(k==='bel'){const d=JSON.parse(localStorage.getItem('bel.data')||'{}');return d.auto?'Bel aktif':''}}catch(e){}return ''}
 const AR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 /* akun murid: hanya modul Belajar */
 let murid=false;try{const p=window.ArisaAkun&&ArisaAkun.cache();murid=!!(p&&p.role==='murid')}catch(e){}
-const LIST=murid?APPS.filter(a=>a[0]==='belajar'):APPS;
-if(murid){$('nMod').textContent='1 modul';document.body.classList.add('murid')}
+const LIST=murid?APPS.filter(a=>a[0]==='belajar'||a[0]==='galeri'):APPS;
+$('nMod').textContent=LIST.length+' modul';if(murid)document.body.classList.add('murid')
 $('grid').innerHTML=LIST.map(([k,n,d,c])=>{const b=badge(k);return `<a class="app" href="${k}/index.html" style="--c:${c}"><img src="img/${k}.jpg" alt=""><b>${n}</b><small>${d}</small>${b?`<em>${b}</em>`:''}<span class="ar">${AR}</span></a>`}).join('');
 
 /* sapaan & jam */
