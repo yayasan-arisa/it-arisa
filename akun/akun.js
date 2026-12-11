@@ -11,6 +11,8 @@
   try { if (typeof ADMIN_EMAIL !== 'undefined' && /@/.test(ADMIN_EMAIL)) ADMIN = String(ADMIN_EMAIL).trim().toLowerCase(); } catch (e) {}
 
   var STAFF = { guru: 1, kepsek: 1, admin: 1 };
+  var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Operator Sekolah', 'Yayasan'];
+  function jenjang(unit){ var m = /\b(TK|SD|SMP)\b/.exec(unit || ''); return m ? m[1] : ''; }
   var LS = window.localStorage;
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem;
   function rawGet(k){ try { return LS.getItem(k); } catch (e) { return null; } }
@@ -24,18 +26,36 @@
 
   var A = window.ArisaAkun = {
     aktif: !!CFG, root: ROOT, akun: AK, admin: ADMIN, STAFF: STAFF,
-    cache: cache, setCache: setCache, ready: null
+    cache: cache, setCache: setCache, ready: null, UNIT: UNIT, jenjang: jenjang
   };
   if (!CFG) return;   // belum dikonfigurasi: aplikasi terbuka seperti biasa
 
   /* ---------- gerbang: hanya akun yang disetujui ---------- */
-  function toLogin(){
+  function toLogin(kunci){
     document.documentElement.style.visibility = 'hidden';
-    location.replace(AK + 'index.html?next=' + encodeURIComponent(location.href));
+    location.replace(AK + 'index.html?' + (kunci ? 'kunci=1&' : '') + 'next=' + encodeURIComponent(location.href));
   }
+  /* kunci otomatis: kalau aplikasi tidak dipakai lebih dari 30 menit, kembali ke layar masuk
+     (cukup tekan "Lanjutkan", tidak perlu memilih akun Google lagi) */
+  var KUNCI_MENIT = 30, AKTIF_K = 'arisa.akun.aktif';
+  function aktifT(){ return +(rawGet(AKTIF_K) || 0); }
+  A.segar = function(){ rawSet(AKTIF_K, String(Date.now())); };
+  function lewat(){ var t = aktifT(); return t && Date.now() - t > KUNCI_MENIT * 60000; }
   if (PAGE !== 'akun') {
     var c0 = cache();
     if (!c0 || !STAFF[c0.role]) { toLogin(); return; }
+    if (!aktifT()) A.segar();
+    if (lewat()) { toLogin(true); return; }
+    A.segar();
+    var segarT = 0;
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function(ev){
+      addEventListener(ev, function(){ var n = Date.now(); if (n - segarT > 20000) { segarT = n; A.segar(); } }, { passive: true, capture: true });
+    });
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible' && lewat()) toLogin(true);
+    });
+    // Bel Sekolah boleh menyala seharian tanpa disentuh; modul lain terkunci bila didiamkan
+    if (!/\/bel\//.test(location.pathname)) setInterval(function(){ if (document.visibilityState === 'visible' && lewat()) toLogin(true); }, 60000);
   }
 
   /* ---------- catat perubahan localStorage (untuk sinkron) ---------- */
@@ -79,7 +99,8 @@
      Admin dikenali oleh aturan Firestore (email pemilik), jadi email admin tidak perlu ditulis di config.js:
      kita coba jadikan 'admin' dulu - kalau ditolak aturan, berarti guru biasa. */
   function cobaAdmin(fn, gagal){ return fn().catch(function(e){ if (/permission/i.test((e && (e.code || e.message)) || '')) return gagal(); throw e; }); }
-  A.profil = function(u, unit){
+  /* daftar = {nama, unit} hanya saat pendaftaran pertama; tanpa itu, akun yang belum terdaftar menghasilkan null */
+  A.profil = function(u, daftar){
     var ref = A.db.collection('users').doc(u.uid), email = (u.email || '').toLowerCase();
     var bisaAdmin = ADMIN ? email === ADMIN : true;
     return ref.get().then(function(s){
@@ -90,12 +111,14 @@
                            function(){ return d; });
         return d;
       }
-      var d2 = { nama: u.displayName || email, email: email, role: 'pending',
-                 unit: unit || '', dibuat: firebase.firestore.FieldValue.serverTimestamp() };
+      if (!daftar) return null;
+      var d2 = { nama: String(daftar.nama || '').trim().slice(0, 60) || u.displayName || email, email: email, role: 'pending',
+                 unit: daftar.unit || '', dibuat: firebase.firestore.FieldValue.serverTimestamp() };
       function buat(){ return ref.set(d2).then(function(){ return d2; }); }
       if (!bisaAdmin) return buat();
       return cobaAdmin(function(){ d2.role = 'admin'; return buat(); }, function(){ d2.role = 'pending'; return buat(); });
     }).then(function(d){
+      if (!d) return null;
       var p = { uid: u.uid, email: email, nama: d.nama || email, role: d.role, unit: d.unit || '', foto: u.photoURL || '', t: Date.now() };
       setCache(p); return p;
     });
@@ -243,7 +266,7 @@
     A.user().then(function(u){
       if (!u) { setCache(null); toLogin(); return; }
       return A.profil(u).then(function(p){
-        if (!STAFF[p.role]) { toLogin(); return; }
+        if (!p || !STAFF[p.role]) { toLogin(); return; }
         A.sync(); A.absenScan(); A.usageFlush();
       });
     }).catch(function(e){ console.warn('cek akun ditunda', e); });
@@ -255,6 +278,12 @@
   if (here === home || here === ROOT) {
     document.addEventListener('DOMContentLoaded', function(){
       var p = cache(); if (!p) return;
+      var slot = document.getElementById('akunSlot');
+      if (slot) {   // beranda baru punya tempat sendiri
+        var i = document.createElement('i'); i.textContent = (p.nama || '?').trim().charAt(0).toUpperCase();
+        var sp = document.createElement('span'); sp.textContent = (p.nama || '').split(' ')[0] || 'Akun';
+        slot.appendChild(i); slot.appendChild(sp); slot.hidden = false; return;
+      }
       var a = document.createElement('a');
       a.href = AK + 'index.html'; a.id = 'arisaAkunBtn';
       a.style.cssText = 'position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2147482000;display:flex;align-items:center;gap:7px;' +
