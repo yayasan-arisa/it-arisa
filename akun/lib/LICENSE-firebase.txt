@@ -1,0 +1,3 @@
+Firebase JavaScript SDK (firebase-app-compat.js, firebase-auth-compat.js, firebase-firestore-compat.js)
+versi 13.5.0 - Copyright Google LLC
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0

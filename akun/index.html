@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id"><head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Akun IT Arisa</title>
+<meta name="theme-color" content="#1E3A5F">
+<script src="config.js"></script>
+<script src="akun.js" data-page="akun"></script>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--navy:#1E3A5F;--gold:#F6B92B;--bg:#F6F4EE;--card:#fff;--ink:#1d2433;--mut:#6b7280;--line:#e6e2d8;--ok:#1f8a4c;--bad:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,sans-serif}
+.wrap{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
+.logo{display:block;width:84px;height:84px;margin:0 auto 10px;border-radius:22px;background:#fff;object-fit:contain;padding:6px;box-shadow:0 4px 16px rgba(30,58,95,.12)}
+h1{font:800 26px/1.15 'Baloo 2',system-ui;text-align:center;margin:4px 0 2px;color:var(--navy)}
+.sub{text-align:center;color:var(--mut);margin:0 0 22px;font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 12px rgba(30,58,95,.08);margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:14px 16px;font:800 16px Nunito,system-ui;cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.g{background:#fff;color:#1d2433;border:2px solid var(--line)}
+.btn.p{background:var(--navy);color:#fff}
+.btn.y{background:var(--gold);color:var(--navy)}
+.btn.l{background:transparent;color:var(--bad);border:2px solid #f0d4d0}
+.btn:disabled{opacity:.6}
+.row{display:flex;gap:12px;align-items:center}
+.av{width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font:800 24px 'Baloo 2';flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font:800 19px/1.2 'Baloo 2'}.em{color:var(--mut);font-size:13px;word-break:break-all}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-top:4px;background:#e8eef6;color:var(--navy)}
+.tag.pend{background:#fff3d6;color:#8a5a00}.tag.off{background:#fde4e1;color:var(--bad)}
+.note{background:#fff8e6;border:1px solid #f3dfa6;border-radius:12px;padding:12px 14px;color:#6b4e00;font-size:14px;margin-top:14px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em;text-align:center}
+.small{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+.spin{width:34px;height:34px;border:4px solid #dde3ec;border-top-color:var(--navy);border-radius:50%;margin:30px auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.hide{display:none!important}
+select{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font:700 15px Nunito,system-ui;background:#fff;margin-top:6px}
+label{font-size:13px;color:var(--mut)}
+</style>
+</head><body>
+<div class="wrap">
+  <img class="logo" src="../img/logo.png" alt="">
+  <h1>IT Arisa</h1>
+  <p class="sub">Yayasan Arisa · Akun Guru</p>
+
+  <div id="vLoad"><div class="spin"></div></div>
+
+  <div id="vOff" class="card hide">
+    <b>Sistem akun belum diaktifkan.</b>
+    <p style="color:var(--mut);margin:6px 0 0">Isi file <code>akun/config.js</code> dengan konfigurasi Firebase. Sampai saat itu aplikasi bisa dipakai tanpa login.</p>
+    <a class="btn p" href="../index.html">Buka Aplikasi</a>
+  </div>
+
+  <div id="vIn" class="card hide">
+    <p style="margin:0 0 4px;font-size:17px"><b>Masuk dulu</b></p>
+    <p style="margin:0;color:var(--mut)">Aplikasi ini khusus guru dan staf Yayasan Arisa. Masuk memakai akun Google (Gmail).</p>
+    <label style="display:block;margin-top:14px">Unit / jenjang Anda</label>
+    <select id="unit"><option value="">Pilih unit…</option><option>TK</option><option>SD</option><option>SMP</option><option>Yayasan</option></select>
+    <button class="btn g" id="bGoogle">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Masuk dengan Google
+    </button>
+    <div class="err" id="eIn"></div>
+  </div>
+
+  <div id="vMe" class="hide">
+    <div class="card">
+      <div class="row">
+        <div class="av" id="av"></div>
+        <div style="min-width:0"><div class="nm" id="nm"></div><div class="em" id="em"></div><span class="tag" id="tg"></span></div>
+      </div>
+      <div class="note hide" id="nPend">Akun Anda <b>menunggu persetujuan admin</b>. Minta admin/kepala sekolah menyetujui akun ini, lalu tekan <b>Cek lagi</b>.</div>
+      <div class="note hide" id="nOff">Akun ini <b>dinonaktifkan</b>. Hubungi admin yayasan.</div>
+      <a class="btn p hide" id="bOpen" href="../index.html">Buka Aplikasi</a>
+      <a class="btn y hide" id="bAdm" href="admin.html">Rekap Absen &amp; Admin</a>
+      <button class="btn g hide" id="bCek">Cek lagi</button>
+    </div>
+    <div class="card" id="cSync">
+      <b>Data online</b>
+      <p style="margin:4px 0 0;color:var(--mut);font-size:14px">Pengaturan, riwayat absen, dan data aplikasi otomatis tersimpan ke akun, jadi tidak hilang walau ganti HP.</p>
+      <div class="small" id="sInfo" style="text-align:left"></div>
+      <button class="btn g" id="bSync">Sinkronkan sekarang</button>
+    </div>
+    <button class="btn l" id="bOut">Keluar</button>
+    <div class="err" id="eMe"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var A=window.ArisaAkun, $=function(i){return document.getElementById(i)};
+  function show(v){['vLoad','vOff','vIn','vMe'].forEach(function(i){$(i).classList.toggle('hide',i!==v)})}
+  var next=new URLSearchParams(location.search).get('next');
+  if(next){try{var u=new URL(next,location.href);if(u.origin!==location.origin)next=null}catch(e){next=null}}
+  if(!A||!A.aktif){show('vOff');return}
+  var ROLE={pending:'Menunggu persetujuan',guru:'Guru',kepsek:'Kepala Sekolah',admin:'Admin',nonaktif:'Nonaktif'};
+  function pesan(e){var c=(e&&e.code)||'';
+    if(/popup-closed|cancelled-popup/.test(c))return'Login dibatalkan.';
+    if(/network/.test(c))return'Tidak ada internet. Coba lagi.';
+    if(/unauthorized-domain/.test(c))return'Domain ini belum diizinkan di Firebase (Authentication › Settings › Authorized domains).';
+    if(/permission/.test(c))return'Akses ditolak database. Periksa aturan Firestore.';
+    return'Gagal: '+((e&&e.message)||e)}
+  function fmt(t){if(!t)return'belum pernah';var d=new Date(t);return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+  function render(p){
+    show('vMe');
+    $('nm').textContent=p.nama;$('em').textContent=p.email;
+    $('av').innerHTML='';
+    if(p.foto){var im=new Image();im.src=p.foto;im.referrerPolicy='no-referrer';im.onerror=function(){$('av').textContent=(p.nama||'?')[0].toUpperCase()};$('av').appendChild(im)}
+    else $('av').textContent=(p.nama||'?')[0].toUpperCase();
+    var ok=!!A.STAFF[p.role];
+    $('tg').textContent=(ROLE[p.role]||p.role)+(p.unit?' · '+p.unit:'');
+    $('tg').className='tag'+(p.role==='pending'?' pend':p.role==='nonaktif'?' off':'');
+    $('nPend').classList.toggle('hide',p.role!=='pending');
+    $('nOff').classList.toggle('hide',p.role!=='nonaktif');
+    $('bOpen').classList.toggle('hide',!ok);
+    $('bAdm').classList.toggle('hide',!(p.role==='admin'||p.role==='kepsek'));
+    $('bCek').classList.toggle('hide',ok);
+    $('cSync').classList.toggle('hide',!ok);
+    $('sInfo').textContent='Terakhir sinkron: '+fmt(+localStorage.getItem('arisa.sync.last'));
+    if(ok){$('bOpen').href=next||'../index.html'}
+  }
+  function lanjut(u){
+    return A.profil(u,$('unit').value).then(function(p){
+      if(A.STAFF[p.role]){
+        return A.sync().then(function(){A.absenScan();if(next){location.replace(next);return}render(p)});
+      }
+      render(p);
+    });
+  }
+  A.user().then(function(u){
+    if(!u){A.setCache(null);show('vIn');return}
+    return lanjut(u);
+  }).catch(function(e){
+    var p=A.cache(); if(p){render(p);$('eMe').textContent='Offline — memakai data akun tersimpan.'}
+    else{show('vIn');$('eIn').textContent=pesan(e)}
+  });
+
+  $('bGoogle').onclick=function(){
+    var b=this;b.disabled=true;$('eIn').textContent='';
+    var pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+    A.auth.signInWithPopup(pv).then(function(r){return lanjut(r.user)}).catch(function(e){
+      if(/popup-blocked|operation-not-supported/.test(e.code||''))return A.auth.signInWithRedirect(pv);
+      $('eIn').textContent=pesan(e);
+    }).then(function(){b.disabled=false});
+  };
+  $('bCek').onclick=function(){show('vLoad');A.user().then(function(u){if(u)return lanjut(u);show('vIn')}).catch(function(e){show('vMe');$('eMe').textContent=pesan(e)})};
+  $('bSync').onclick=function(){var b=this;b.disabled=true;b.textContent='Menyinkronkan…';
+    A.sync().then(function(ok){A.absenScan();b.disabled=false;b.textContent='Sinkronkan sekarang';
+      $('sInfo').textContent=ok?'Terakhir sinkron: '+fmt(Date.now()):'Belum bisa sinkron (periksa internet).'})};
+  $('bOut').onclick=function(){
+    if(!confirm('Keluar dari akun? Data aplikasi di HP ini disimpan dulu ke akun, lalu dihapus dari HP ini.'))return;
+    var b=this;b.disabled=true;$('eMe').textContent='';
+    A.sync().then(function(ok){
+      if(!ok&&!confirm('Data belum tersimpan online (tidak ada internet?). Tetap keluar dan hapus data di HP ini?')){b.disabled=false;return}
+      var keep=/^(arisaInstallHide|firebase)/,ks=[];
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!keep.test(k))ks.push(k)}
+      return A.auth.signOut().then(function(){ks.forEach(function(k){Storage.prototype.removeItem.call(localStorage,k)});
+        try{localStorage.removeItem('arisa.sync.meta')}catch(e){}
+        location.replace('index.html')});
+    }).catch(function(e){b.disabled=false;$('eMe').textContent=pesan(e)});
+  };
+})();
+</script>
+<script src="../pwa.js"></script></body></html>
