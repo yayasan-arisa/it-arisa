@@ -50,11 +50,21 @@ td.n{text-align:right;white-space:nowrap}
 .spin{width:30px;height:30px;border:4px solid #dde3ec;border-top-color:var(--navy);border-radius:50%;margin:30px auto;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 .hide{display:none!important}
+a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;text-underline-offset:3px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet header{position:sticky;top:0}
+.day{margin:14px 0 6px;font:800 15px 'Baloo 2';color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}
+.day span{font:700 12px Nunito;color:var(--mut)}
+.ev{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:start;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 6px rgba(30,58,95,.06)}
+.ev .t{font-size:13px;color:var(--mut);white-space:nowrap}.ev .w{font-size:14px}.ev .w small{display:block;color:var(--mut);font-size:12px}
+.ev .d{font-size:13px;color:var(--navy);white-space:nowrap}
+.ev.ab{border-left:4px solid var(--gold)}
+.ico{display:inline-block;width:22px;text-align:center}
 </style>
 </head><body>
 <header>
   <div class="top"><a href="index.html" aria-label="Kembali">‹</a><h1>Rekap &amp; Admin</h1></div>
-  <div class="tabs"><button data-t="rekap" class="on">Rekap Absen</button><button data-t="user" id="tUser">Pengguna <span id="nPend"></span></button></div>
+  <div class="tabs"><button data-t="rekap" class="on">Rekap Absen</button><button data-t="pakai">Pemakaian</button><button data-t="user" id="tUser">Pengguna <span id="nPend"></span></button></div>
 </header>
 <main>
   <div id="load"><div class="spin"></div></div>
@@ -82,6 +92,29 @@ td.n{text-align:right;white-space:nowrap}
     <div class="card"><h2>Rincian</h2><div class="tw"><table id="tDet"></table></div></div>
   </section>
 
+
+  <section id="pPakai" class="hide">
+    <div class="card">
+      <div class="f">
+        <div><label>Bulan</label><input type="month" id="gBulan"></div>
+        <div><label>Unit</label><select id="gUnit"><option value="">Semua unit</option><option>TK</option><option>SD</option><option>SMP</option><option>Yayasan</option></select></div>
+        <div><label>Tanggal (kosong = sebulan)</label><input type="date" id="gTgl"></div>
+        <div><label>Modul</label><select id="gModul"><option value="">Semua modul</option><option>Belajar</option><option>Timestamp</option><option>Absen Guru</option><option>Bel Sekolah</option><option>Scanner</option><option>Dokumen</option></select></div>
+        <div><label>Cari guru</label><input id="gCari" placeholder="nama / email"></div>
+      </div>
+      <div class="acts">
+        <button class="btn" id="gMuat">Tampilkan</button>
+        <button class="btn y" id="gXls">Unduh Excel</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="st"><b id="gSesi">0</b><span>kali dibuka</span></div>
+      <div class="st"><b id="gJam">0</b><span>total waktu</span></div>
+      <div class="st"><b id="gGuru">0</b><span>guru aktif</span></div>
+    </div>
+    <div class="card"><h2>Ringkasan per guru (menit)</h2><div class="tw"><table id="gSum"></table></div></div>
+    <div class="card"><h2>Riwayat pemakaian</h2><div class="tw"><table id="gDet"></table></div></div>
+  </section>
   <section id="pUser" class="hide">
     <div class="card">
       <div class="f"><div><label>Cari pengguna</label><input id="uCari" placeholder="nama / email"></div>
@@ -90,6 +123,18 @@ td.n{text-align:right;white-space:nowrap}
     <div class="card" id="uList"></div>
   </section>
 </main>
+<div class="sheet hide" id="logS">
+  <header><div class="top"><a href="#" id="logX" aria-label="Tutup">‹</a><h1 id="logT">Log aktivitas</h1></div><div style="height:10px"></div></header>
+  <main>
+    <div class="card"><div class="f">
+      <div><label>Bulan</label><input type="month" id="logB"></div>
+      <div><label>Tanggal (kosong = sebulan)</label><input type="date" id="logD"></div>
+      <div><label>Tampilkan</label><select id="logF"><option value="">Semua aktivitas</option><option value="p">Pemakaian aplikasi</option><option value="a">Absen / izin</option></select></div>
+    </div><div class="acts"><button class="btn y" id="logXls">Unduh Excel</button><button class="btn g" id="logAll">Sebulan penuh</button></div></div>
+    <div class="stats"><div class="st"><b id="lHari">0</b><span>hari aktif</span></div><div class="st"><b id="lSesi">0</b><span>kali buka aplikasi</span></div><div class="st"><b id="lJam">0</b><span>total waktu</span></div></div>
+    <div id="logL"></div>
+  </main>
+</div>
 <div class="msg" id="msg"></div>
 <script>
 (function(){
@@ -99,14 +144,14 @@ td.n{text-align:right;white-space:nowrap}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function err(e){return /permission/.test((e&&e.code)||'')?'Akses ditolak (aturan Firestore).':((e&&e.message)||String(e))}
   if(!A||!A.aktif){location.replace('index.html');return}
-  var d=new Date();$('fBulan').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  var d=new Date();$('gBulan').value=$('fBulan').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 
   A.user().then(function(u){
     if(!u){location.replace('index.html?next='+encodeURIComponent(location.href));return}
     return A.profil(u).then(function(p){
       ME=p;$('load').classList.add('hide');
       if(p.role!=='admin'&&p.role!=='kepsek'){$('deny').classList.remove('hide');return}
-      if(p.role==='kepsek'&&/^(TK|SD|SMP)$/.test(p.unit))$('fUnit').value=p.unit;
+      if(p.role==='kepsek'&&/^(TK|SD|SMP)$/.test(p.unit))$('gUnit').value=$('fUnit').value=p.unit;
       $('tUser').classList.toggle('hide',p.role!=='admin');
       tab('rekap');muat();
       if(p.role==='admin')muatUser();
@@ -115,7 +160,8 @@ td.n{text-align:right;white-space:nowrap}
 
   function tab(t){
     document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
-    $('pRekap').classList.toggle('hide',t!=='rekap');$('pUser').classList.toggle('hide',t!=='user');
+    $('pRekap').classList.toggle('hide',t!=='rekap');$('pUser').classList.toggle('hide',t!=='user');$('pPakai').classList.toggle('hide',t!=='pakai');
+    if(t==='pakai'&&!PK)muatPakai();
   }
   document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
 
@@ -141,12 +187,12 @@ td.n{text-align:right;white-space:nowrap}
   }
   function tampil(){
     var R=saring(),sum={},hari=0;
-    R.forEach(function(r){var k=(r.nama||'?')+'|'+(r.jenjang||'');var o=sum[k]||(sum[k]={nama:r.nama,jenjang:r.jenjang,jabatan:r.jabatan,n:0,h:0,al:{}});
+    R.forEach(function(r){var k=(r.nama||'?')+'|'+(r.jenjang||'');var o=sum[k]||(sum[k]={uid:r.uid,nama:r.nama,jenjang:r.jenjang,jabatan:r.jabatan,n:0,h:0,al:{}});
       o.n++;o.h+=(+r.hari||1);hari+=(+r.hari||1);o.al[r.alasan]=(o.al[r.alasan]||0)+1});
     var S=Object.keys(sum).map(function(k){return sum[k]}).sort(function(a,b){return b.h-a.h||a.nama.localeCompare(b.nama)});
     $('sIzin').textContent=R.length;$('sHari').textContent=hari;$('sGuru').textContent=S.length;
     $('tSum').innerHTML=S.length?'<tr><th>Nama</th><th>Unit</th><th>Jabatan</th><th>Pengajuan</th><th>Hari</th><th>Alasan</th></tr>'+S.map(function(o){
-      return '<tr><td>'+esc(o.nama)+'</td><td>'+esc(o.jenjang)+'</td><td>'+esc(o.jabatan)+'</td><td class="n">'+o.n+'</td><td class="n">'+o.h+'</td><td>'+
+      return '<tr><td>'+nmLink(o.uid,o.nama)+'</td><td>'+esc(o.jenjang)+'</td><td>'+esc(o.jabatan)+'</td><td class="n">'+o.n+'</td><td class="n">'+o.h+'</td><td>'+
         esc(Object.keys(o.al).map(function(a){return a+(o.al[a]>1?' ×'+o.al[a]:'')}).join(', '))+'</td></tr>'}).join(''):'<tr><td class="empty">Belum ada data absen bulan ini.</td></tr>';
     $('tDet').innerHTML=R.length?'<tr><th>Tanggal</th><th>Nama</th><th>Unit</th><th>Alasan</th><th>Hari</th><th>Jam les</th><th>Pengganti</th><th>Keterangan</th><th>Dikirim</th></tr>'+R.map(function(r){
       return '<tr><td>'+tglID(r.tgl)+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.jenjang)+'</td><td>'+esc(r.alasan)+'</td><td class="n">'+(+r.hari||1)+'</td><td>'+esc(r.les)+'</td><td>'+esc(pengganti(r))+'</td><td>'+esc(r.ket)+'</td><td>'+esc(waktu(r))+'</td></tr>'}).join(''):'';
@@ -178,6 +224,123 @@ td.n{text-align:right;white-space:nowrap}
     }).catch(function(){xlsxP=null;toast('Gagal membuat Excel, coba CSV')}).then(function(){b.disabled=false});
   };
 
+
+  /* ---------------- pemakaian modul ---------------- */
+  var PK=null,MODUL=['Belajar','Timestamp','Absen Guru','Bel Sekolah','Scanner','Dokumen'];
+  var BAG={tk:'Matematika TK',sd:'Matematika SD',smp:'Matematika SMP','bi-tk':'B. Indonesia TK','bi-sd':'B. Indonesia SD','bi-smp':'B. Indonesia SMP'};
+  function menit(dt){return Math.round(dt/60)}
+  function durasi(dt){var m=Math.round(dt/60);if(m<1)return'<1 menit';if(m<60)return m+' menit';return Math.floor(m/60)+' jam '+(m%60)+' menit'}
+  function jamStr(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')}
+  function bagStr(r){return (r.bagian||[]).map(function(b){return BAG[b]||b}).join(', ')}
+  function muatPakai(){
+    var b=$('gBulan').value;if(!b)return;
+    $('gDet').innerHTML='<tr><td><div class="spin"></div></td></tr>';$('gSum').innerHTML='';
+    A.db.collection('pemakaian').where('bulan','==',b).get().then(function(s){
+      PK=s.docs.map(function(x){return x.data()});PK.sort(function(a,c){return c.mulai-a.mulai});tampilPakai();
+    }).catch(function(e){PK=null;$('gDet').innerHTML='<tr><td class="empty">'+esc(err(e))+'</td></tr>'});
+  }
+  function saringPakai(){
+    var u=$('gUnit').value,m=$('gModul').value,q=$('gCari').value.trim().toLowerCase(),tg=$('gTgl').value;
+    return (PK||[]).filter(function(r){return(!tg||r.tgl===tg)&&(!u||r.unit===u)&&(!m||r.modul===m)&&(!q||((r.nama||'')+' '+(r.email||'')).toLowerCase().indexOf(q)>=0)});
+  }
+  function ringkasPakai(R){
+    var sum={};R.forEach(function(r){var o=sum[r.uid]||(sum[r.uid]={uid:r.uid,nama:r.nama,email:r.email,unit:r.unit,m:{},n:0,dt:0,hari:{}});
+      o.m[r.modul]=(o.m[r.modul]||0)+r.detik;o.n++;o.dt+=r.detik;o.hari[r.tgl]=1});
+    return Object.keys(sum).map(function(k){return sum[k]}).sort(function(a,b){return b.dt-a.dt});
+  }
+  function tampilPakai(){
+    var R=saringPakai(),S=ringkasPakai(R),tot=R.reduce(function(a,r){return a+r.detik},0);
+    $('gSesi').textContent=R.length;$('gJam').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' jam':menit(tot)+' mnt';$('gGuru').textContent=S.length;
+    $('gSum').innerHTML=S.length?'<tr><th>Nama</th><th>Unit</th><th>Hari aktif</th><th>Dibuka</th>'+MODUL.map(function(m){return'<th>'+m+'</th>'}).join('')+'<th>Total</th></tr>'+
+      S.map(function(o){return'<tr><td>'+nmLink(o.uid,o.nama)+'</td><td>'+esc(o.unit)+'</td><td class="n">'+Object.keys(o.hari).length+'</td><td class="n">'+o.n+'×</td>'+
+        MODUL.map(function(m){return'<td class="n">'+(o.m[m]?menit(o.m[m]):'–')+'</td>'}).join('')+'<td class="n"><b>'+menit(o.dt)+'</b></td></tr>'}).join('')
+      :'<tr><td class="empty">Belum ada catatan pemakaian bulan ini.</td></tr>';
+    $('gDet').innerHTML=R.length?'<tr><th>Tanggal</th><th>Hari</th><th>Jam</th><th>Nama</th><th>Modul</th><th>Bagian</th><th>Lama</th><th>Perangkat</th></tr>'+
+      R.slice(0,500).map(function(r){return'<tr><td>'+tglID(r.tgl)+'</td><td>'+esc(r.hari)+'</td><td>'+jamStr(r.mulai)+'–'+jamStr(r.selesai)+'</td><td>'+nmLink(r.uid,r.nama)+'</td><td>'+esc(r.modul)+'</td><td>'+esc(bagStr(r))+'</td><td class="n">'+durasi(r.detik)+'</td><td>'+esc(r.perangkat)+'</td></tr>'}).join('')+
+      (R.length>500?'<tr><td colspan="8" class="empty">Menampilkan 500 terbaru — unduh Excel untuk semua data.</td></tr>':''):'';
+  }
+  $('gMuat').onclick=muatPakai;$('gBulan').onchange=function(){$('gTgl').value='';muatPakai()};
+  $('gTgl').onchange=function(){var v=$('gTgl').value;if(v&&v.slice(0,7)!==$('gBulan').value){$('gBulan').value=v.slice(0,7);muatPakai()}else tampilPakai()};
+  $('gUnit').onchange=tampilPakai;$('gModul').onchange=tampilPakai;$('gCari').oninput=tampilPakai;
+  $('gXls').onclick=function(){
+    var b=this;b.disabled=true;
+    xlsxP=xlsxP||new Promise(function(ok,no){if(window.XLSX)return ok();var s=document.createElement('script');s.src='../dokumen/lib/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    xlsxP.then(function(){
+      var R=saringPakai(),S=ringkasPakai(R),wb=XLSX.utils.book_new();
+      var rs=[['Nama','Email','Unit','Hari aktif','Jumlah dibuka'].concat(MODUL.map(function(m){return m+' (menit)'}),['Total (menit)'])];
+      S.forEach(function(o){rs.push([o.nama,o.email,o.unit,Object.keys(o.hari).length,o.n].concat(MODUL.map(function(m){return o.m[m]?menit(o.m[m]):0}),[menit(o.dt)]))});
+      var det=[['Tanggal','Hari','Jam mulai','Jam selesai','Nama','Email','Unit','Modul','Bagian','Lama (menit)','Perangkat']];
+      R.slice().reverse().forEach(function(r){det.push([tglID(r.tgl),r.hari,jamStr(r.mulai),jamStr(r.selesai),r.nama,r.email,r.unit,r.modul,bagStr(r),Math.max(1,menit(r.detik)),r.perangkat])});
+      var w1=XLSX.utils.aoa_to_sheet(rs);w1['!cols']=[{wch:26},{wch:28},{wch:8},{wch:10},{wch:13}].concat(MODUL.map(function(){return{wch:13}}),[{wch:13}]);
+      var w2=XLSX.utils.aoa_to_sheet(det);w2['!cols']=[{wch:11},{wch:8},{wch:9},{wch:10},{wch:26},{wch:28},{wch:8},{wch:12},{wch:22},{wch:11},{wch:14}];
+      XLSX.utils.book_append_sheet(wb,w1,'Ringkasan');XLSX.utils.book_append_sheet(wb,w2,'Riwayat');
+      unduh(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+        'Pemakaian-Aplikasi-'+($('gTgl').value||$('gBulan').value)+($('gUnit').value?'-'+$('gUnit').value:'')+'.xlsx');
+    }).catch(function(){xlsxP=null;toast('Gagal membuat Excel')}).then(function(){b.disabled=false});
+  };
+
+  /* ---------------- log aktivitas per guru ---------------- */
+  var LOG={uid:null,nama:'',P:[],A:[]};
+  var HARI_=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var ICO={'Belajar':'📚','Timestamp':'📷','Absen Guru':'📝','Bel Sekolah':'🔔','Scanner':'📄','Dokumen':'📂'};
+  function nmLink(uid,nama){return uid?'<a class="nm" data-log="'+esc(uid)+'" data-nm="'+esc(nama)+'">'+esc(nama)+'</a>':esc(nama)}
+  document.addEventListener('click',function(e){var a=e.target.closest('[data-log]');if(!a)return;e.preventDefault();bukaLog(a.dataset.log,a.dataset.nm)});
+  $('logX').onclick=function(e){e.preventDefault();$('logS').classList.add('hide');document.body.style.overflow=''};
+  function bukaLog(uid,nama){
+    LOG.uid=uid;LOG.nama=nama;$('logT').textContent='Log · '+nama;
+    $('logB').value=$('gBulan').value||$('fBulan').value;$('logD').value=$('pPakai').classList.contains('hide')?'':$('gTgl').value;
+    $('logS').classList.remove('hide');$('logS').scrollTop=0;document.body.style.overflow='hidden';muatLog();
+  }
+  function muatLog(){
+    var uid=LOG.uid,b=$('logB').value;$('logL').innerHTML='<div class="spin"></div>';
+    Promise.all([A.db.collection('pemakaian').where('uid','==',uid).get(),A.db.collection('absen').where('uid','==',uid).get()]).then(function(r){
+      if(uid!==LOG.uid)return;
+      LOG.P=r[0].docs.map(function(x){return x.data()}).filter(function(x){return x.bulan===b});
+      LOG.A=r[1].docs.map(function(x){return x.data()});
+      tampilLog();
+    }).catch(function(e){$('logL').innerHTML='<div class="card empty">'+esc(err(e))+'</div>'});
+  }
+  function tk(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function itemLog(){
+    var f=$('logF').value,dd=$('logD').value,b=$('logB').value,L=[];
+    if(f!=='a')LOG.P.forEach(function(r){L.push({k:'p',tgl:r.tgl,t:r.mulai,r:r})});
+    if(f!=='p')LOG.A.forEach(function(r){var t=r.dikirim&&r.dikirim.toDate?r.dikirim.toDate().getTime():(+r.id||0);L.push({k:'a',tgl:t?tk(t):r.tgl,t:t,r:r})});
+    return L.filter(function(x){return dd?x.tgl===dd:x.tgl.slice(0,7)===b}).sort(function(a,c){return c.t-a.t});
+  }
+  function hariPanjang(s){var p=s.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return HARI_[d.getDay()]+', '+p[2]+' '+BLN[p[1]-1]+' '+p[0]}
+  function tampilLog(){
+    var L=itemLog(),hari={},tot=0,n=0;L.forEach(function(x){if(x.k==='p'){hari[x.tgl]=1;tot+=x.r.detik;n++}});
+    $('lHari').textContent=Object.keys(hari).length;$('lSesi').textContent=n;$('lJam').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' jam':menit(tot)+' mnt';
+    if(!L.length){$('logL').innerHTML='<div class="card empty">Belum ada aktivitas pada '+($('logD').value?'tanggal':'bulan')+' ini.</div>';return}
+    var h='',cur='',dayTot={};L.forEach(function(x){if(x.k==='p')dayTot[x.tgl]=(dayTot[x.tgl]||0)+x.r.detik});
+    L.forEach(function(x){
+      if(x.tgl!==cur){cur=x.tgl;h+='<div class="day">'+hariPanjang(cur)+'<span>'+(dayTot[cur]?'total '+durasi(dayTot[cur]):'')+'</span></div>'}
+      var r=x.r;
+      if(x.k==='p')h+='<div class="ev"><div class="t">'+jamStr(r.mulai)+'</div><div class="w"><span class="ico">'+(ICO[r.modul]||'•')+'</span>Membuka <b>'+esc(r.modul)+'</b>'+
+        (bagStr(r)?' · '+esc(bagStr(r)):'')+'<small>'+jamStr(r.mulai)+'–'+jamStr(r.selesai)+' · '+esc(r.perangkat||'')+'</small></div><div class="d">'+durasi(r.detik)+'</div></div>';
+      else h+='<div class="ev ab"><div class="t">'+(x.t?jamStr(x.t):'')+'</div><div class="w"><span class="ico">📝</span>Mengirim izin <b>'+esc(r.alasan||'')+'</b> · '+(+r.hari||1)+' hari mulai '+tglID(r.tgl)+
+        '<small>'+[r.les?'Jam les '+r.les:'',pengganti(r)?'Pengganti: '+pengganti(r):'',r.ket||''].filter(Boolean).map(esc).join(' · ')+'</small></div><div class="d"></div></div>';
+    });
+    $('logL').innerHTML=h;
+  }
+  $('logB').onchange=function(){$('logD').value='';muatLog()};$('logF').onchange=tampilLog;
+  $('logD').onchange=function(){var v=$('logD').value;if(v&&v.slice(0,7)!==$('logB').value){$('logB').value=v.slice(0,7);muatLog()}else tampilLog()};
+  $('logAll').onclick=function(){$('logD').value='';tampilLog()};
+  $('logXls').onclick=function(){
+    var b=this;b.disabled=true;
+    xlsxP=xlsxP||new Promise(function(ok,no){if(window.XLSX)return ok();var s=document.createElement('script');s.src='../dokumen/lib/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    xlsxP.then(function(){
+      var rows=[['Tanggal','Hari','Jam','Aktivitas','Modul / Alasan','Keterangan','Lama (menit)','Perangkat']];
+      itemLog().slice().reverse().forEach(function(x){var r=x.r,p=x.tgl.split('-').map(Number),hr=HARI_[new Date(p[0],p[1]-1,p[2]).getDay()];
+        if(x.k==='p')rows.push([tglID(x.tgl),hr,jamStr(r.mulai)+'–'+jamStr(r.selesai),'Membuka aplikasi',r.modul,bagStr(r),Math.max(1,menit(r.detik)),r.perangkat||'']);
+        else rows.push([tglID(x.tgl),hr,x.t?jamStr(x.t):'','Mengirim izin',r.alasan||'',(+r.hari||1)+' hari mulai '+tglID(r.tgl)+(pengganti(r)?'; pengganti: '+pengganti(r):'')+(r.ket?'; '+r.ket:''),'','']);});
+      var w=XLSX.utils.aoa_to_sheet(rows);w['!cols']=[{wch:11},{wch:8},{wch:12},{wch:17},{wch:16},{wch:40},{wch:11},{wch:14}];
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w,'Log');
+      unduh(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+        'Log-'+LOG.nama.replace(/[^\w ]+/g,'').trim().replace(/\s+/g,'-')+'-'+($('logD').value||$('logB').value)+'.xlsx');
+    }).catch(function(){xlsxP=null;toast('Gagal membuat Excel')}).then(function(){b.disabled=false});
+  };
+
   /* ---------------- pengguna (admin) ---------------- */
   function muatUser(){
     A.db.collection('users').get().then(function(s){
@@ -196,7 +359,7 @@ td.n{text-align:right;white-space:nowrap}
     var L=USERS.filter(function(u){return(!f||u.role===f)&&(!q||((u.nama||'')+' '+(u.email||'')).toLowerCase().indexOf(q)>=0)});
     $('uList').innerHTML=L.length?L.map(function(u){
       var cls=u.role==='pending'?' pend':u.role==='nonaktif'?' off':'';
-      return '<div class="u" data-uid="'+esc(u.uid)+'"><div class="who"><b>'+esc(u.nama)+'</b> <span class="tag'+cls+'">'+esc(ROLE[u.role]||u.role)+'</span><div>'+esc(u.email)+'</div></div>'+
+      return '<div class="u" data-uid="'+esc(u.uid)+'"><div class="who"><b>'+nmLink(u.uid,u.nama)+'</b> <span class="tag'+cls+'">'+esc(ROLE[u.role]||u.role)+'</span><div>'+esc(u.email)+'</div></div>'+
         '<div class="ctl"><select class="r">'+opt([['pending','Menunggu'],['guru','Guru'],['kepsek','Kepala Sekolah'],['admin','Admin'],['nonaktif','Nonaktif']],u.role)+'</select>'+
         '<select class="n">'+opt([['','Unit…'],['TK','TK'],['SD','SD'],['SMP','SMP'],['Yayasan','Yayasan']],u.unit||'')+'</select>'+
         '<button class="btn s'+(u.role==='pending'?' y':'')+'">'+(u.role==='pending'?'Setujui':'Simpan')+'</button></div></div>'}).join(''):'<div class="empty">Tidak ada pengguna.</div>';

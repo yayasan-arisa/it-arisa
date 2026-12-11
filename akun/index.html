@@ -150,7 +150,7 @@ label{font-size:13px;color:var(--mut)}
   $('bOut').onclick=function(){
     if(!confirm('Keluar dari akun? Data aplikasi di HP ini disimpan dulu ke akun, lalu dihapus dari HP ini.'))return;
     var b=this;b.disabled=true;$('eMe').textContent='';
-    A.sync().then(function(ok){
+    Promise.all([A.sync(),A.usageFlush()]).then(function(r){var ok=r[0];
       if(!ok&&!confirm('Data belum tersimpan online (tidak ada internet?). Tetap keluar dan hapus data di HP ini?')){b.disabled=false;return}
       var keep=/^(arisaInstallHide|firebase)/,ks=[];
       for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!keep.test(k))ks.push(k)}

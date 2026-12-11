@@ -40,7 +40,7 @@
 
   /* ---------- catat perubahan localStorage (untuk sinkron) ---------- */
   function skip(k){
-    return !k || /^(arisa\.(akun|sync|absen)|firebase|arisaInstallHide|__)/.test(k);
+    return !k || /^(arisa\.(akun|sync|absen|use)|firebase|arisaInstallHide|__)/.test(k);
   }
   var META_K = 'arisa.sync.meta', meta = jget(META_K, {}), quiet = false, dirtyT = 0;
   function touch(k){
@@ -169,10 +169,73 @@
     }).catch(function(e){ console.warn('absen online gagal', e); })
       .then(function(){ scanning = false; });
   };
-  window.addEventListener('online', function(){ A.sync(); A.absenScan(); });
-  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') A.sync(); });
+
+  /* ---------- catatan pemakaian modul (untuk laporan yayasan) ---------- */
+  var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var USE_Q = 'arisa.use.queue', USE_C = 'arisa.use.cur';
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function tglLokal(t){ var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function perangkat(){ var u = navigator.userAgent;
+    return /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPhone/iPad'
+      : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux|CrOS/.test(u) ? 'Linux/Chromebook' : 'Lainnya'; }
+  function antre(rec){ if (!rec || rec.detik < 10) return; var q = jget(USE_Q, {}); q[rec.id] = rec; jset(USE_Q, q); }
+  var flushing = false;
+  A.usageFlush = function(){
+    var p = cache(), q = jget(USE_Q, {}), ids = Object.keys(q);
+    if (flushing || !ids.length || !p || !STAFF[p.role] || !navigator.onLine) return Promise.resolve();
+    flushing = true;
+    return A.firebase().then(function(){
+      if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return;
+      var b = A.db.batch(), col = A.db.collection('pemakaian'), done = ids.slice(0, 400);
+      done.forEach(function(id){
+        var r = q[id];
+        b.set(col.doc(p.uid + '_' + id), { uid: p.uid, email: p.email, nama: p.nama, unit: p.unit || '',
+          modul: r.modul, bagian: r.bagian || [], mulai: r.mulai, selesai: r.selesai, detik: r.detik,
+          tgl: r.tgl, hari: r.hari, bulan: r.tgl.slice(0, 7), perangkat: r.perangkat });
+      });
+      return b.commit().then(function(){
+        var q2 = jget(USE_Q, {});
+        done.forEach(function(id){ if (q2[id] && q2[id].detik === q[id].detik) delete q2[id]; });
+        jset(USE_Q, q2);
+      });
+    }).catch(function(e){ console.warn('catatan pemakaian tertunda', e); })
+      .then(function(){ flushing = false; });
+  };
+  window.addEventListener('online', function(){ A.sync(); A.absenScan(); A.usageFlush(); });
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') { A.sync(); A.usageFlush(); } });
 
   if (PAGE === 'akun') return;
+
+
+  /* lacak modul yang sedang dibuka: hanya waktu layar aktif & ada sentuhan dalam 5 menit terakhir */
+  (function(){
+    var rel = location.href.split(/[?#]/)[0].slice(ROOT.length), seg = rel.split('/')[0];
+    var NAMA = { belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen' };
+    var modul = NAMA[seg]; if (!modul) return;
+    var bagian = rel.indexOf('/') > 0 ? rel.slice(seg.length + 1).replace(/\.html$/, '').replace(/^index$/, '') : '';
+    var IDLE = 5 * 60000, GAP = 3 * 60000, cur = null, tick = 0, lastAct = Date.now(), lastTick = 0;
+    function simpan(){ if (cur) jset(USE_C, cur); }
+    function tutup(c){ if (!c) return; antre({ id: c.id, modul: c.modul, bagian: c.bagian, mulai: c.mulai, selesai: c.last,
+      detik: Math.round(c.ms / 1000), tgl: tglLokal(c.mulai), hari: HARI[new Date(c.mulai).getDay()], perangkat: perangkat() }); }
+    function hitung(){
+      var now = Date.now();
+      if (cur && lastTick) { var dt = now - lastTick; if (dt > 0 && dt < 60000 && now - lastAct < IDLE) cur.ms += dt; cur.last = now; }
+      lastTick = now; simpan();
+    }
+    function mulai(){
+      var now = Date.now(), c = jget(USE_C, null);
+      if (c && c.modul === modul && now - c.last < GAP && tglLokal(c.mulai) === tglLokal(now)) cur = c;   // lanjutkan sesi
+      else { if (c) tutup(c); cur = { id: String(now), modul: modul, bagian: [], mulai: now, last: now, ms: 0 }; }
+      if (bagian && cur.bagian.indexOf(bagian) < 0) cur.bagian.push(bagian);
+      lastAct = now; lastTick = now; simpan();
+      clearInterval(tick); tick = setInterval(hitung, 15000);
+    }
+    function jeda(){ if (!cur) return; hitung(); clearInterval(tick); lastTick = 0; tutup(cur); }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ addEventListener(ev, function(){ lastAct = Date.now(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function(){ document.visibilityState === 'hidden' ? jeda() : mulai(); }, true);
+    addEventListener('pagehide', jeda, true);
+    if (document.visibilityState !== 'hidden') mulai();
+  })();
 
   /* ---------- cek ulang akun di latar belakang ---------- */
   function boot(){
@@ -181,7 +244,7 @@
       if (!u) { setCache(null); toLogin(); return; }
       return A.profil(u).then(function(p){
         if (!STAFF[p.role]) { toLogin(); return; }
-        A.sync(); A.absenScan();
+        A.sync(); A.absenScan(); A.usageFlush();
       });
     }).catch(function(e){ console.warn('cek akun ditunda', e); });
   }
