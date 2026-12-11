@@ -10,8 +10,28 @@
   try { if (typeof firebaseConfig !== 'undefined' && firebaseConfig && firebaseConfig.apiKey) CFG = firebaseConfig; } catch (e) {}
   try { if (typeof ADMIN_EMAIL !== 'undefined' && /@/.test(ADMIN_EMAIL)) ADMIN = String(ADMIN_EMAIL).trim().toLowerCase(); } catch (e) {}
 
-  var STAFF = { guru: 1, kepsek: 1, admin: 1 };
-  var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Operator Sekolah', 'Yayasan'];
+  var STAFF = { guru: 1, kepsek: 1, admin: 1 };            // guru & pimpinan: semua modul
+  var BOLEH = { guru: 1, kepsek: 1, admin: 1, murid: 1 };   // boleh masuk aplikasi (murid: hanya Belajar)
+  var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Operator Sekolah', 'Yayasan',
+              'Murid TK', 'Murid SD', 'Murid SMP'];
+  function murid(unit){ return /^Murid /.test(unit || ''); }
+
+  /* ---------- kelas murid: naik otomatis tiap tahun ajaran baru (mulai Juli) ----------
+     tingkat: -1 = TK A, 0 = TK B, 1-6 = SD, 7-9 = SMP, >9 = lulus.
+     Disimpan: kelas (tingkat saat daftar), rombel (huruf, mis. "A"), ta (tahun ajaran saat daftar). */
+  function taKini(d){ d = d || new Date(); return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
+  function namaKelas(t, rb){ rb = String(rb || '').toUpperCase();
+    return t <= -1 ? 'TK A' + (rb ? ' ' + rb : '') : t === 0 ? 'TK B' + (rb ? ' ' + rb : '') : t <= 9 ? t + rb : 'Lulus'; }
+  function unitKelas(t){ return t <= 0 ? 'Murid TK' : t <= 6 ? 'Murid SD' : 'Murid SMP'; }
+  function kelasKini(d){
+    if (!d || d.kelas === undefined || d.kelas === null || d.kelas === '' || isNaN(+d.kelas)) return null;
+    var t = Math.max(-1, +d.kelas + Math.max(0, taKini() - (+d.ta || taKini())));
+    return { t: t, label: namaKelas(t, d.rombel), unit: unitKelas(t), lulus: t > 9 };
+  }
+  /* perkiraan tingkat dari tanggal lahir (umur pada 1 Juli tahun ajaran ini): 4 th = TK A, 5 = TK B, 6 = kelas 1 ... */
+  function umur(lahir, pada){ var b = new Date(lahir + 'T00:00:00'), d = pada || new Date(); if (isNaN(b)) return null;
+    var u = d.getFullYear() - b.getFullYear(); if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) u--; return u; }
+  function kiraTingkat(lahir){ var u = umur(lahir, new Date(taKini(), 6, 1)); return u === null ? null : Math.max(-1, Math.min(10, u - 5)); }
   function jenjang(unit){ var m = /\b(TK|SD|SMP)\b/.exec(unit || ''); return m ? m[1] : ''; }
   var LS = window.localStorage;
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem;
@@ -25,7 +45,8 @@
   function setCache(p){ if (p) jset('arisa.akun', p); else rawRem('arisa.akun'); }
 
   var A = window.ArisaAkun = {
-    aktif: !!CFG, root: ROOT, akun: AK, admin: ADMIN, STAFF: STAFF,
+    aktif: !!CFG, root: ROOT, akun: AK, admin: ADMIN, STAFF: STAFF, BOLEH: BOLEH, unitMurid: murid,
+    taKini: taKini, namaKelas: namaKelas, unitKelas: unitKelas, kelasKini: kelasKini, umur: umur, kiraTingkat: kiraTingkat,
     cache: cache, setCache: setCache, ready: null, UNIT: UNIT, jenjang: jenjang
   };
   if (!CFG) return;   // belum dikonfigurasi: aplikasi terbuka seperti biasa
@@ -43,7 +64,14 @@
   function lewat(){ var t = aktifT(); return t && Date.now() - t > KUNCI_MENIT * 60000; }
   if (PAGE !== 'akun') {
     var c0 = cache();
-    if (!c0 || !STAFF[c0.role]) { toLogin(); return; }
+    if (!c0 || !BOLEH[c0.role]) { toLogin(); return; }
+    // akun murid hanya boleh membuka beranda & modul Belajar
+    if (c0.role === 'murid') {
+      var rel0 = location.href.split(/[?#]/)[0].slice(ROOT.length);
+      if (rel0 && rel0 !== 'index.html' && !/^belajar\//.test(rel0)) {
+        document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'index.html'); return;
+      }
+    }
     if (!aktifT()) A.segar();
     if (lewat()) { toLogin(true); return; }
     A.segar();
@@ -60,7 +88,7 @@
 
   /* ---------- catat perubahan localStorage (untuk sinkron) ---------- */
   function skip(k){
-    return !k || /^(arisa\.(akun|sync|absen|use)|firebase|arisaInstallHide|__)/.test(k);
+    return !k || /^(arisa\.(akun|sync|absen|verif|use)|firebase|arisaInstallHide|__)/.test(k);
   }
   var META_K = 'arisa.sync.meta', meta = jget(META_K, {}), quiet = false, dirtyT = 0;
   function touch(k){
@@ -112,14 +140,18 @@
         return d;
       }
       if (!daftar) return null;
-      var d2 = { nama: String(daftar.nama || '').trim().slice(0, 60) || u.displayName || email, email: email, role: 'pending',
+      var dasar = murid(daftar.unit) ? 'murid' : 'pending';   // murid langsung aktif (hanya Belajar); guru menunggu persetujuan
+      var d2 = { nama: String(daftar.nama || '').trim().slice(0, 60) || u.displayName || email, email: email, role: dasar,
                  unit: daftar.unit || '', dibuat: firebase.firestore.FieldValue.serverTimestamp() };
+      if (dasar === 'murid') { d2.lahir = String(daftar.lahir || ''); d2.kelas = +daftar.kelas; d2.rombel = String(daftar.rombel || '').toUpperCase().slice(0, 3); d2.ta = taKini(); }
       function buat(){ return ref.set(d2).then(function(){ return d2; }); }
       if (!bisaAdmin) return buat();
-      return cobaAdmin(function(){ d2.role = 'admin'; return buat(); }, function(){ d2.role = 'pending'; return buat(); });
+      return cobaAdmin(function(){ d2.role = 'admin'; return buat(); }, function(){ d2.role = dasar; return buat(); });
     }).then(function(d){
       if (!d) return null;
       var p = { uid: u.uid, email: email, nama: d.nama || email, role: d.role, unit: d.unit || '', foto: u.photoURL || '', t: Date.now() };
+      var k = d.role === 'murid' ? kelasKini(d) : null;
+      if (k) { p.unit = k.unit; p.kelas = k.label; p.tingkat = k.t; p.lahir = d.lahir || ''; }
       setCache(p); return p;
     });
   };
@@ -131,7 +163,7 @@
   var syncing = null;
   A.sync = function(){
     var p = cache();
-    if (!p || !STAFF[p.role] || !navigator.onLine) return Promise.resolve(false);
+    if (!p || !BOLEH[p.role] || !navigator.onLine) return Promise.resolve(false);
     if (syncing) return syncing;
     syncing = A.firebase().then(function(){
       if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return false;
@@ -170,6 +202,7 @@
   var scanning = false;
   A.absenScan = function(){
     var p = cache();
+    A.verifScan();
     if (scanning || !p || !STAFF[p.role] || !navigator.onLine) return;
     var hist = jget('ag.hist', []), sent = jget('arisa.absenSent', []);
     var todo = hist.filter(function(h){ return h && h.id && sent.indexOf(h.id) < 0; });
@@ -193,6 +226,39 @@
       .then(function(){ scanning = false; });
   };
 
+  /* ---------- kode keaslian pesan izin: verif/{kode} bisa dicek siapa saja lewat akun/cek.html ---------- */
+  var KODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  A.kodeBaru = function(){
+    var a = new Uint8Array(8), k = ''; (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < 8; i++) k += KODE_CH[a[i] % KODE_CH.length];
+    return k;
+  };
+  A.kodeTampil = function(k){ return 'ARS-' + k.slice(0, 4) + '-' + k.slice(4); };
+  A.linkCek = function(k){ return AK + 'cek.html?k=' + k; };
+  var verifing = false;
+  A.verifScan = function(){
+    var p = cache();
+    if (verifing || !p || !STAFF[p.role] || !navigator.onLine) return;
+    var hist = jget('ag.hist', []), sent = jget('arisa.verifSent', []);
+    var todo = hist.filter(function(h){ return h && h.kode && h.teks && sent.indexOf(h.kode) < 0; });
+    if (!todo.length) return;
+    verifing = true;
+    A.firebase().then(function(){
+      if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return;
+      var b = A.db.batch(), col = A.db.collection('verif');
+      todo.slice(0, 100).forEach(function(h){
+        b.set(col.doc(h.kode), { kode: h.kode, uid: p.uid, email: p.email, akun: p.nama, unit: p.unit || '',
+          nama: h.nama || '', jenjang: h.jenjang || '', tgl: h.tgl || '', hari: +h.hari || 1, alasan: h.alasan || '',
+          teks: String(h.teks).slice(0, 4000), waktu: h.waktu || Date.now(), dibuat: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+      return b.commit().then(function(){
+        sent = sent.concat(todo.slice(0, 100).map(function(h){ return h.kode; })).slice(-400);
+        jset('arisa.verifSent', sent);
+      });
+    }).catch(function(e){ console.warn('kode keaslian tertunda', e); })
+      .then(function(){ verifing = false; });
+  };
+
   /* ---------- catatan pemakaian modul (untuk laporan yayasan) ---------- */
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var USE_Q = 'arisa.use.queue', USE_C = 'arisa.use.cur';
@@ -205,14 +271,14 @@
   var flushing = false;
   A.usageFlush = function(){
     var p = cache(), q = jget(USE_Q, {}), ids = Object.keys(q);
-    if (flushing || !ids.length || !p || !STAFF[p.role] || !navigator.onLine) return Promise.resolve();
+    if (flushing || !ids.length || !p || !BOLEH[p.role] || !navigator.onLine) return Promise.resolve();
     flushing = true;
     return A.firebase().then(function(){
       if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return;
       var b = A.db.batch(), col = A.db.collection('pemakaian'), done = ids.slice(0, 400);
       done.forEach(function(id){
         var r = q[id];
-        b.set(col.doc(p.uid + '_' + id), { uid: p.uid, email: p.email, nama: p.nama, unit: p.unit || '',
+        b.set(col.doc(p.uid + '_' + id), { uid: p.uid, email: p.email, nama: p.nama, unit: p.unit || '', kelas: p.kelas || '',
           modul: r.modul, bagian: r.bagian || [], mulai: r.mulai, selesai: r.selesai, detik: r.detik,
           tgl: r.tgl, hari: r.hari, bulan: r.tgl.slice(0, 7), perangkat: r.perangkat });
       });
@@ -225,7 +291,9 @@
       .then(function(){ flushing = false; });
   };
   window.addEventListener('online', function(){ A.sync(); A.absenScan(); A.usageFlush(); });
-  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') { A.sync(); A.usageFlush(); } });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden') { A.sync(); A.usageFlush(); } else A.absenScan();
+  });
 
   if (PAGE === 'akun') return;
 
@@ -266,12 +334,30 @@
     A.user().then(function(u){
       if (!u) { setCache(null); toLogin(); return; }
       return A.profil(u).then(function(p){
-        if (!p || !STAFF[p.role]) { toLogin(); return; }
+        if (!p || !BOLEH[p.role]) { toLogin(); return; }
         A.sync(); A.absenScan(); A.usageFlush();
       });
     }).catch(function(e){ console.warn('cek akun ditunda', e); });
   }
   window.addEventListener('load', function(){ setTimeout(boot, 600); });
+
+  /* menu Belajar untuk murid: jenjang sesuai kelasnya ditaruh paling atas & ditandai */
+  if (/\/belajar\/(index\.html)?$/.test(location.pathname)) {
+    document.addEventListener('DOMContentLoaded', function(){
+      var p = cache(), lv = document.getElementById('levels');
+      if (!p || p.role !== 'murid' || !lv || p.tingkat === undefined) return;
+      var j = p.tingkat <= 0 ? 'tk' : p.tingkat <= 6 ? 'sd' : 'smp', busy = false;
+      var st = document.createElement('style');
+      st.textContent = '.card.kelasku{outline:3px solid #F6B92B;outline-offset:2px;position:relative}' +
+        '.card.kelasku::after{content:attr(data-kelasku);position:absolute;top:8px;right:8px;background:#F6B92B;color:#1E2A3A;font:800 12px Nunito,system-ui,sans-serif;padding:3px 10px;border-radius:999px}';
+      document.head.appendChild(st);
+      function tandai(){ if (busy) return; busy = true;
+        var c = lv.querySelector('.card[data-j="' + j + '"]');
+        if (c) { c.classList.add('kelasku'); c.setAttribute('data-kelasku', 'Kelasmu · ' + (p.kelas || '')); if (lv.firstElementChild !== c) lv.insertBefore(c, lv.firstElementChild); }
+        busy = false; }
+      tandai(); new MutationObserver(tandai).observe(lv, { childList: true });
+    });
+  }
 
   /* tombol akun kecil di beranda */
   var home = ROOT + 'index.html', here = location.href.split(/[?#]/)[0];

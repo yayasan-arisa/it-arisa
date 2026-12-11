@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id"><head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cek keaslian pesan · IT Arisa</title>
+<meta name="theme-color" content="#1E3A5F">
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<script src="akun.js" data-page="akun"></script>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--navy:#1E3A5F;--gold:#F6B92B;--card:#fff;--ink:#14243A;--mut:#64748B;--line:#E7E3D9;--bad:#C0392B;--good:#1F8A4C;--soft:#F4F2EC}
+@media (prefers-color-scheme: dark){:root{--card:#16233A;--ink:#E9EFF6;--mut:#9DB0C7;--line:rgba(255,255,255,.12);--soft:rgba(255,255,255,.06);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;color:var(--ink);font:700 15px/1.45 Nunito,system-ui,sans-serif;background:radial-gradient(120% 90% at 0% 0%,#2E5E94 0%,#1E3A5F 45%,#122540 100%);
+  padding:calc(22px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.w{width:100%;max-width:560px}
+.head{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:16px}
+.head img{width:46px;height:50px}
+.head h1{font:800 24px/1 'Baloo 2',system-ui;margin:0}.head h1 span{color:var(--gold)}
+.head p{margin:2px 0 0;opacity:.75;font-size:13px}
+.card{background:var(--card);border-radius:22px;padding:20px 18px;box-shadow:0 20px 50px rgba(4,12,24,.4);margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+.in{display:flex;gap:8px}
+input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);font:800 16px Nunito,system-ui;background:var(--card);color:var(--ink)}
+input{text-transform:uppercase;letter-spacing:2px}
+textarea{font:700 14px/1.45 Nunito,system-ui;min-height:130px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#2E5E94}
+.btn{border:0;border-radius:14px;padding:12px 18px;font:800 15px Nunito,system-ui;cursor:pointer;background:linear-gradient(135deg,#2E5E94,#1E3A5F);color:#fff;flex:none}
+.btn.g{background:var(--soft);color:var(--ink);border:2px solid var(--line);width:100%;margin-top:10px}
+.res{border-radius:18px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.res.ok{background:#E3F5EA;color:#0F4D2A;border:2px solid #9FD8B5}
+.res.no{background:#FDE9E6;color:#7A1E14;border:2px solid #F2B8AF}
+.res.wait{background:var(--soft);color:var(--mut)}
+@media (prefers-color-scheme: dark){.res.ok{background:#143A26;color:#BFEBD0;border-color:#24603F}.res.no{background:#3F1A16;color:#F5C7C0;border-color:#6B2C24}}
+.ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:22px}
+.ok .ic{background:var(--good)}.no .ic{background:var(--bad)}
+.res b{display:block;font:800 18px/1.2 'Baloo 2',system-ui}
+.res p{margin:4px 0 0;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}
+dt{color:var(--mut)}dd{margin:0;word-break:break-word}
+h3{font:800 17px 'Baloo 2',system-ui;margin:0 0 8px}
+pre{white-space:pre-wrap;font:700 14px/1.5 Nunito,system-ui;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0}
+.cmp{margin-top:10px;font-size:14px;border-radius:14px;padding:10px 12px}
+.cmp.ok{background:#E3F5EA;color:#0F4D2A}.cmp.no{background:#FDE9E6;color:#7A1E14}
+@media (prefers-color-scheme: dark){.cmp.ok{background:#143A26;color:#BFEBD0}.cmp.no{background:#3F1A16;color:#F5C7C0}}
+.cmp ul{margin:6px 0 0;padding-left:18px}.cmp del{opacity:.8}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.foot{color:rgba(255,255,255,.6);text-align:center;font-size:12px;margin-top:6px}
+.hide{display:none!important}
+.spin{width:30px;height:30px;border:4px solid rgba(30,58,95,.15);border-top-color:var(--navy);border-radius:50%;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(1turn)}}
+</style>
+</head><body>
+<div class="w">
+  <div class="head"><img src="../img/logo.png" alt=""><div><h1>IT <span>Arisa</span></h1><p>Cek keaslian pesan izin guru</p></div></div>
+
+  <div class="card">
+    <label for="k">Kode keaslian (ada di bagian bawah pesan WhatsApp)</label>
+    <form class="in" id="f"><input id="k" placeholder="ARS-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="16"><button class="btn">Cek</button></form>
+  </div>
+
+  <div class="card hide" id="cRes">
+    <div class="res wait" id="res"><div class="spin"></div><div><b>Memeriksa…</b></div></div>
+    <dl id="info" class="hide"></dl>
+  </div>
+
+  <div class="card hide" id="cAsli">
+    <h3>Isi pesan asli dari aplikasi</h3>
+    <pre id="asli"></pre>
+    <h3 style="margin-top:16px">Bandingkan dengan pesan yang Anda terima</h3>
+    <textarea id="tempel" placeholder="Salin seluruh pesan dari WhatsApp lalu tempel di sini…"></textarea>
+    <div id="hasil"></div>
+    <div class="note">Tanda * (huruf tebal WhatsApp) dan spasi tidak ikut dibandingkan.</div>
+  </div>
+
+  <p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa · Since 2026</p>
+</div>
+<script>
+(function(){
+  var A=window.ArisaAkun,$=function(i){return document.getElementById(i)},DATA=null;
+  var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function bersih(k){k=String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return k.length===11&&k.indexOf('ARS')===0?k.slice(3):k}
+  function tampil(k){return 'ARS-'+k.slice(0,4)+'-'+k.slice(4)}
+  function samar(e){var m=/^(.)(.*)(.)@(.+)$/.exec(e||'');return m?m[1]+m[2].replace(/./g,'•')+m[3]+'@'+m[4]:(e||'-')}
+  function waktu(t){if(!t)return'-';var d=new Date(t),z=function(n){return(n<10?'0':'')+n};return HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()+' pukul '+z(d.getHours())+'.'+z(d.getMinutes())}
+  function res(cls,ic,judul,isi){$('res').className='res '+cls;$('res').innerHTML=(ic?'<div class="ic">'+ic+'</div>':'<div class="spin"></div>')+'<div><b>'+judul+'</b>'+(isi?'<p>'+isi+'</p>':'')+'</div>'}
+  function cek(k){
+    $('cRes').classList.remove('hide');$('cAsli').classList.add('hide');$('info').classList.add('hide');res('wait','','Memeriksa…');
+    if(k.length!==8){res('no','✕','Kode tidak valid','Kode keaslian terdiri dari 8 huruf/angka, contoh ARS-7KQ2-XM4P.');return}
+    history.replaceState(null,'','?k='+k);
+    if(!A||!A.aktif){res('no','!','Pemeriksaan belum tersedia','Sistem akun IT Arisa belum diaktifkan.');return}
+    A.firebase().then(function(){return A.db.collection('verif').doc(k).get()}).then(function(s){
+      if(!s.exists){res('no','✕','Kode tidak ditemukan','Pesan ini <b>tidak tercatat</b> di aplikasi IT Arisa. Bisa jadi kodenya salah ketik, pesannya bukan dari aplikasi, atau HP pengirim belum tersambung internet (coba lagi beberapa menit lagi).');return}
+      var d=DATA=s.data(),srv=d.dibuat&&d.dibuat.toDate?d.dibuat.toDate().getTime():0;
+      res('ok','✓','Asli — dibuat di aplikasi IT Arisa','Pesan izin dengan kode <b>'+tampil(k)+'</b> benar dikirim lewat aplikasi Absen Guru IT Arisa.');
+      $('info').innerHTML='<dt>Nama guru</dt><dd>'+esc(d.nama||'-')+(d.jenjang?' · '+esc(d.jenjang):'')+'</dd>'+
+        '<dt>Akun pengirim</dt><dd>'+esc(d.akun||'-')+(d.unit?' ('+esc(d.unit)+')':'')+'<br><small>'+esc(samar(d.email))+'</small></dd>'+
+        '<dt>Izin</dt><dd>'+esc(d.alasan||'-')+' · '+(+d.hari||1)+' hari</dd>'+
+        '<dt>Dibuat</dt><dd>'+esc(waktu(d.waktu))+'</dd>'+
+        (srv?'<dt>Tercatat server</dt><dd>'+esc(waktu(srv))+'</dd>':'');
+      $('info').classList.remove('hide');
+      $('asli').textContent=d.teks||'';$('cAsli').classList.remove('hide');bandingkan();
+    }).catch(function(e){
+      res('no','!','Belum bisa memeriksa',/offline|network|unavailable/i.test((e&&(e.code||e.message))||'')?'Tidak ada internet. Coba lagi.':'Terjadi kesalahan: '+esc((e&&e.message)||e));
+    });
+  }
+  /* bandingkan teks: abaikan tanda tebal/miring WhatsApp, spasi, dan baris kode/link */
+  function baris(t){return String(t||'').split(/\r?\n/).map(function(l){return l.replace(/[*_~]/g,'').replace(/\s+/g,' ').trim()})
+    .filter(function(l){return l&&!/kode keaslian|cek\.html|^cek( keaslian)?:/i.test(l)})}
+  function bandingkan(){
+    var t=$('tempel').value,h=$('hasil');if(!DATA||!t.trim()){h.innerHTML='';return}
+    var a=baris(DATA.teks),b=baris(t);
+    if(a.join('\n')===b.join('\n')){h.innerHTML='<div class="cmp ok">✓ <b>Sama persis</b> dengan pesan asli dari aplikasi.</div>';return}
+    var ubah=b.filter(function(l){return a.indexOf(l)<0}),hilang=a.filter(function(l){return b.indexOf(l)<0});
+    h.innerHTML='<div class="cmp no">✕ <b>Berbeda</b> dari pesan asli — kemungkinan teksnya sudah diubah.'+
+      (ubah.length?'<ul>'+ubah.map(function(l){return'<li>Tidak ada di pesan asli: <b>'+esc(l)+'</b></li>'}).join('')+'</ul>':'')+
+      (hilang.length?'<ul>'+hilang.map(function(l){return'<li>Di pesan asli tertulis: <del>'+esc(l)+'</del></li>'}).join('')+'</ul>':'')+'</div>';
+  }
+  $('tempel').oninput=bandingkan;
+  $('f').onsubmit=function(e){e.preventDefault();cek(bersih($('k').value))};
+  var k0=bersih(new URLSearchParams(location.search).get('k'));
+  if(k0){$('k').value=tampil(k0);cek(k0)}else $('k').focus();
+})();
+</script>
+<script src="../pwa.js"></script></body></html>

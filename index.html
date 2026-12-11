@@ -66,6 +66,7 @@ a{color:inherit;text-decoration:none}
   .hello{margin-top:4px}.hello h1{font-size:19px}.hello p{display:none}.clock{font-size:19px}.clock small{display:none}
   .slider{margin-top:-36px;--bz-max:46vh}
   .grid{grid-template-columns:repeat(3,1fr)}.sec{margin-top:18px}}
+body.murid .grid{grid-template-columns:1fr;max-width:460px}
 @media (prefers-reduced-motion:reduce){.track,.app,.app::after{transition:none}}
 </style>
 </head>
@@ -82,9 +83,9 @@ a{color:inherit;text-decoration:none}
 <main class="in">
   <section class="slider" aria-label="Informasi sekolah"><div id="bz"></div></section>
 
-  <div class="sec"><h2>Aplikasi</h2><span>6 modul</span></div>
+  <div class="sec"><h2>Aplikasi</h2><span id="nMod">6 modul</span></div>
   <div class="grid" id="grid"></div>
-  <p class="foot">TK · SD · SMP IT Arisa — Yayasan Arisa<br>IT Arisa versi <span id="ver">2.8 (web)</span></p>
+  <p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa <span id="ver">2.9 (web)</span> Since 2026</p>
 </main>
 
 <script src="akun/banner.js"></script>
@@ -100,7 +101,11 @@ const APPS=[
   ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797']];
 function badge(k){try{if(k==='bel'){const d=JSON.parse(localStorage.getItem('bel.data')||'{}');return d.auto?'Bel aktif':''}}catch(e){}return ''}
 const AR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-$('grid').innerHTML=APPS.map(([k,n,d,c])=>{const b=badge(k);return `<a class="app" href="${k}/index.html" style="--c:${c}"><img src="img/${k}.jpg" alt=""><b>${n}</b><small>${d}</small>${b?`<em>${b}</em>`:''}<span class="ar">${AR}</span></a>`}).join('');
+/* akun murid: hanya modul Belajar */
+let murid=false;try{const p=window.ArisaAkun&&ArisaAkun.cache();murid=!!(p&&p.role==='murid')}catch(e){}
+const LIST=murid?APPS.filter(a=>a[0]==='belajar'):APPS;
+if(murid){$('nMod').textContent='1 modul';document.body.classList.add('murid')}
+$('grid').innerHTML=LIST.map(([k,n,d,c])=>{const b=badge(k);return `<a class="app" href="${k}/index.html" style="--c:${c}"><img src="img/${k}.jpg" alt=""><b>${n}</b><small>${d}</small>${b?`<em>${b}</em>`:''}<span class="ar">${AR}</span></a>`}).join('');
 
 /* sapaan & jam */
 const H=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -111,7 +116,7 @@ function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('clock').inn
 tick();setInterval(tick,5000);
 
 /* slider gambar dari admin (akun/banner.js) */
-if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:true});
+if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:!murid});
 
 try{window.AndroidScreen&&AndroidScreen.setOrientation('auto');if(window.AndroidApp)$('ver').textContent=AndroidApp.version()}catch(e){}
 window.appBack=()=>false;

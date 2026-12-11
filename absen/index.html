@@ -95,6 +95,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .item{border:2px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--field)}
 .item b{display:block;font-size:15px}
 .item small{display:block;color:var(--ink-soft);font-size:13px}
+.verif{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:13px;color:var(--ink-soft);background:rgba(31,138,76,.08);border:1px dashed rgba(31,138,76,.45);border-radius:10px;padding:10px 12px}
+.verif svg{flex:none;margin-top:1px;color:#1F8A4C}
+.item .kd{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.5px;color:#1F8A4C;text-decoration:none}
 .item .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .empty{color:var(--ink-soft);text-align:center;padding:18px 8px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;z-index:20;max-width:90vw;text-align:center}
@@ -166,6 +169,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     <section class="card" style="margin-top:16px">
       <h2><i>5</i>Pratinjau pesan</h2>
       <pre class="preview" id="preview"></pre>
+      <div class="verif" id="verifNote" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <span>Saat dikirim, pesan otomatis diberi <b>kode keaslian</b> dan <b>link cek</b>. Penerima bisa menekan link itu di WhatsApp untuk memastikan pesan benar dari aplikasi ini, bukan salinan yang diubah.</span></div>
     </section>
   </main>
 
@@ -249,25 +254,32 @@ function update(){
   else if(t<les){sum.className='sum warn';sum.textContent=`Digantikan ${t} dari ${les} les — ${les-t} les belum ada pengganti`}
   else if(t>les){sum.className='sum warn';sum.textContent=`Les digantikan (${t}) lebih banyak dari les yang ditinggalkan (${les})`}
   else{sum.className='sum ok';sum.textContent=`Semua ${les} les sudah ada pengganti ✓`}
-  $('preview').textContent=message(F);
+  $('preview').textContent=message(F,false);
+  $('verifNote').hidden=!AKUN();
   $('sendNoLbl').textContent=SET.nomor?`Kirim ke ${SET.penerima||'nomor'}`:'Kirim ke nomor';
   store.set('ag.draft',{...F,foto:null});
 }
-function message(f){
+/* sistem akun web (kode keaslian hanya bila akun aktif) */
+const AKUN=()=>{try{const A=window.ArisaAkun;return A&&A.aktif&&A.kodeBaru?A:null}catch(e){return null}};
+/* wa=true: format WhatsApp (*tebal*, _miring_) + kode keaslian; wa=false: teks polos untuk pratinjau */
+function message(f,wa,kode){
+  const B=x=>wa?`*${x}*`:x,I=x=>wa?`_${x}_`:x;
   const subs=f.subs.filter(s=>s.nama.trim()),t=subs.reduce((a,s)=>a+(+s.les||0),0);
-  const L=['*IZIN TIDAK MASUK GURU*','*Yayasan IT Arisa*'+(f.jenjang?` — ${f.jenjang}`:''),'',
-    `*Nama:* ${f.nama.trim()||'-'}`,
-    `*Jabatan:* ${(f.jabatan||'').trim()||'-'}`,
-    `*Hari/Tanggal:* ${tgl(f.tgl)||'-'}`,
-    `*Lama izin:* ${+f.hari||1} hari`,
-    `*Alasan:* ${f.alasan||'-'}${f.ket.trim()?` (${f.ket.trim()})`:''}`,'',
-    `*Les ditinggalkan:* ${+f.les||0} les`,
-    `*Les digantikan:* ${t} les${(+f.les||0)>t?` (${(+f.les||0)-t} les belum ada pengganti)`:''}`];
-  if(subs.length){L.push('*Guru pengganti:*');subs.forEach((s,i)=>L.push(`  ${i+1}. ${s.nama.trim()} — ${+s.les||0} les`))}
-  else L.push('*Guru pengganti:* -');
-  L.push('',`*Inval pribadi:* ${f.inval==='ya'?'Ya':f.inval==='tidak'?'Tidak':'-'}`);
-  if(f.foto||f.adaFoto)L.push('*Lampiran:* foto terlampir');
-  L.push('','_Dikirim lewat aplikasi Absen Guru IT Arisa_');
+  const L=[B('IZIN TIDAK MASUK GURU'),B('Yayasan IT Arisa')+(f.jenjang?` — ${f.jenjang}`:''),'',
+    `${B('Nama:')} ${f.nama.trim()||'-'}`,
+    `${B('Jabatan:')} ${(f.jabatan||'').trim()||'-'}`,
+    `${B('Hari/Tanggal:')} ${tgl(f.tgl)||'-'}`,
+    `${B('Lama izin:')} ${+f.hari||1} hari`,
+    `${B('Alasan:')} ${f.alasan||'-'}${f.ket.trim()?` (${f.ket.trim()})`:''}`,'',
+    `${B('Les ditinggalkan:')} ${+f.les||0} les`,
+    `${B('Les digantikan:')} ${t} les${(+f.les||0)>t?` (${(+f.les||0)-t} les belum ada pengganti)`:''}`];
+  if(subs.length){L.push(B('Guru pengganti:'));subs.forEach((s,i)=>L.push(`  ${i+1}. ${s.nama.trim()} — ${+s.les||0} les`))}
+  else L.push(`${B('Guru pengganti:')} -`);
+  L.push('',`${B('Inval pribadi:')} ${f.inval==='ya'?'Ya':f.inval==='tidak'?'Tidak':'-'}`);
+  if(f.foto||f.adaFoto)L.push(`${B('Lampiran:')} foto terlampir`);
+  L.push('',I('Dikirim lewat aplikasi Absen Guru IT Arisa'));
+  const A=AKUN();
+  if(wa&&kode&&A)L.push(`🔒 Kode keaslian: ${B(A.kodeTampil(kode))}`,`Cek keaslian: ${A.linkCek(kode)}`);
   return L.join('\n');
 }
 
@@ -305,12 +317,14 @@ const waNum=n=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('0'))d='62
 function send(toGroup){
   if(!validate())return;
   if(!toGroup&&!waNum(SET.nomor)){toast('Isi dulu nomor WhatsApp penerima di Pengaturan',true);setTab('atur');$('nomor').focus();return}
-  const text=message(F),num=toGroup?'':waNum(SET.nomor);
+  const A=AKUN(),kode=A?A.kodeBaru():'',teks=message(F,false);
+  const text=message(F,true,kode),num=toGroup?'':waNum(SET.nomor);
+  // simpan riwayat dulu (kode keaslian langsung dikirim ke server), baru buka WhatsApp
+  HIST.unshift({id:Date.now(),kode:kode||undefined,teks:kode?teks:undefined,nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim(),tgl:F.tgl,hari:+F.hari||1,alasan:F.alasan,ket:F.ket,les:F.les,subs:subsValid().map(s=>({nama:s.nama.trim(),les:s.les})),inval:F.inval,adaFoto:!!F.foto,ke:toGroup?'grup':(SET.penerima||SET.nomor),waktu:Date.now()});
+  HIST=HIST.slice(0,100);store.set('ag.hist',HIST);store.set('ag.last',{nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim()});
+  if(A)try{A.absenScan()}catch(e){}
   if(NATIVE){NATIVE.send(num,text,F.foto?F.foto.split(',')[1]:'')}
   else{const url=num?`https://wa.me/${num}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`;window.open(url,'_blank')}
-  // simpan riwayat & ingat nama
-  HIST.unshift({id:Date.now(),nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim(),tgl:F.tgl,hari:+F.hari||1,alasan:F.alasan,ket:F.ket,les:F.les,subs:subsValid().map(s=>({nama:s.nama.trim(),les:s.les})),inval:F.inval,adaFoto:!!F.foto,ke:toGroup?'grup':(SET.penerima||SET.nomor),waktu:Date.now()});
-  HIST=HIST.slice(0,100);store.set('ag.hist',HIST);store.set('ag.last',{nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim()});
   if(F.nama.trim()&&!SET.guru.includes(F.nama.trim())){SET.guru.push(F.nama.trim());saveSet()}
   setTimeout(()=>ask('Pesan sudah dikirim di WhatsApp? Kosongkan formulir untuk izin berikutnya.',()=>{F=blank();store.set('ag.draft',{});$('fotoPrev').hidden=true;$('btnFotoX').hidden=true;renderForm();scrollTo(0,0)},'Ya, kosongkan'),900);
 }
@@ -323,11 +337,12 @@ function renderList(){
   $('list').innerHTML=HIST.length?HIST.map(h=>`<div class="item"><b>${esc(h.nama)}${h.jenjang?' · '+h.jenjang:''} — ${esc(h.alasan)}</b><small>${h.jabatan?esc(h.jabatan)+' · ':''}${esc(tgl(h.tgl))} · ${h.hari||1} hari</small>
     <small>${h.les} les ditinggalkan · ${h.subs.reduce((a,s)=>a+(+s.les||0),0)} digantikan${h.subs.length?' oleh '+esc(h.subs.map(s=>s.nama).join(', ')):''} · inval pribadi: ${h.inval==='ya'?'ya':h.inval==='tidak'?'tidak':'-'}</small>
     <small>Dikirim ke ${esc(h.ke)}</small>
+    ${h.kode&&AKUN()?`<small>Kode keaslian: <a class="kd" href="${esc(AKUN().linkCek(h.kode))}" target="_blank" rel="noopener">${esc(AKUN().kodeTampil(h.kode))}</a></small>`:''}
     <div class="acts"><button type="button" class="btn small ghost" data-copy="${h.id}">Isi ulang formulir</button><button type="button" class="btn small ghost" data-hdel="${h.id}" style="color:var(--bad)">Hapus</button></div></div>`).join('')
     :'<div class="empty">Belum ada izin yang dikirim dari HP ini.</div>';
 }
 $('list').onclick=e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-hdel]');
-  if(c){const h=HIST.find(x=>x.id==c.dataset.copy);F={...blank(),...h,subs:h.subs.length?h.subs.map(s=>({...s})):[{nama:'',les:1}],tgl:today(),hari:1,foto:null};renderForm();setTab('izin');toast('Formulir diisi dari riwayat — periksa tanggalnya')}
+  if(c){const h=HIST.find(x=>x.id==c.dataset.copy);F={...blank(),...h,kode:undefined,teks:undefined,subs:h.subs.length?h.subs.map(s=>({...s})):[{nama:'',les:1}],tgl:today(),hari:1,foto:null};renderForm();setTab('izin');toast('Formulir diisi dari riwayat — periksa tanggalnya')}
   if(d){ask('Hapus riwayat ini dari HP?',()=>{HIST=HIST.filter(x=>x.id!=d.dataset.hdel);store.set('ag.hist',HIST);renderList()},'Hapus')}};
 
 /* ---------- pengaturan ---------- */

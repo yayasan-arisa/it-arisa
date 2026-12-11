@@ -73,12 +73,20 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
 .spin{width:36px;height:36px;border:4px solid rgba(30,58,95,.15);border-top-color:var(--navy);border-radius:50%;margin:26px auto;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 .hide{display:none!important}
+.tri{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
+.duo{display:grid;grid-template-columns:1fr 86px;gap:8px}
+#rgRb{text-transform:uppercase;text-align:center;letter-spacing:2px}
+.warn{color:#B45309!important}
+/* halaman profil: tanpa banner, satu kolom */
+body.me #bz{display:none}
+body.me .lay{max-width:440px;display:flex;flex-direction:column}
+body.me .side .head{display:block;text-align:center}body.me .side .head img{width:86px;height:92px}
 .fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head><body>
 <div class="lay">
 <div class="side">
-  <div class="head"><img src="../img/logo.png" alt=""><h1>IT <span>Arisa</span></h1><p>Aplikasi guru Yayasan Arisa</p></div>
+  <div class="head"><img src="../img/logo.png" alt=""><h1>IT <span>Arisa</span></h1><p>Aplikasi guru &amp; murid Yayasan Arisa</p></div>
   <div id="bz" aria-label="Pengumuman sekolah"></div>
 </div>
 <div class="box">
@@ -113,6 +121,14 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
     <input id="rgNama" maxlength="60" autocomplete="name" placeholder="misal: Irma Suryani">
     <label for="rgUnit" style="margin-top:12px">Unit / jabatan</label>
     <select id="rgUnit"><option value="">Pilih unit…</option></select>
+    <div id="rgHint" style="font-size:12px;color:var(--mut);margin-top:6px;min-height:1em"></div>
+    <div id="rgMurid" class="hide">
+      <label style="margin-top:6px">Tanggal lahir</label>
+      <div class="tri"><select id="lhD" aria-label="Tanggal"><option value="">Tgl</option></select><select id="lhM" aria-label="Bulan"><option value="">Bulan</option></select><select id="lhY" aria-label="Tahun"><option value="">Tahun</option></select></div>
+      <label style="margin-top:12px">Kelas sekarang</label>
+      <div class="duo"><select id="rgKls" aria-label="Tingkat kelas"><option value="">Pilih kelas…</option></select><input id="rgRb" maxlength="3" placeholder="A" aria-label="Rombel (huruf kelas)" autocapitalize="characters"></div>
+      <div id="rgKHint" style="font-size:12px;color:var(--mut);margin-top:6px;min-height:1em"></div>
+    </div>
     <label for="cpDIn" style="margin-top:12px">Ketik kode di gambar</label>
     <div class="cap"><canvas id="cpD" width="300" height="84" aria-label="Kode captcha"></canvas><button type="button" class="cpR" id="cpDR" aria-label="Ganti kode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button></div>
     <input id="cpDIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 karakter" class="cpIn">
@@ -155,19 +171,43 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
 
 </div>
 </div>
-<p class="foot">TK · SD · SMP IT Arisa — Yayasan Arisa</p>
+<p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa · Since 2026</p>
 <script src="banner.js"></script>
 <script>
 (function(){
   if(window.ArisaBanner)ArisaBanner.mount(document.getElementById('bz'),{link:false,delay:300});
   var A=window.ArisaAkun, $=function(i){return document.getElementById(i)};
-  function show(v){['vLoad','vOff','vIn','vReg','vBack','vMe'].forEach(function(i){var e=$(i);e.classList.toggle('hide',i!==v);if(i===v){e.classList.remove('fade');e.offsetWidth;e.classList.add('fade')}})}
+  function show(v){document.body.classList.toggle('me',v==='vMe');['vLoad','vOff','vIn','vReg','vBack','vMe'].forEach(function(i){var e=$(i);e.classList.toggle('hide',i!==v);if(i===v){e.classList.remove('fade');e.offsetWidth;e.classList.add('fade')}})}
   var qs=new URLSearchParams(location.search),next=qs.get('next'),kunci=qs.get('kunci')==='1';
   if(next){try{var u=new URL(next,location.href);if(u.origin!==location.origin)next=null}catch(e){next=null}}
   if(!A||!A.aktif){show('vOff');return}
-  var ROLE={pending:'Menunggu persetujuan',guru:'Guru',kepsek:'Kepala Sekolah',admin:'Admin',nonaktif:'Nonaktif'};
-  $('rgUnit').innerHTML+=A.UNIT.map(function(x){return '<option>'+x+'</option>'}).join('');
-  function label(p){return (p.role==='guru'||p.role==='kepsek')?(p.unit||ROLE[p.role]):(ROLE[p.role]||p.role)+(p.unit?' · '+p.unit:'')}
+  var ROLE={pending:'Menunggu persetujuan',guru:'Guru',kepsek:'Kepala Sekolah',admin:'Admin',murid:'Murid',nonaktif:'Nonaktif'};
+  $('rgUnit').innerHTML+='<optgroup label="Guru &amp; staf">'+A.UNIT.filter(function(x){return !A.unitMurid(x)}).map(function(x){return '<option>'+x+'</option>'}).join('')+'</optgroup>'+
+    '<optgroup label="Murid"><option value="__murid">Murid (TK / SD / SMP)</option></optgroup>';
+  $('rgUnit').onchange=function(){var m=this.value==='__murid';$('rgMurid').classList.toggle('hide',!m);
+    $('rgHint').textContent=m?'Akun murid langsung bisa dipakai, khusus modul Belajar. Kelas naik otomatis tiap tahun ajaran baru.':this.value?'Akun guru/staf aktif setelah disetujui admin.':''};
+  /* tanggal lahir & kelas murid */
+  (function(){
+    var BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],y0=A.taKini(),i,h='';
+    for(i=1;i<=31;i++)h+='<option>'+i+'</option>';$('lhD').innerHTML+=h;
+    $('lhM').innerHTML+=BL.map(function(b,i){return '<option value="'+(i+1)+'">'+b+'</option>'}).join('');
+    h='';for(i=y0-3;i>=y0-22;i--)h+='<option>'+i+'</option>';$('lhY').innerHTML+=h;
+    h='<option value="-1">TK A</option><option value="0">TK B</option>';for(i=1;i<=9;i++)h+='<option value="'+i+'">Kelas '+i+(i<=6?' SD':' SMP')+'</option>';$('rgKls').innerHTML+=h;
+  })();
+  var klsManual=false;
+  function lahirISO(){var d=$('lhD').value,m=$('lhM').value,y=$('lhY').value;if(!d||!m||!y)return'';
+    var z=function(n){return(+n<10?'0':'')+(+n)},s=y+'-'+z(m)+'-'+z(d),t=new Date(s+'T00:00:00');return t.getMonth()+1===+m?s:'!'}
+  function kHint(){var l=lahirISO(),e=$('rgKHint');e.className='';e.textContent='';if(!l)return;
+    if(l==='!'){e.textContent='Tanggal tidak ada di bulan itu.';e.className='warn';return}
+    var k=A.kiraTingkat(l),u=A.umur(l);
+    if(!klsManual&&k!==null&&k<=9){$('rgKls').value=String(k)}
+    var v=$('rgKls').value;
+    e.textContent='Umur '+u+' tahun'+(k!==null&&k<=9?' · perkiraan '+A.namaKelas(k,''):'')+'.';
+    if(v!==''&&k!==null&&Math.abs(+v-k)>1){e.textContent+=' Kelas yang dipilih jauh dari perkiraan umur — pastikan sudah benar.';e.className='warn'}}
+  ['lhD','lhM','lhY'].forEach(function(i){$(i).onchange=kHint});
+  $('rgKls').onchange=function(){klsManual=true;kHint()};
+  $('rgRb').oninput=function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
+  function label(p){if(p.role==='murid'&&p.kelas)return p.kelas==='Lulus'?'Murid · Lulus SMP':p.unit+' · Kelas '+p.kelas;return (p.role==='guru'||p.role==='kepsek'||p.role==='murid')?(p.unit||ROLE[p.role]):(ROLE[p.role]||p.role)+(p.unit?' · '+p.unit:'')}
   function pesan(e){var c=(e&&e.code)||'';
     if(/popup-closed|cancelled-popup/.test(c))return'Login dibatalkan.';
     if(/network/.test(c))return'Tidak ada internet. Coba lagi.';
@@ -182,7 +222,7 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
   function render(p){
     show('vMe');
     $('nm').textContent=p.nama;$('em').textContent=p.email;avatar($('av'),p);
-    var ok=!!A.STAFF[p.role];
+    var ok=!!A.BOLEH[p.role];
     $('tg').textContent=label(p);
     $('tg').className='tag'+(p.role==='pending'?' pend':p.role==='nonaktif'?' off':'');
     $('nPend').classList.toggle('hide',p.role!=='pending');
@@ -234,7 +274,7 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
   function lanjut(u,baru,data){
     return A.profil(u,data).then(function(p){
       if(!p){daftar(u);return}
-      if(A.STAFF[p.role]){
+      if(A.BOLEH[p.role]){
         A.sync().then(function(){A.absenScan()});
         if(baru){masuk();return}          // baru masuk/daftar: langsung ke menu aplikasi
         if(kunci){kembali(p);return}
@@ -249,7 +289,7 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
     return lanjut(u,false);
   }).catch(function(e){
     var p=A.cache();
-    if(p&&A.STAFF[p.role]&&kunci){kembali(p);$('eBk').textContent='Offline — memakai akun tersimpan.';return}
+    if(p&&A.BOLEH[p.role]&&kunci){kembali(p);$('eBk').textContent='Offline — memakai akun tersimpan.';return}
     if(p){render(p);$('eMe').textContent='Offline — memakai data akun tersimpan.'}
     else{show('vIn');$('eIn').textContent=pesan(e)}
   });
@@ -268,9 +308,14 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
     var nm=$('rgNama').value.trim().replace(/\s+/g,' '),un=$('rgUnit').value;
     if(nm.length<2){$('eRg').textContent='Nama wajib diisi.';$('rgNama').focus();return}
     if(!un){$('eRg').textContent='Pilih unit / jabatan Anda.';return}
+    var data={nama:nm,unit:un};
+    if(un==='__murid'){var l=lahirISO(),kv=$('rgKls').value;
+      if(!l||l==='!'){$('eRg').textContent='Isi tanggal lahir dengan lengkap.';return}
+      if(kv===''){$('eRg').textContent='Pilih kelas sekarang.';return}
+      data={nama:nm,unit:A.unitKelas(+kv),lahir:l,kelas:+kv,rombel:$('rgRb').value.trim()}}
     if(!capD.cek($('eRg')))return;
     var b=this;b.disabled=true;$('eRg').textContent='';
-    lanjut(REGU,true,{nama:nm,unit:un}).catch(function(e){$('eRg').textContent=pesan(e)}).then(function(){b.disabled=false});
+    lanjut(REGU,true,data).catch(function(e){$('eRg').textContent=pesan(e)}).then(function(){b.disabled=false});
   };
   $('bLain').onclick=function(){A.auth.signOut().then(function(){A.setCache(null);capL.baru();show('vIn')})};
   $('bCek').onclick=function(){show('vLoad');A.user().then(function(u){if(u)return lanjut(u,false);show('vIn')}).catch(function(e){show('vMe');$('eMe').textContent=pesan(e)})};
