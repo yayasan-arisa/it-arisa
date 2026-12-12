@@ -263,7 +263,7 @@ function update(){
 const AKUN=()=>{try{const A=window.ArisaAkun;return A&&A.aktif&&A.kodeBaru?A:null}catch(e){return null}};
 /* wa=true: format WhatsApp (*tebal*, _miring_) + kode keaslian; wa=false: teks polos untuk pratinjau */
 function message(f,wa,kode){
-  const B=x=>wa?`*${x}*`:x,I=x=>wa?`_${x}_`:x,GARIS='====================',TIPIS='--------------------';
+  const B=x=>wa?`*${x}*`:x,I=x=>wa?`_${x}_`:x,GARIS='━━━━━━━━━━━━━━━',TIPIS=GARIS;
   const subs=f.subs.filter(s=>s.nama.trim()),t=subs.reduce((a,s)=>a+(+s.les||0),0);
   const L=[GARIS,B('IZIN TIDAK MASUK GURU'),B('Yayasan IT Arisa')+(f.jenjang?` — ${f.jenjang}`:''),GARIS,'',
     `${B('Nama:')} ${f.nama.trim()||'-'}`,
