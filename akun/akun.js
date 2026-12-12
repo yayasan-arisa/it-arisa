@@ -82,14 +82,16 @@
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible' && lewat()) toLogin(true);
     });
-    // Bel Sekolah boleh menyala seharian tanpa disentuh; modul lain terkunci bila didiamkan
-    if (!/\/bel\//.test(location.pathname)) setInterval(function(){ if (document.visibilityState === 'visible' && lewat()) toLogin(true); }, 60000);
+    setInterval(function(){ if (document.visibilityState === 'visible' && lewat()) toLogin(true); }, 60000);
   }
 
   /* ---------- catat perubahan localStorage (untuk sinkron) ---------- */
   function skip(k){
-    return !k || /^(arisa\.(akun|sync|absen|verif|use|banner)|firebase|arisaInstallHide|__)/.test(k);
+    return !k || /^(arisa\.(akun|sync|absen|verif|use|banner|galeri|lagu)|firebase|arisaInstallHide|__)/.test(k);
   }
+  var laguT = 0;
+  // Bel Sekolah: hanya admin yang boleh menambah / menghapus lagu
+  if (PAGE !== 'akun' && /\/bel\//.test(location.pathname)) { var cb = cache(); if (!cb || cb.role !== 'admin') document.documentElement.classList.add('bukan-admin'); }
   var META_K = 'arisa.sync.meta', meta = jget(META_K, {}), quiet = false, dirtyT = 0;
   function touch(k){
     if (quiet || skip(k)) return;
@@ -98,6 +100,7 @@
     var c = cache(), gap = (c && c.role === 'murid' ? 10 : 2) * 60000, last = +(rawGet('arisa.sync.last') || 0);
     clearTimeout(dirtyT); dirtyT = setTimeout(function(){ A.sync && A.sync(); }, Math.max(4000, last + gap - Date.now()));
     if (k === 'ag.hist') setTimeout(function(){ A.absenScan && A.absenScan(); }, 800);
+    if (k === 'bel.data') { clearTimeout(laguT); laguT = setTimeout(function(){ A.laguSync && A.laguSync(); }, 2500); }
   }
   Storage.prototype.setItem = function(k, v){ _set.call(this, k, v); if (this === LS) touch(String(k)); };
   Storage.prototype.removeItem = function(k){ _rem.call(this, k); if (this === LS) touch(String(k)); };
@@ -363,6 +366,108 @@
     if (document.visibilityState !== 'hidden') mulai();
   })();
 
+  /* ---------- simpan permanen: minta browser tidak menghapus data aplikasi saat ruang HP menipis ---------- */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function(ok){ if (!ok) navigator.storage.persist(); }); } catch (e) {}
+
+  /* ---------- lagu tambahan Bel Sekolah: disimpan di Google Drive (lewat skrip Galeri) ----------
+     File lagu ada di IndexedDB 'bel-arisa' tiap perangkat. Hanya admin yang menambah lagu. */
+  var MAKS_LAGU = 10 * 1024 * 1024;
+  function belDB(){ return new Promise(function(ok, no){
+    var r = indexedDB.open('bel-arisa', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('snd'); };
+    r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ no(r.error); };
+  }); }
+  function idb(db, mode, fn){ return new Promise(function(ok, no){
+    var t = db.transaction('snd', mode), q = fn(t.objectStore('snd'));
+    t.oncomplete = function(){ ok(q && q.result); }; t.onerror = function(){ no(t.error); };
+  }); }
+  function b64(blob){ return new Promise(function(ok){ var f = new FileReader(); f.onload = function(){ ok(String(f.result).split(',')[1] || ''); }; f.readAsDataURL(blob); }); }
+  function dariB64(s, mime){ var bin = atob(s), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime || 'audio/mpeg' }); }
+  function kabar(t){ try { var d = document.createElement('div'); d.textContent = t;
+    d.style.cssText = 'position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#14243A;color:#fff;padding:9px 15px;border-radius:12px;font:700 13px Nunito,system-ui,sans-serif;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)';
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3500); } catch (e) {} }
+  A.galeriUrl = function(){
+    var c = jget('arisa.galeri.url', null);
+    if (c && Date.now() - c.t < 6 * 3600000) return Promise.resolve(c.url);
+    return A.db.collection('pengaturan').doc('galeri').get().then(function(s){
+      var u = s.exists && s.data().url || ''; jset('arisa.galeri.url', { url: u, t: Date.now() }); return u; });
+  };
+  A.gs = function(url, data){
+    return A.auth.currentUser.getIdToken().then(function(tok){ data.token = tok;
+      return fetch(url, { method: 'POST', body: JSON.stringify(data), redirect: 'follow' }); })
+      .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.error || 'gagal'); return j; });
+  };
+  /* Daftar lagu bersama ada di pengaturan/lagu {daftar:[{id,name,dur,drive}]} - hanya admin yang mengubah.
+     Setiap perangkat guru/staf menyamakan daftar lagu Bel-nya dengan daftar ini dan mengunduh file yang belum ada. */
+  var laguJalan = false;
+  A.laguSync = function(){
+    var p = cache();
+    if (laguJalan || !p || !STAFF[p.role] || !navigator.onLine || !window.indexedDB) return Promise.resolve();
+    laguJalan = true;
+    var admin = p.role === 'admin', url = '', db, ref, daftar = [], ubahDaftar = false, naik = 0, turun = 0;
+    function ambil(id){ return idb(db, 'readonly', function(st){ return st.get(id); }); }
+    return A.firebase().then(function(){
+      if (!A.auth.currentUser) throw new Error('belum masuk');
+      ref = A.db.collection('pengaturan').doc('lagu');
+      return Promise.all([A.galeriUrl().catch(function(){ return ''; }), ref.get()]);
+    }).then(function(r){
+      url = r[0]; daftar = (r[1].exists && r[1].data().daftar) || [];
+      return belDB();
+    }).then(function(d){
+      db = d;
+      var D = jget('bel.data', {}); D.custom = D.custom || [];
+      var lokal = {}, bersama = {}, langkah = Promise.resolve();
+      D.custom.forEach(function(c){ lokal[c.id] = c; });
+      daftar.forEach(function(x){ bersama[x.id] = x; });
+      if (admin && url) {
+        // lagu yang dihapus admin di Bel
+        var hapus = jget('bel.laguHapus', []);
+        hapus.forEach(function(id){ var x = bersama[id]; if (!x) return;
+          daftar = daftar.filter(function(y){ return y.id !== id; }); delete bersama[id]; ubahDaftar = true;
+          langkah = langkah.then(function(){ return A.gs(url, { aksi: 'lagu_hapus', id: x.drive }).catch(function(){}); }); });
+        if (hapus.length) localStorage.removeItem('bel.laguHapus');
+        // lagu baru / ganti nama dari admin
+        D.custom.forEach(function(c){
+          if (bersama[c.id]) { if (bersama[c.id].name !== c.name) { bersama[c.id].name = c.name; ubahDaftar = true; } return; }
+          if (hapus.indexOf(c.id) >= 0) return;
+          langkah = langkah.then(function(){ return ambil(c.id).then(function(blob){
+            if (!blob || blob.size > MAKS_LAGU) return;
+            return b64(blob).then(function(data){ return A.gs(url, { aksi: 'lagu_unggah', sid: c.id, nama: c.name || 'lagu', mime: blob.type || 'audio/mpeg', data: data }); })
+              .then(function(j){ var x = { id: c.id, name: c.name || 'Lagu', dur: c.dur || 0, drive: j.id }; daftar.push(x); bersama[c.id] = x; ubahDaftar = true; naik++; });
+          }).catch(function(e){ console.warn('unggah lagu', c.name, e); }); });
+        });
+      }
+      return langkah.then(function(){
+        // samakan daftar lagu Bel di perangkat ini dengan daftar bersama
+        var ganti = false;
+        daftar.forEach(function(x){
+          var c = lokal[x.id];
+          if (!c) { D.custom.push({ id: x.id, name: x.name, dur: x.dur || 0, path: '' }); ganti = true; }
+          else if (!admin && c.name !== x.name) { c.name = x.name; ganti = true; }
+        });
+        if (!admin) {
+          var sisa = D.custom.filter(function(c){ return bersama[c.id]; });
+          if (sisa.length !== D.custom.length) { D.custom = sisa; ganti = true; }
+        }
+        if (ganti) { localStorage.setItem('bel.data', JSON.stringify(D)); try { window.dispatchEvent(new Event('arisa-bel')); } catch (e) {} }
+        if (ubahDaftar) return ref.set({ daftar: daftar, upd: Date.now() });
+      }).then(function(){
+        // unduh file lagu yang belum ada di perangkat ini
+        var unduh = Promise.resolve();
+        if (url) daftar.forEach(function(x){ unduh = unduh.then(function(){ return ambil(x.id).then(function(blob){
+          if (blob) return;
+          return A.gs(url, { aksi: 'lagu_ambil', id: x.drive }).then(function(j){
+            return idb(db, 'readwrite', function(st){ return st.put(dariB64(j.data, j.mime), x.id); }).then(function(){ turun++; }); });
+        }).catch(function(e){ console.warn('unduh lagu', x.name, e); }); }); });
+        return unduh;
+      });
+    }).then(function(){
+      if (turun) { kabar(turun + ' lagu diunduh dari Google Drive ✓'); try { window.dispatchEvent(new Event('arisa-bel')); } catch (e) {} }
+      else if (naik) kabar(naik + ' lagu disimpan ke Google Drive & dibagikan ke semua guru ✓');
+    }).catch(function(e){ console.warn('lagu bel ditunda', e); })
+      .then(function(){ laguJalan = false; if (db) db.close(); });
+  };
+
   /* ---------- cek ulang akun di latar belakang ---------- */
   function boot(){
     if (!navigator.onLine) return;
@@ -372,7 +477,8 @@
       var cek = c && c.uid === u.uid && Date.now() - (c.t || 0) < 10 * 60000 ? Promise.resolve(c) : A.profil(u);
       return cek.then(function(p){
         if (!p || !BOLEH[p.role]) { toLogin(); return; }
-        A.sync(); A.absenScan(); A.usageFlush();
+        var s0 = A.sync(); A.absenScan(); A.usageFlush();
+        if (/\/bel\//.test(location.pathname)) Promise.resolve(s0).then(function(){ A.laguSync(); });
       });
     }).catch(function(e){ console.warn('cek akun ditunda', e); });
   }

@@ -133,11 +133,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 @media (max-width:520px){.row{gap:8px;padding:9px 10px}.row .d{gap:2px}.row .d i{width:19px;height:19px;font-size:10px}.clock{grid-template-columns:1fr}.clock .pill{justify-self:start}.row .t{font-size:24px}.now{flex-wrap:wrap}.now .stop{width:100%}}
 @media (prefers-reduced-motion:reduce){.now .eq i{animation:none;height:16px}}
 </style>
-</head>
+<style>.tabs button[data-tab="jadwal"],#jadwal,#autoPill,#next,#webCard,#testBtn,#tplBtn,#clearBtn,section:has(#tplBtn){display:none!important}.clock{justify-content:center;text-align:center}</style><style>.bukan-admin #addSnd,.bukan-admin #sDel{display:none!important}</style></head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img src="logo.png" alt=""><div><h1>Bel Sekolah <span>IT Arisa</span></h1><p>Bel masuk · istirahat · Indonesia Raya</p></div></div>
+    <div class="brand"><img src="logo.png" alt=""><div><h1>Bel Sekolah <span>IT Arisa</span></h1><p>Putar bel masuk · istirahat · Indonesia Raya</p></div></div>
   </header>
 
   <section class="card clock">
@@ -160,7 +160,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
   <main id="bel">
     <div class="sounds" id="sounds"></div>
-    <input type="file" id="fileIn" accept="audio/*" hidden>
+    <input type="file" id="fileIn" accept=".mp3,.m4a,.wav,.ogg,.oga,.aac,audio/mpeg,audio/mp3,audio/x-m4a,audio/wav,audio/x-wav,audio/ogg,audio/aac" hidden>
   </main>
 
   <main id="jadwal" hidden>
@@ -181,7 +181,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     <section class="card">
       <h3 style="margin:0 0 10px;font-family:var(--f-display);font-size:20px">Suara</h3>
       <label class="f"><span>Volume bel: <b id="volTxt"></b></span><input type="range" id="vol" min="10" max="100" step="5"></label>
-      <p class="hint" id="volHint">Volume HP diatur ke angka ini setiap kali bel berbunyi, supaya tidak terlewat karena volume kecil.</p>
+      <p class="hint" id="volHint">Volume suara saat tombol Putar ditekan.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
         <button class="btn" id="testBtn" type="button">⏱ Uji bel otomatis (1 menit lagi)</button>
       </div>
@@ -222,7 +222,7 @@ const BUILTIN=[{id:'masuk',name:'Bel Masuk',icon:'🔔',color:'#FFF1CC',src:'sou
   {id:'istirahat',name:'Bel Istirahat',icon:'☕',color:'#DDF3E7',src:'sounds/bel-istirahat.mp3'},
   {id:'raya',name:'Indonesia Raya',icon:'🇮🇩',color:'#FBE3E0',src:'sounds/indonesia-raya.mp3'}];
 let D=Object.assign({auto:false,vol:90,names:{},custom:[],items:[]},store.get('bel.data',{}));
-const save=()=>{store.set('bel.data',D);syncNative();render()};
+const save=()=>{store.set('bel.data',D);syncNative();render()};addEventListener('arisa-bel',()=>{D=Object.assign({auto:false,vol:90,names:{},custom:[],items:[]},store.get('bel.data',{}));render()});
 function sounds(){return [...BUILTIN.map(b=>({...b,name:D.names[b.id]||b.name,builtin:true})),...D.custom.map(c=>({...c,icon:'🎵',color:'#E3EEFA',builtin:false}))]}
 const soundById=id=>sounds().find(s=>s.id===id);
 const nativePath=s=>s.builtin?'asset:bel/'+s.src:s.path; // jalur untuk pemutar Android
@@ -271,8 +271,8 @@ const urlCache={};
 async function getSrc(s){if(s.builtin)return s.src;if(urlCache[s.id])return urlCache[s.id];const b=await DB.get(s.id);if(!b)return '';return urlCache[s.id]=URL.createObjectURL(b)}
 const durOf=src=>new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(a.duration||0);a.onerror=()=>r(0);a.src=src});
 const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
-$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>25*1024*1024){toast('File terlalu besar (maksimal 25 MB)',true);return}
+$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(document.documentElement.classList.contains('bukan-admin')){toast('Hanya admin yang bisa menambah lagu',true);return}
+  if(/\.(mp4|m4v|mov|avi|mkv|webm|3gp|flv|wmv)$/i.test(f.name)||/^video\//.test(f.type)){toast('File video (MP4 dll.) tidak bisa dipakai. Pilih file suara MP3 / M4A / WAV.',true);return}if(!/\.(mp3|m4a|wav|ogg|oga|aac)$/i.test(f.name)){toast('Format tidak didukung. Pakai file MP3, M4A, WAV, OGG atau AAC.',true);return}if(f.size>10*1024*1024){toast('File terlalu besar ('+(f.size/1048576).toFixed(1).replace('.',',')+' MB). Maksimal 10 MB — potong atau kecilkan dulu lagunya.',true);return}
   const id='c'+Date.now().toString(36),url=URL.createObjectURL(f),dur=await durOf(url);if(!dur){toast('File suara tidak bisa dibaca',true);return}
   const name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40)||'Suara baru';let path='';
   if(NATIVE){toast('Menyimpan suara…');path=NATIVE.saveSound(id,await blobB64(f),(f.name.split('.').pop()||'mp3').toLowerCase());if(!path){toast('Gagal menyimpan suara',true);return}}
@@ -285,7 +285,7 @@ async function loadDurs(){for(const b of BUILTIN)if(!durs[b.id]){durs[b.id]=awai
 function renderSounds(){
   $('sounds').innerHTML=sounds().map(s=>`<div class="snd"><div class="top"><div class="ic" style="--c:${s.color}">${s.icon}</div><div><b>${esc(s.name)}</b><small>${fmtDur(s.builtin?durs[s.id]:s.dur)||'&nbsp;'}${s.builtin?'':' · suara tambahan'}</small></div></div>
     <div class="acts"><button class="play" type="button" data-id="${s.id}">▶ Putar</button><button class="more" type="button" data-more="${s.id}" aria-label="Ubah ${esc(s.name)}">⋯</button></div></div>`).join('')
-    +`<button class="snd add" type="button" id="addSnd"><div class="ic">＋</div>Tambah suara dari ${NATIVE?'HP':'komputer'}<small>MP3 / M4A / WAV</small></button>`;
+    +`<button class="snd add" type="button" id="addSnd"><div class="ic">＋</div>Tambah suara dari ${NATIVE?'HP':'komputer'}<small>MP3 / M4A / WAV · maks 10 MB</small></button>`;
   renderNow()}
 $('sounds').addEventListener('click',e=>{const p=e.target.closest('.play'),m=e.target.closest('[data-more]');
   if(p){const st=status();if(st.playing&&st.id===p.dataset.id)stop();else play(p.dataset.id);return}
@@ -293,11 +293,11 @@ $('sounds').addEventListener('click',e=>{const p=e.target.closest('.play'),m=e.t
   if(e.target.closest('#addSnd'))$('fileIn').click()});
 function editSound(id){const s=soundById(id),used=D.items.filter(i=>i.sound===id).length;
   modal(`<h3>${esc(s.icon)} Ubah suara</h3><label class="f"><span>Nama</span><input id="sName" maxlength="40" value="${esc(s.name)}"></label>
-    ${s.builtin?'<p class="hint">Suara bawaan tidak bisa dihapus, tapi namanya bisa diganti.</p>':`<p class="hint">Dipakai di ${used} jadwal.</p>`}
+    ${s.builtin?'<p class="hint">Suara bawaan tidak bisa dihapus, tapi namanya bisa diganti.</p>':''}
     <div class="acts">${s.builtin?'':'<button class="btn danger" id="sDel" type="button">Hapus suara</button>'}<button class="btn ghost" id="mCancel" type="button">Batal</button><button class="btn primary" id="sOk" type="button">Simpan</button></div>`);
   $('sOk').onclick=()=>{const n=$('sName').value.trim();if(!n)return;if(s.builtin)D.names[id]=n;else D.custom.find(c=>c.id===id).name=n;closeModal();save()};
-  if(!s.builtin)$('sDel').onclick=()=>{if(used){toast(`Ganti dulu suara di ${used} jadwal yang memakainya`,true);return}
-    D.custom=D.custom.filter(c=>c.id!==id);if(NATIVE)NATIVE.deleteSound(s.path);else DB.del(id);closeModal();save()}}
+  if(!s.builtin)$('sDel').onclick=()=>{
+    D.custom=D.custom.filter(c=>c.id!==id);if(NATIVE)NATIVE.deleteSound(s.path);else DB.del(id);try{const h=JSON.parse(localStorage.getItem('bel.laguHapus')||'[]');h.push(id);localStorage.setItem('bel.laguHapus',JSON.stringify(h))}catch(x){}closeModal();save()}}
 
 let dayF=-1; // -1 = semua hari
 function renderList(){
@@ -346,7 +346,7 @@ function renderClock(){const n=new Date();
 
 /* ---------- bel otomatis di browser (tanpa Android) ---------- */
 let lastFire='';
-function webScheduler(){if(NATIVE||!D.auto)return;const n=new Date(),key=`${n.toDateString()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;
+function webScheduler(){return;if(NATIVE||!D.auto)return;const n=new Date(),key=`${n.toDateString()} ${p2(n.getHours())}:${p2(n.getMinutes())}`;
   if(key===lastFire)return;const hm=key.slice(-5);const it=D.items.find(i=>i.on&&i.time===hm&&i.days.includes(n.getDay()));
   if(it){lastFire=key;play(it.sound);toast(`🔔 ${it.label||soundById(it.sound)?.name}`)}}
 let testTimer=null;
