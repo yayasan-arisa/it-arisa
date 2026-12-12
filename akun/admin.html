@@ -150,6 +150,19 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
     </div>
   </section>
   <section id="pUser" class="hide">
+    <div class="card" id="lapC">
+      <h2>📋 Laporan pendaftaran guru</h2>
+      <div class="stats" style="margin:6px 0 4px"><div class="st" style="box-shadow:none;background:#E3F4E8"><b id="lapSdh" style="color:var(--ok)">0</b><span>sudah daftar</span></div><div class="st" style="box-shadow:none;background:#FDE4E1"><b id="lapBlm" style="color:var(--bad)">–</b><span>belum daftar</span></div><div class="st" style="box-shadow:none;background:#FFF3D6"><b id="lapTgu" style="color:#8a5a00">0</b><span>menunggu disetujui</span></div></div>
+      <p id="lapInfo" style="margin:6px 0 0;color:var(--mut);font-size:13px"></p>
+      <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13px"><input type="checkbox" id="lapSemua" style="width:auto"> Sertakan juga nama yang sudah daftar</label>
+      <div class="acts"><button class="btn y" id="lapWa">Kirim ke grup WhatsApp</button><button class="btn g" id="lapCopy">Salin teks</button><button class="btn g" id="lapAtur">Daftar nama guru</button></div>
+      <div id="lapEdit" class="hide" style="margin-top:12px">
+        <label for="lapTxt" style="font-size:12px;color:var(--mut)">Semua guru &amp; staf yayasan — <b>satu nama per baris</b>. Boleh diberi judul kelompok dengan tanda <b>#</b>, misalnya <code># SD</code>.</label>
+        <textarea id="lapTxt" rows="12" spellcheck="false" style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);font:700 14px/1.5 Nunito,system-ui;margin-top:6px" placeholder="# TK&#10;Siti Aminah, S.Pd&#10;Nur Halimah&#10;# SD&#10;Sari Wulandari, S.Pd&#10;Ahmad Fauzi&#10;# SMP&#10;Budi Santoso, S.Pd"></textarea>
+        <div class="acts"><button class="btn" id="lapSimpan">Simpan daftar</button><button class="btn g" id="lapIsi">Tambahkan nama akun yang sudah daftar</button></div>
+      </div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--navy)">Lihat rincian</summary><div id="lapRinci" style="margin-top:8px;font-size:13px"></div></details>
+    </div>
     <div class="card">
       <div class="f"><div><label>Cari pengguna</label><input id="uCari" placeholder="nama / email"></div>
       <div><label>Tampilkan</label><select id="uFil"><option value="">Semua</option><option value="pending">Menunggu persetujuan</option><option value="guru">Guru</option><option value="kepsek">Kepala Sekolah</option><option value="admin">Admin</option><option value="murid">Murid</option><option value="nonaktif">Nonaktif</option></select></div>
@@ -469,9 +482,71 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
       var np=USERS.filter(function(u){return u.role==='pending'}).length;
       $('nPend').textContent=np?'('+np+')':'';
       if(np)toast(np+' akun menunggu persetujuan');
-      tampilUser();
+      tampilUser();if(!LAP.ok)muatLap();
     }).catch(function(e){$('uList').innerHTML='<div class="empty">'+esc(err(e))+'</div>'});
   }
+  /* ---------------- laporan pendaftaran guru (dibagikan ke grup WhatsApp) ---------------- */
+  var LAP={teks:'',ok:false};
+  var GELAR=/^(s|m|dr|drs|dra|ir|h|hj|a|amd|lc|ma|ba|se|sh|st|ssi|spd|pd|ag|sag|spdi|pdi|mpd|mag|mpdi|ssos|skom|kom|sos|psi|spsi|sp|mm|mt|msi|ust|ustadz|ustadzah|ustazah|ustaz|pak|bu|ibu|bapak|bpk|kak|cik|tgk|ns|bd|amk|ah|si|se|sei|sh|me|mh)$/;
+  function normNama(n){
+    n=String(n||'').toLowerCase().split(',')[0].replace(/[^a-z\s.'-]/g,' ').replace(/[.'-]/g,' ');
+    return n.split(/\s+/).filter(function(w){return w&&!GELAR.test(w)});
+  }
+  function cocok(a,b){   // a = token daftar, b = token akun
+    if(!a.length||!b.length)return false;
+    if(a.join(' ')===b.join(' '))return true;
+    var pendek=a.length<=b.length?a:b,panjang=pendek===a?b:a;
+    if(pendek.length<2)return pendek[0].length>=4&&panjang[0]===pendek[0]&&panjang.length<=2;
+    return pendek.every(function(w){return panjang.indexOf(w)>=0});
+  }
+  function bacaDaftar(raw){var grup='',L=[];String(raw||'').split(/\n/).forEach(function(l){l=l.replace(/\s+/g,' ').trim();if(!l)return;
+    if(/^#/.test(l)){grup=l.replace(/^#+\s*/,'');return}L.push({nama:l,grup:grup})});return L}
+  function hitungLap(){
+    var akun=USERS.filter(function(u){return /^(guru|kepsek|admin|pending)$/.test(u.role)});
+    var D=bacaDaftar(LAP.raw),pakai={},sudah=[],belum=[];
+    D.forEach(function(d){var t=normNama(d.nama),u=akun.filter(function(x){return !pakai[x.uid]&&cocok(t,normNama(x.nama))})[0];
+      if(u){pakai[u.uid]=1;sudah.push({nama:d.nama,grup:d.grup,u:u})}else belum.push(d)});
+    var lain=akun.filter(function(x){return !pakai[x.uid]});
+    return {D:D,akun:akun,sudah:sudah,belum:belum,lain:lain,tunggu:akun.filter(function(x){return x.role==='pending'}).length};
+  }
+  function tglPanjang(){var d=new Date(),H=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return H[d.getDay()]+', '+d.getDate()+' '+B[d.getMonth()]+' '+d.getFullYear()}
+  function daftarBernomor(L,keyGrup){var out=[],g=null,i=0;L.forEach(function(x){if(keyGrup&&x.grup!==g){g=x.grup;if(g)out.push('_'+g+'_')}out.push((++i)+'. '+x.nama)});return out}
+  function tampilLap(){
+    if(!LAP.ok)return;
+    var H=hitungLap(),ada=H.D.length>0,GARIS='━━━━━━━━━━━━━━━',app=new URL(A.root,location.href).href;
+    $('lapSdh').textContent=ada?H.sudah.length:H.akun.length;$('lapBlm').textContent=ada?H.belum.length:'–';$('lapTgu').textContent=H.tunggu;
+    $('lapAtur').textContent='Daftar nama guru ('+H.D.length+')';
+    $('lapInfo').innerHTML=ada?'Dibandingkan dengan <b>'+H.D.length+' nama</b> di daftar guru.'+(H.lain.length?' <span style="color:#8a5a00">'+H.lain.length+' akun tidak cocok dengan nama di daftar — lihat rincian.</span>':'')
+      :'<span style="color:#8a5a00">Isi dulu <b>Daftar nama guru</b> supaya yang belum daftar bisa diketahui.</span>';
+    var L=[GARIS,'*LAPORAN DAFTAR AKUN IT ARISA*',tglPanjang(),GARIS,''];
+    if(ada){L.push('✅ Sudah daftar: *'+H.sudah.length+'* dari '+H.D.length+' guru','❌ Belum daftar: *'+H.belum.length+'* guru');
+      if(H.tunggu)L.push('⏳ Menunggu persetujuan admin: '+H.tunggu);
+      if(H.belum.length){L.push('','*Belum daftar:*');L=L.concat(daftarBernomor(H.belum,true))}
+      if($('lapSemua').checked&&H.sudah.length){L.push('','*Sudah daftar:*');L=L.concat(daftarBernomor(H.sudah,true))}
+      L.push('',H.belum.length?'Yang belum, ayo segera daftar 🙏':'Alhamdulillah, semua guru sudah daftar 🎉');
+    }else{L.push('✅ Sudah daftar: *'+H.akun.length+'* akun');if(H.tunggu)L.push('⏳ Menunggu persetujuan admin: '+H.tunggu);
+      if($('lapSemua').checked){L.push('','*Sudah daftar:*');L=L.concat(daftarBernomor(H.akun.map(function(u){return{nama:u.nama||u.email}}),false))}
+      L.push('','Yang belum, ayo segera daftar 🙏')}
+    L.push('Buka: '+app,'Masuk pakai akun Gmail, isi nama & unit.',GARIS);
+    LAP.teks=L.join('\n');
+    var r='';
+    if(ada){r+='<b style="color:var(--bad)">Belum daftar ('+H.belum.length+')</b><div>'+(H.belum.map(function(x){return esc(x.nama)+(x.grup?' <span class="tag">'+esc(x.grup)+'</span>':'')}).join('<br>')||'-')+'</div>';
+      r+='<b style="color:var(--ok);display:block;margin-top:10px">Sudah daftar ('+H.sudah.length+')</b><div>'+(H.sudah.map(function(x){return esc(x.nama)+((x.u.nama||'')!==x.nama?' <span style="color:var(--mut)">→ akun: '+esc(x.u.nama)+'</span>':'')+(x.u.role==='pending'?' <span class="tag pend">menunggu</span>':'')}).join('<br>')||'-')+'</div>'}
+    if(H.lain.length)r+='<b style="color:#8a5a00;display:block;margin-top:10px">Akun yang tidak cocok dengan daftar ('+H.lain.length+')</b><div style="color:var(--mut)">Samakan namanya dengan ✏️ di bawah, atau tambahkan ke daftar guru.</div><div>'+H.lain.map(function(u){return esc(u.nama||u.email)+' <span style="color:var(--mut)">· '+esc(u.unit||'')+'</span>'}).join('<br>')+'</div>';
+    $('lapRinci').innerHTML=r||'<div class="empty">Belum ada data.</div>';
+  }
+  function muatLap(){A.db.collection('pengaturan').doc('guru').get().then(function(x){LAP.raw=x.exists?(x.data().daftar||''):'';LAP.ok=true;$('lapTxt').value=LAP.raw;tampilLap()}).catch(function(e){$('lapInfo').textContent=err(e)})}
+  $('lapSemua').onchange=tampilLap;
+  $('lapAtur').onclick=function(){$('lapEdit').classList.toggle('hide')};
+  $('lapIsi').onclick=function(){var H=hitungLap(),t=$('lapTxt').value.replace(/\s+$/,'');var tambah=H.lain.map(function(u){return u.nama||''}).filter(Boolean);
+    if(!tambah.length){toast('Semua akun sudah ada di daftar');return}$('lapTxt').value=(t?t+'\n':'')+tambah.join('\n');toast(tambah.length+' nama ditambahkan — periksa lalu Simpan')};
+  $('lapSimpan').onclick=function(){var b=this,raw=$('lapTxt').value.split('\n').map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(Boolean).join('\n');b.disabled=true;
+    A.db.collection('pengaturan').doc('guru').set({daftar:raw,upd:Date.now()}).then(function(){LAP.raw=raw;$('lapTxt').value=raw;tampilLap();$('lapEdit').classList.add('hide');toast('Daftar guru tersimpan ('+bacaDaftar(raw).length+' nama)')})
+      .catch(function(e){toast(err(e))}).then(function(){b.disabled=false})};
+  $('lapWa').onclick=function(){if(!LAP.teks)return;window.open('https://wa.me/?text='+encodeURIComponent(LAP.teks),'_blank')};
+  $('lapCopy').onclick=function(){if(!LAP.teks)return;(navigator.clipboard?navigator.clipboard.writeText(LAP.teks):Promise.reject()).then(function(){toast('Teks laporan disalin')},function(){
+    var t=document.createElement('textarea');t.value=LAP.teks;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Teks laporan disalin')}catch(e){}t.remove()})};
+
   function opt(list,v){return list.map(function(o){var k=o[0],t=o[1];return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+t+'</option>'}).join('')}
   function tampilUser(){
     var q=$('uCari').value.trim().toLowerCase(),f=$('uFil').value,kf=$('uKls').value;
@@ -488,6 +563,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
         '<div class="ctl">'+kctl+'<select class="r">'+opt([['pending','Menunggu'],['guru','Guru'],['kepsek','Kepala Sekolah'],['admin','Admin'],['murid','Murid'],['nonaktif','Nonaktif']],u.role)+'</select>'+
         '<select class="n"'+(u.role==='murid'?' hidden':'')+'>'+opt([['','Unit…']].concat(A.UNIT.indexOf(u.unit)<0&&u.unit?[[u.unit,u.unit]]:[]).concat(A.UNIT.map(function(x){return[x,x]})),u.unit||'')+'</select>'+
         '<button class="btn s'+(u.role==='pending'?' y':'')+'">'+(u.role==='pending'?'Setujui':'Simpan')+'</button>'+(u.uid===ME.uid?'':'<button class="btn s del" title="Hapus akun">Hapus</button>')+'</div></div>'}).join(''):'<div class="empty">Tidak ada pengguna.</div>';
+    if(LAP.ok)tampilLap();
   }
   $('uCari').oninput=tampilUser;$('uFil').onchange=tampilUser;$('uKls').onchange=tampilUser;
   $('uList').addEventListener('change',function(e){if(!e.target.classList.contains('r'))return;var row=e.target.closest('.u'),m=e.target.value==='murid';
