@@ -102,6 +102,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .empty{color:var(--ink-soft);text-align:center;padding:18px 8px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;z-index:20;max-width:90vw;text-align:center}
 .toast.err{background:var(--bad);color:#fff}
+.imgbtn{width:100%;margin-top:12px}
+.imgm{position:fixed;inset:0;background:rgba(10,20,35,.75);z-index:31;display:flex;flex-direction:column;align-items:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
+.imgm .sc{flex:1;min-height:0;overflow:auto;width:100%;max-width:520px;border-radius:12px}
+.imgm img{display:block;width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.imgm .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:520px}
+.imgm .hint2{color:#fff;font-size:13px;text-align:center;max-width:520px;opacity:.9;margin:0}
 .modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;z-index:30}
 .modal .card{max-width:400px;width:100%}
 .modal p{margin:0 0 14px}
@@ -171,6 +177,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
       <pre class="preview" id="preview"></pre>
       <div class="verif" id="verifNote" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
         <span>Saat dikirim, pesan otomatis diberi <b>kode keaslian</b> dan <b>link cek</b>. Penerima bisa menekan link itu di WhatsApp untuk memastikan pesan benar dari aplikasi ini, bukan salinan yang diubah.</span></div>
+    <button type="button" class="btn imgbtn" id="sendImg">🖼️ Kirim sebagai gambar</button>
     </section>
   </main>
 
@@ -204,6 +211,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="imgm" id="imgM" hidden><p class="hint2" id="imgHint">Kartu izin siap. Tekan <b>Bagikan</b> lalu pilih WhatsApp.</p><div class="sc"><img id="imgPrev" alt="Kartu izin"></div>
+  <div class="acts"><button class="btn ghost" id="imgX" type="button" style="background:#fff">Tutup</button><button class="btn" id="imgSave" type="button">Simpan</button><button class="btn wa" id="imgShare" type="button">Bagikan</button></div></div>
 <div class="modal" id="modal" hidden><div class="card"><p id="mText"></p><div class="acts"><button class="btn ghost" id="mNo" type="button">Batal</button><button class="btn" id="mYes" type="button">Ya</button></div></div></div>
 <datalist id="dlGuru"></datalist>
 <datalist id="dlJabatan"><option value="Guru Kelas"><option value="Wali Kelas"><option value="Guru Mata Pelajaran"><option value="Guru PAI"><option value="Guru Pendamping"><option value="Guru Olahraga (PJOK)"><option value="Guru Tahfiz"></datalist>
@@ -315,20 +324,125 @@ function validate(){let ok=true;
   req(F.nama.trim(),$('fNama'));req(F.tgl,$('fTgl'));req(F.alasan,$('fAlasan'));
   if(!ok)toast('Lengkapi data yang ditandai merah',true);return ok}
 const waNum=n=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d};
+// simpan riwayat dulu (kode keaslian langsung dikirim ke server), baru buka WhatsApp
+function catat(ke,kode,teks){
+  HIST.unshift({id:Date.now(),kode:kode||undefined,teks:kode?teks:undefined,nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim(),tgl:F.tgl,hari:+F.hari||1,alasan:F.alasan,ket:F.ket,les:F.les,subs:subsValid().map(s=>({nama:s.nama.trim(),les:s.les})),inval:F.inval,adaFoto:!!F.foto,ke,waktu:Date.now()});
+  HIST=HIST.slice(0,100);store.set('ag.hist',HIST);store.set('ag.last',{nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim()});
+  const A=AKUN();if(A)try{A.absenScan()}catch(e){}
+  if(F.nama.trim()&&!SET.guru.includes(F.nama.trim())){SET.guru.push(F.nama.trim());saveSet()}
+}
+function tanyaKosong(){setTimeout(()=>ask('Pesan sudah dikirim di WhatsApp? Kosongkan formulir untuk izin berikutnya.',()=>{F=blank();store.set('ag.draft',{});$('fotoPrev').hidden=true;$('btnFotoX').hidden=true;renderForm();scrollTo(0,0)},'Ya, kosongkan'),900)}
 function send(toGroup){
   if(!validate())return;
   if(!toGroup&&!waNum(SET.nomor)){toast('Isi dulu nomor WhatsApp penerima di Pengaturan',true);setTab('atur');$('nomor').focus();return}
   const A=AKUN(),kode=A?A.kodeBaru():'',teks=message(F,false);
   const text=message(F,true,kode),num=toGroup?'':waNum(SET.nomor);
-  // simpan riwayat dulu (kode keaslian langsung dikirim ke server), baru buka WhatsApp
-  HIST.unshift({id:Date.now(),kode:kode||undefined,teks:kode?teks:undefined,nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim(),tgl:F.tgl,hari:+F.hari||1,alasan:F.alasan,ket:F.ket,les:F.les,subs:subsValid().map(s=>({nama:s.nama.trim(),les:s.les})),inval:F.inval,adaFoto:!!F.foto,ke:toGroup?'grup':(SET.penerima||SET.nomor),waktu:Date.now()});
-  HIST=HIST.slice(0,100);store.set('ag.hist',HIST);store.set('ag.last',{nama:F.nama.trim(),jenjang:F.jenjang,jabatan:(F.jabatan||'').trim()});
-  if(A)try{A.absenScan()}catch(e){}
+  catat(toGroup?'grup':(SET.penerima||SET.nomor),kode,teks);
   if(NATIVE){NATIVE.send(num,text,F.foto?F.foto.split(',')[1]:'')}
   else{const url=num?`https://wa.me/${num}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`;window.open(url,'_blank')}
-  if(F.nama.trim()&&!SET.guru.includes(F.nama.trim())){SET.guru.push(F.nama.trim());saveSet()}
-  setTimeout(()=>ask('Pesan sudah dikirim di WhatsApp? Kosongkan formulir untuk izin berikutnya.',()=>{F=blank();store.set('ag.draft',{});$('fotoPrev').hidden=true;$('btnFotoX').hidden=true;renderForm();scrollTo(0,0)},'Ya, kosongkan'),900);
+  tanyaKosong();
 }
+
+/* ---------- kirim sebagai gambar (kartu izin) ---------- */
+const LOGO_SRC=(document.querySelector('.brand img')||{}).src||'';
+function muatGambar(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+function bungkus(x,teks,maks){const kata=String(teks).split(/\s+/),out=[];let b='';
+  kata.forEach(k=>{const c=b?b+' '+k:k;if(x.measureText(c).width>maks&&b){out.push(b);b=k}else b=c});if(b)out.push(b);return out.length?out:['-']}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+async function kartuIzin(f,kode){
+  try{await Promise.all(['800 52px "Baloo 2"','700 26px Nunito','800 30px Nunito','500 24px Nunito'].map(q=>document.fonts.load(q)))}catch(e){}
+  const logo=await muatGambar(LOGO_SRC),A=AKUN();
+  const W=1080,M=48,IN=M+44,TW=W-IN*2,FB='Nunito, system-ui, sans-serif',FD='"Baloo 2", Nunito, system-ui, sans-serif';
+  const subs=f.subs.filter(s=>s.nama.trim()),tl=subs.reduce((a,s)=>a+(+s.les||0),0),les=+f.les||0;
+  const WARNA={Sakit:'#C0392B','Keperluan keluarga':'#2E5E94','Tugas dinas / luar sekolah':'#1F8A4C','Cuti':'#7B3FB5'};
+  function gambar(x){
+    let y=M;
+    // kartu putih
+    x.fillStyle='#ECE6DA';x.fillRect(0,0,W,9999);
+    const tinggiKartu=x.__h?x.__h-M*2:9000;
+    x.save();rr(x,M,M,W-M*2,tinggiKartu,36);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.12)';x.shadowBlur=30;x.shadowOffsetY=8;x.fill();x.restore();
+    x.save();rr(x,M,M,W-M*2,tinggiKartu,36);x.clip();
+    // kepala
+    const g=x.createLinearGradient(0,M,W,M+230);g.addColorStop(0,'#1E3A5F');g.addColorStop(1,'#2E5E94');x.fillStyle=g;x.fillRect(M,M,W-M*2,230);
+    x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.arc(W-M-60,M+20,150,0,7);x.fill();
+    if(logo){x.save();x.beginPath();x.arc(IN+62,M+115,62,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(logo,IN+8,M+61,108,108);x.restore()}
+    const tx=logo?IN+150:IN;
+    x.fillStyle='#fff';x.font='800 50px '+FD;x.textBaseline='alphabetic';x.fillText('IZIN TIDAK MASUK',tx,M+108);
+    x.fillStyle='#F6B92B';x.font='800 30px '+FB;x.fillText('Yayasan IT Arisa'+(f.jenjang?'  ·  '+f.jenjang:''),tx,M+156);
+    y=M+230+50;
+    // nama besar + alasan
+    x.fillStyle='#8A93A0';x.font='700 24px '+FB;x.fillText('NAMA GURU',IN,y);y+=50;
+    x.fillStyle='#1E2A3A';x.font='800 44px '+FD;bungkus(x,f.nama.trim()||'-',TW).forEach(l=>{x.fillText(l,IN,y);y+=52});
+    if((f.jabatan||'').trim()){x.fillStyle='#5A6472';x.font='700 28px '+FB;bungkus(x,f.jabatan.trim(),TW).forEach(l=>{x.fillText(l,IN,y);y+=38})}
+    y+=18;
+    const al=f.alasan||'-',wa=WARNA[al]||'#B4541A';x.font='800 28px '+FB;const aw=x.measureText(al).width+48;
+    rr(x,IN,y-4,aw,52,26);x.fillStyle=wa;x.fill();x.fillStyle='#fff';x.fillText(al,IN+24,y+32);
+    x.fillStyle='#1E2A3A';x.font='800 28px '+FB;x.fillText((+f.hari||1)+' hari',IN+aw+20,y+32);
+    y+=100;
+    function baris(lab,val){x.fillStyle='#8A93A0';x.font='700 24px '+FB;x.fillText(lab,IN,y);y+=38;x.fillStyle='#1E2A3A';x.font='800 30px '+FB;bungkus(x,val,TW).forEach(l=>{x.fillText(l,IN,y);y+=40});y+=16}
+    baris('HARI / TANGGAL',tgl(f.tgl)||'-');
+    if(f.ket.trim())baris('KETERANGAN',f.ket.trim());
+    // garis
+    x.strokeStyle='#E5E0D5';x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(IN,y);x.lineTo(W-IN,y);x.stroke();x.setLineDash([]);y+=40;
+    // kotak les
+    const bw=(TW-24)/2,kurang=les>tl;
+    [[ 'Les ditinggalkan',les,'#FDEBDB','#B4541A'],['Les digantikan',tl,kurang?'#FDEBDB':'#E3F4E8',kurang?'#B4541A':'#1F8A4C']].forEach((k,i)=>{
+      const bx=IN+i*(bw+24);rr(x,bx,y,bw,130,22);x.fillStyle=k[2];x.fill();
+      x.fillStyle=k[3];x.font='800 56px '+FD;x.fillText(String(k[1]),bx+28,y+72);x.font='700 24px '+FB;x.fillText(k[0],bx+28,y+108)});
+    y+=130+24;
+    if(kurang){x.fillStyle='#B4541A';x.font='800 24px '+FB;x.fillText('⚠ '+(les-tl)+' les belum ada pengganti',IN,y+8);y+=48}else y+=10;
+    x.fillStyle='#8A93A0';x.font='700 24px '+FB;x.fillText('GURU PENGGANTI',IN,y);y+=42;
+    if(subs.length)subs.forEach((s,i)=>{x.fillStyle='#1E2A3A';x.font='800 30px '+FB;const t=(i+1)+'.  '+s.nama.trim();bungkus(x,t,TW-140).forEach((l,k)=>{x.fillText(l,IN,y);if(!k){x.fillStyle='#2E5E94';x.textAlign='right';x.fillText((+s.les||0)+' les',W-IN,y);x.textAlign='left';x.fillStyle='#1E2A3A'}y+=42})});
+    else{x.fillStyle='#1E2A3A';x.font='800 30px '+FB;x.fillText('-',IN,y);y+=42}
+    y+=14;
+    x.fillStyle='#8A93A0';x.font='700 24px '+FB;x.fillText('INVAL PRIBADI',IN,y);x.fillStyle='#1E2A3A';x.font='800 28px '+FB;x.fillText(f.inval==='ya'?'Ya':f.inval==='tidak'?'Tidak':'-',IN+260,y);y+=46;
+    if(f.foto||f.adaFoto){x.fillStyle='#8A93A0';x.font='700 24px '+FB;x.fillText('LAMPIRAN',IN,y);x.fillStyle='#1E2A3A';x.font='800 28px '+FB;x.fillText('Foto terlampir',IN+260,y);y+=46}
+    y+=24;
+    // kaki: kode keaslian
+    const kh=kode&&A?170:96;x.fillStyle='#F3F6FA';x.fillRect(M,y,W-M*2,kh+40);y+=52;
+    if(kode&&A){x.fillStyle='#5A6472';x.font='700 24px '+FB;x.fillText('🔒 KODE KEASLIAN',IN,y);y+=54;
+      x.fillStyle='#1F8A4C';x.font='800 46px ui-monospace, Menlo, Consolas, monospace';x.fillText(A.kodeTampil(kode),IN,y);y+=44;
+      x.fillStyle='#5A6472';x.font='600 22px '+FB;x.fillText('Cek: '+A.linkCek('').replace(/^https?:\/\//,'').replace(/\?k=$/,''),IN,y);y+=34}
+    else y-=10;
+    x.fillStyle='#8A93A0';x.font='italic 600 22px '+FB;x.fillText('Dikirim lewat aplikasi Absen Guru IT Arisa',IN,y);y+=46;
+    x.restore();
+    return y+M;
+  }
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=3000;
+  const h=Math.ceil(gambar(x));c.height=h;x.__h=h;gambar(x);
+  return c;
+}
+let IMG={blob:null,teks:'',nama:''};
+function teksSingkat(f,kode){const A=AKUN();const L=[`*Izin tidak masuk* — ${f.nama.trim()}${f.jenjang?' ('+f.jenjang+')':''}`,`${f.alasan||'-'} · ${tgl(f.tgl)}${(+f.hari||1)>1?' · '+(+f.hari)+' hari':''}`];
+  if(kode&&A)L.push(`🔒 Kode keaslian: *${A.kodeTampil(kode)}*`,`Cek keaslian: ${A.linkCek(kode)}`);return L.join('\n')}
+$('sendImg').onclick=async()=>{
+  if(!validate())return;
+  const b=$('sendImg');b.disabled=true;
+  try{
+    const A=AKUN(),kode=A?A.kodeBaru():'',teks=message(F,false);
+    const c=await kartuIzin(F,kode);
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+    catat('gambar',kode,teks);
+    IMG={blob,teks:teksSingkat(F,kode),nama:'Izin-'+F.nama.trim().replace(/[^\w ]+/g,'').trim().replace(/\s+/g,'-')+'-'+F.tgl+'.png'};
+    $('imgPrev').src=URL.createObjectURL(blob);$('imgM').hidden=false;
+  }catch(e){toast('Gambar gagal dibuat',true)}
+  b.disabled=false;
+};
+function simpanGambar(){const a=document.createElement('a');a.href=$('imgPrev').src;a.download=IMG.nama;document.body.appendChild(a);a.click();a.remove()}
+$('imgSave').onclick=()=>{simpanGambar();toast('Gambar tersimpan di HP')};
+$('imgShare').onclick=async()=>{
+  const files=[new File([IMG.blob],IMG.nama,{type:'image/png'})];
+  if(F.foto){try{const r=await fetch(F.foto);files.push(new File([await r.blob()],'lampiran.jpg',{type:'image/jpeg'}))}catch(e){}}
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files,text:IMG.teks});$('imgM').hidden=true;tanyaKosong()}catch(e){if(e&&e.name!=='AbortError')toast('Gagal membagikan',true)}
+    return;
+  }
+  // laptop / browser yang tidak bisa berbagi file: simpan gambar lalu buka WhatsApp
+  simpanGambar();window.open('https://wa.me/?text='+encodeURIComponent(IMG.teks),'_blank');
+  toast('Gambar tersimpan — lampirkan di WhatsApp');$('imgM').hidden=true;tanyaKosong();
+};
+$('imgX').onclick=()=>{$('imgM').hidden=true};
+if(NATIVE)$('sendImg').hidden=true;
 $('sendNo').onclick=()=>send(false);
 $('sendGrp').onclick=()=>send(true);
 window.onNativeResult=(what,ok,msg)=>{if(what==='send'&&!ok)toast(msg||'WhatsApp tidak ditemukan di HP ini',true)};
