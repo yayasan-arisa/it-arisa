@@ -213,7 +213,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
         kecilkan(f).then(function(k){return gs({aksi:'unggah',album:a.id,judul:a.judul,nama:nama,mime:'image/jpeg',data:k.data}).then(function(j){
           var e={id:j.id,w:k.w,h:k.h,u:P.uid,nm:P.nama,t:Date.now()},d={foto:FV.arrayUnion(e),n:FV.increment(1),upd:Date.now()};
           if(!a.sampul)d.sampul=j.id;
-          return A.db.collection('galeri').doc(a.id).update(d).then(function(){a.foto.push(e);a.n=(a.n||0)+1;if(!a.sampul)a.sampul=j.id})})})
+          return A.db.collection('galeri').doc(a.id).update(d).then(function(){try{localStorage.setItem('arisa.banner.baru','1')}catch(x){}a.foto.push(e);a.n=(a.n||0)+1;if(!a.sampul)a.sampul=j.id})})})
         .catch(function(e){gagal++;console.warn(e);toast(err(e),true)})
         .then(function(){done++;berjalan--;upd();if(CUR===a)renderAlbum();lanjut()});
       }

@@ -58,10 +58,41 @@
     fresh = fromCache().then(function(cur){
       // hemat kuota: cek perubahan paling sering tiap 15 menit per HP
       var paksa = false; try { paksa = !!localStorage.getItem('arisa.banner.baru'); localStorage.removeItem('arisa.banner.baru'); } catch (e) {}
-      if (!paksa && cur && cur.cek && Date.now() - cur.cek < CEK_GAP) return null;
+      var pc = A.cache && A.cache(), uid = (pc && pc.uid) || '';
+      if (!paksa && cur && cur.cek && (cur.uid || '') === uid && Date.now() - cur.cek < CEK_GAP) return null;   // ganti akun -> cek ulang
       return A.firebase().then(function(){ return A.db.collection('pengaturan').doc('banner').get(); }).then(function(meta){
         var m = meta.exists ? meta.data() : { ver: 0, urutan: [] };
-        if (cur && cur.ver === (m.ver || 0) && cur.bawaan === (m.bawaan !== false)) { cur.cek = Date.now(); toCache(cur); return null; }
+        var hari = m.galeri == null ? 30 : +m.galeri || 0;
+        return slideAdmin(A, m, cur).then(function(d){
+          return fotoGaleri(A, hari).then(function(gal){ d.gal = gal; }, function(e){ d.gal = (cur && cur.gal) || []; console.warn('banner galeri', e); })
+            .then(function(){ d.cek = Date.now(); d.hari = hari; d.uid = uid; return toCache(d).then(function(){ return d; }); });
+        });
+      });
+    }).catch(function(e){ console.warn('banner', e); return null; });
+    return fresh;
+  }
+
+  /* foto baru di Galeri ikut tampil di banner selama `hari` hari sejak diunggah (hanya untuk akun yang masuk) */
+  function fotoGaleri(A, hari){
+    var p = A.cache && A.cache();
+    if (!hari || !p || !A.BOLEH || !A.BOLEH[p.role]) return Promise.resolve([]);
+    var batas = Date.now() - hari * 864e5;
+    return A.db.collection('galeri').where('upd', '>=', batas).get().then(function(snap){
+      var L = [];
+      snap.docs.forEach(function(x){
+        var a = x.data(), baru = (a.foto || []).filter(function(f){ return f && f.id && (f.t || 0) >= batas; });
+        if (!baru.length) return;
+        baru.sort(function(f, g){ return (g.t || 0) - (f.t || 0); });
+        var pilih = baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
+        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, judul: a.judul || 'Album baru', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
+      });
+      L.sort(function(a, b){ return b.t - a.t; });
+      return L.slice(0, 6);
+    });
+  }
+
+  function slideAdmin(A, m, cur){
+        if (cur && cur.ver === (m.ver || 0) && cur.bawaan === (m.bawaan !== false)) return Promise.resolve(cur);
         var ur = m.urutan || [];
         if (m.teks) {
           // gambar tidak pernah berubah setelah diunggah: hanya unduh gambar yang belum ada di HP
@@ -70,20 +101,24 @@
           return Promise.all(ids.map(function(id){
             return punya[id] ? punya[id] : A.db.collection('slide').doc(id).get().then(function(x){ return x.exists ? x.data().img : null; });
           })).then(function(imgs){
-            var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, cek: Date.now(), slides: [] };
+            var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, slides: [] };
             ids.forEach(function(id, i){ if (imgs[i]) { var t = m.teks[id]; d.slides.push({ id: id, img: imgs[i], judul: t.judul || '', ket: t.ket || '', link: t.link || '' }); } });
-            return toCache(d).then(function(){ return d; });
+            return d;
           });
         }
         return A.db.collection('slide').get().then(function(snap){   // format lama
           var all = {}; snap.docs.forEach(function(x){ all[x.id] = x.data(); });
           var ord = ur.filter(function(id){ return all[id]; }).concat(Object.keys(all).filter(function(id){ return ur.indexOf(id) < 0; }));
-          var d = { ver: m.ver || 0, bawaan: m.bawaan !== false, cek: Date.now(), slides: ord.map(function(id){ var x = all[id]; return { id: id, img: x.img, judul: x.judul || '', ket: x.ket || '', link: x.link || '' }; }) };
-          return toCache(d).then(function(){ return d; });
+          return { ver: m.ver || 0, bawaan: m.bawaan !== false, slides: ord.map(function(id){ var x = all[id]; return { id: id, img: x.img, judul: x.judul || '', ket: x.ket || '', link: x.link || '' }; }) };
         });
-      });
-    }).catch(function(e){ console.warn('banner', e); return null; });
-    return fresh;
+  }
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function slideGaleri(g){
+    var t = /^(\d{4})-(\d\d)-(\d\d)/.exec(g.tgl || '');
+    return { id: g.id, gal: 1, img: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(g.foto) + '&sz=w1600',
+      alt: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(g.foto) + '=w1600',
+      judul: '📸 ' + g.judul, ket: 'Foto baru di Galeri · ' + g.n + ' foto' + (t ? ' · ' + (+t[3]) + ' ' + BLN[+t[2] - 1] + ' ' + t[1] : ''),
+      href: 'galeri/index.html?a=' + encodeURIComponent(g.album) };
   }
 
   function mount(host, opt){
@@ -101,12 +136,13 @@
     function render(){
       host.classList.toggle('one', SL.length < 2);
       track.innerHTML = SL.map(function(s, i){
-        var go = (s.link && opt.link) ? '<span class="bz-go">Buka ' + esc(APPS[s.link] || 'aplikasi') + ' ' + AR + '</span>' : '';
+        var go = s.href ? '<span class="bz-go">Lihat album ' + AR + '</span>' : (s.link && opt.link) ? '<span class="bz-go">Buka ' + esc(APPS[s.link] || 'aplikasi') + ' ' + AR + '</span>' : '';
         var lab = ' role="group" aria-label="' + (i + 1) + ' dari ' + SL.length + '"';
         if (s.def) return '<div class="bz-sl def" style="--g:' + s.g + '" data-i="' + i + '"' + lab + '><span class="bz-bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bz-bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="bz-sh"></div>' +
           '<img class="bz-art' + (s.logo ? ' logo' : '') + '" src="' + s.art + '" alt="" draggable="false"><div class="bz-tx"><b>' + esc(s.judul) + '</b><span>' + esc(s.ket) + '</span>' + go + '</div></div>';
         var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
-        return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '" alt="" draggable="false"><img class="bz-ph" src="' + s.img + '" alt="' + esc(s.judul) + '" draggable="false">' + tx + '</div>';
+        var oe = s.alt ? ' onerror="if(!this.dataset.c){this.dataset.c=1;this.src=\'' + s.alt + '\'}"' : '';
+        return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '"' + oe + ' alt="" draggable="false"><img class="bz-ph" src="' + s.img + '"' + oe + ' alt="' + esc(s.judul) + '" draggable="false">' + tx + '</div>';
       }).join('');
       dots.innerHTML = SL.map(function(s, i){ return '<button aria-label="Slide ' + (i + 1) + '" data-i="' + i + '"></button>'; }).join('');
       if (idx >= SL.length) idx = 0;
@@ -141,6 +177,7 @@
       if (moved) { moved = false; return; }
       if (e.target.closest('.bz-nav,.bz-dots')) return;
       var s = SL[idx]; if (!s) return;
+      if (s.href) { location.href = ROOT + s.href; return; }
       if (s.link && opt.link) { location.href = ROOT + s.link + '/index.html'; return; }
       if (s.img) lightbox(s);
     });
@@ -154,8 +191,10 @@
     }
     function apply(d){
       if (!d || !Array.isArray(d.slides)) return;
-      var s = d.ver + '|' + d.slides.length + '|' + d.bawaan; if (s === sig) return; sig = s;
-      SL = d.slides.length ? d.slides.concat(d.bawaan === false ? [] : DEFS) : DEFS;
+      var now = Date.now(), gal = (d.gal || []).filter(function(g){ return g.sampai > now; }).map(slideGaleri);   // lewat masa tampil -> hilang
+      var s = d.ver + '|' + d.slides.length + '|' + d.bawaan + '|' + gal.map(function(g){ return g.id + g.img; }).join(','); if (s === sig) return; sig = s;
+      var mine = d.slides.concat(gal);
+      SL = mine.length ? mine.concat(d.bawaan === false ? [] : DEFS) : DEFS;
       // foto saja tanpa tautan juga bisa diperbesar
       render();
     }

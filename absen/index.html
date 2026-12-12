@@ -263,23 +263,24 @@ function update(){
 const AKUN=()=>{try{const A=window.ArisaAkun;return A&&A.aktif&&A.kodeBaru?A:null}catch(e){return null}};
 /* wa=true: format WhatsApp (*tebal*, _miring_) + kode keaslian; wa=false: teks polos untuk pratinjau */
 function message(f,wa,kode){
-  const B=x=>wa?`*${x}*`:x,I=x=>wa?`_${x}_`:x;
+  const B=x=>wa?`*${x}*`:x,I=x=>wa?`_${x}_`:x,GARIS='====================',TIPIS='--------------------';
   const subs=f.subs.filter(s=>s.nama.trim()),t=subs.reduce((a,s)=>a+(+s.les||0),0);
-  const L=[B('IZIN TIDAK MASUK GURU'),B('Yayasan IT Arisa')+(f.jenjang?` — ${f.jenjang}`:''),'',
+  const L=[GARIS,B('IZIN TIDAK MASUK GURU'),B('Yayasan IT Arisa')+(f.jenjang?` — ${f.jenjang}`:''),GARIS,'',
     `${B('Nama:')} ${f.nama.trim()||'-'}`,
     `${B('Jabatan:')} ${(f.jabatan||'').trim()||'-'}`,
     `${B('Hari/Tanggal:')} ${tgl(f.tgl)||'-'}`,
     `${B('Lama izin:')} ${+f.hari||1} hari`,
-    `${B('Alasan:')} ${f.alasan||'-'}${f.ket.trim()?` (${f.ket.trim()})`:''}`,'',
+    `${B('Alasan:')} ${f.alasan||'-'}${f.ket.trim()?` (${f.ket.trim()})`:''}`,'',TIPIS,
     `${B('Les ditinggalkan:')} ${+f.les||0} les`,
     `${B('Les digantikan:')} ${t} les${(+f.les||0)>t?` (${(+f.les||0)-t} les belum ada pengganti)`:''}`];
   if(subs.length){L.push(B('Guru pengganti:'));subs.forEach((s,i)=>L.push(`  ${i+1}. ${s.nama.trim()} — ${+s.les||0} les`))}
   else L.push(`${B('Guru pengganti:')} -`);
-  L.push('',`${B('Inval pribadi:')} ${f.inval==='ya'?'Ya':f.inval==='tidak'?'Tidak':'-'}`);
+  L.push(`${B('Inval pribadi:')} ${f.inval==='ya'?'Ya':f.inval==='tidak'?'Tidak':'-'}`);
   if(f.foto||f.adaFoto)L.push(`${B('Lampiran:')} foto terlampir`);
-  L.push('',I('Dikirim lewat aplikasi Absen Guru IT Arisa'));
+  L.push(TIPIS,I('Dikirim lewat aplikasi Absen Guru IT Arisa'));
   const A=AKUN();
   if(wa&&kode&&A)L.push(`🔒 Kode keaslian: ${B(A.kodeTampil(kode))}`,`Cek keaslian: ${A.linkCek(kode)}`);
+  L.push(GARIS);
   return L.join('\n');
 }
 
