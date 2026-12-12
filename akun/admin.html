@@ -44,6 +44,8 @@ td.n{text-align:right;white-space:nowrap}
 .u .who b{font-size:15px}.u .who div{color:var(--mut);font-size:12px;word-break:break-all}
 .u .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .u .ctl select{flex:1 1 120px;width:auto;min-width:0}.u .ctl .rb{flex:0 0 86px;width:86px;text-transform:uppercase;text-align:center}.u .ctl [hidden]{display:none}
+.u .ctl .del{background:#fff;color:#C0392B;border:1px solid #E6B0AA}
+.u .who .ed{border:0;background:none;padding:2px 4px;font-size:14px;cursor:pointer;vertical-align:1px;opacity:.75}.u .who .ed:hover{opacity:1}
 .u .who .mk{color:var(--navy);font-weight:800;font-size:13px;margin-top:2px}
 @media(min-width:700px){.u{grid-template-columns:1fr 420px;align-items:center}}
 .empty{color:var(--mut);text-align:center;padding:24px}
@@ -182,10 +184,9 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
       if(!p){location.replace('index.html?next='+encodeURIComponent(location.href));return}
       ME=p;$('load').classList.add('hide');
       if(p.role!=='admin'&&p.role!=='kepsek'){$('deny').classList.remove('hide');return}
-      var jj=A.jenjang(p.unit);if(p.role==='kepsek'&&jj)$('gUnit').value=$('fUnit').value=jj;
-      $('tUser').classList.toggle('hide',p.role!=='admin');$('tBan').classList.toggle('hide',p.role!=='admin');$('tGal').classList.toggle('hide',p.role!=='admin');
+            
       tab('rekap');muat();
-      if(p.role==='admin')muatUser();
+      muatUser();
     });
   }).catch(function(e){$('load').innerHTML='<div class="card">Gagal memuat: '+esc(err(e))+'</div>'});
 
@@ -460,7 +461,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
     A.db.collection('users').get().then(function(s){
       USERS=s.docs.map(function(x){var o=x.data();o.uid=x.id;return o});
       var ord={pending:0,guru:1,kepsek:2,admin:3,murid:4,nonaktif:5};
-      USERS.sort(function(a,b){return (ord[a.role]||9)-(ord[b.role]||9)||(a.nama||'').localeCompare(b.nama||'')});
+      USERS.sort(function(a,b){return (a.role in ord?ord[a.role]:9)-(b.role in ord?ord[b.role]:9)||(a.nama||'').localeCompare(b.nama||'')});
       var np=USERS.filter(function(u){return u.role==='pending'}).length;
       $('nPend').textContent=np?'('+np+')':'';
       if(np)toast(np+' akun menunggu persetujuan');
@@ -479,10 +480,10 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
       var kopt='<option value="">Kelas…</option><option value="-1">TK A</option><option value="0">TK B</option>';for(var i=1;i<=9;i++)kopt+='<option value="'+i+'">Kelas '+i+'</option>';kopt+='<option value="10">Lulus</option>';
       var kctl=u.role==='murid'||u.role==='pending'?'<select class="k"'+(u.role==='murid'?'':' hidden')+'>'+kopt.replace('value="'+(kk?Math.min(kk.t,10):'x')+'"','value="'+(kk?Math.min(kk.t,10):'x')+'" selected')+'</select>'+
         '<input class="rb" maxlength="3" placeholder="Rombel" value="'+esc(u.rombel||'')+'"'+(u.role==='murid'?'':' hidden')+'>':'';
-      return '<div class="u" data-uid="'+esc(u.uid)+'"><div class="who"><b>'+nmLink(u.uid,u.nama)+'</b> <span class="tag'+cls+'">'+esc(ROLE[u.role]||u.role)+'</span><div>'+esc(u.email)+'</div>'+info+'</div>'+
+      return '<div class="u" data-uid="'+esc(u.uid)+'"><div class="who"><b>'+nmLink(u.uid,u.nama)+'</b> <button class="ed" title="Ubah nama" aria-label="Ubah nama">✏️</button> <span class="tag'+cls+'">'+esc(ROLE[u.role]||u.role)+'</span><div>'+esc(u.email)+'</div>'+info+'</div>'+
         '<div class="ctl">'+kctl+'<select class="r">'+opt([['pending','Menunggu'],['guru','Guru'],['kepsek','Kepala Sekolah'],['admin','Admin'],['murid','Murid'],['nonaktif','Nonaktif']],u.role)+'</select>'+
         '<select class="n"'+(u.role==='murid'?' hidden':'')+'>'+opt([['','Unit…']].concat(A.UNIT.indexOf(u.unit)<0&&u.unit?[[u.unit,u.unit]]:[]).concat(A.UNIT.map(function(x){return[x,x]})),u.unit||'')+'</select>'+
-        '<button class="btn s'+(u.role==='pending'?' y':'')+'">'+(u.role==='pending'?'Setujui':'Simpan')+'</button></div></div>'}).join(''):'<div class="empty">Tidak ada pengguna.</div>';
+        '<button class="btn s'+(u.role==='pending'?' y':'')+'">'+(u.role==='pending'?'Setujui':'Simpan')+'</button>'+(u.uid===ME.uid?'':'<button class="btn s del" title="Hapus akun">Hapus</button>')+'</div></div>'}).join(''):'<div class="empty">Tidak ada pengguna.</div>';
   }
   $('uCari').oninput=tampilUser;$('uFil').onchange=tampilUser;$('uKls').onchange=tampilUser;
   $('uList').addEventListener('change',function(e){if(!e.target.classList.contains('r'))return;var row=e.target.closest('.u'),m=e.target.value==='murid';
@@ -490,11 +491,27 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
   $('uList').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     var row=b.closest('.u'),uid=row.dataset.uid,u=USERS.find(function(x){return x.uid===uid});
+    if(b.classList.contains('del')){
+      if(!confirm('Hapus akun '+(u.nama||'')+' ('+(u.email||'')+')?\n\nAkun ini langsung tidak bisa membuka aplikasi. Kalau orangnya mendaftar lagi, akan masuk "Menunggu persetujuan" lagi.\n\nSupaya tidak bisa mendaftar ulang, pilih peran "Nonaktif" lalu Simpan (jangan dihapus).'))return;
+      b.disabled=true;
+      A.db.collection('users').doc(uid).delete().then(function(){USERS=USERS.filter(function(x){return x.uid!==uid});toast('Akun dihapus: '+(u.nama||u.email));
+        $('nPend').textContent=(function(c){return c?'('+c+')':''})(USERS.filter(function(x){return x.role==='pending'}).length);tampilUser()})
+        .catch(function(e2){b.disabled=false;toast(err(e2))});
+      return;
+    }
+    if(b.classList.contains('ed')){
+      var nb=prompt('Nama baru untuk '+(u.email||'')+':',u.nama||'');if(nb===null)return;
+      nb=nb.replace(/\s+/g,' ').trim().slice(0,60);if(nb.length<2){toast('Nama terlalu pendek');return}if(nb===u.nama)return;
+      b.disabled=true;
+      A.db.collection('users').doc(uid).update({nama:nb}).then(function(){u.nama=nb;toast('Nama diubah: '+nb);tampilUser()})
+        .catch(function(e2){b.disabled=false;toast(err(e2))});
+      return;
+    }
     var r=row.querySelector('.r').value,n=row.querySelector('.n').value;
     if(b.textContent==='Setujui'&&r==='pending')r=/^Kepala Sekolah/.test(n)?'kepsek':/^Murid/.test(n)?'murid':'guru';
     var upd={role:r,unit:n},ks=row.querySelector('.k');
     if(r==='murid'&&ks&&ks.value!==''){var t=+ks.value;upd.kelas=t;upd.rombel=row.querySelector('.rb').value.trim().toUpperCase().slice(0,3);upd.ta=A.taKini();upd.unit=A.unitKelas(t)}
-    if(uid===ME.uid&&r!=='admin'&&!confirm('Anda mengubah peran akun Anda sendiri dan bisa kehilangan akses admin. Lanjut?'))return;
+    if(uid===ME.uid&&r!=='admin'&&r!=='kepsek'&&!confirm('Anda mengubah peran akun Anda sendiri dan bisa kehilangan akses admin. Lanjut?'))return;
     b.disabled=true;
     A.db.collection('users').doc(uid).update(upd).then(function(){Object.assign(u,upd);toast('Tersimpan: '+(u.nama||u.email)+' → '+ROLE[r]);
       $('nPend').textContent=(function(c){return c?'('+c+')':''})(USERS.filter(function(x){return x.role==='pending'}).length);tampilUser()})

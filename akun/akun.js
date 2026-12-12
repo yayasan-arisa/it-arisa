@@ -11,6 +11,7 @@
   try { if (typeof ADMIN_EMAIL !== 'undefined' && /@/.test(ADMIN_EMAIL)) ADMIN = String(ADMIN_EMAIL).trim().toLowerCase(); } catch (e) {}
 
   var STAFF = { guru: 1, kepsek: 1, admin: 1 };            // guru & pimpinan: semua modul
+  var ADMIN_ROLE = { admin: 1, kepsek: 1 };                 // kepala sekolah punya hak admin
   var BOLEH = { guru: 1, kepsek: 1, admin: 1, murid: 1 };   // boleh masuk aplikasi (murid: hanya Belajar)
   var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Operator Sekolah', 'Yayasan',
               'Murid TK', 'Murid SD', 'Murid SMP'];
@@ -45,7 +46,7 @@
   function setCache(p){ if (p) jset('arisa.akun', p); else rawRem('arisa.akun'); }
 
   var A = window.ArisaAkun = {
-    aktif: !!CFG, root: ROOT, akun: AK, admin: ADMIN, STAFF: STAFF, BOLEH: BOLEH, unitMurid: murid,
+    aktif: !!CFG, root: ROOT, akun: AK, admin: ADMIN, STAFF: STAFF, BOLEH: BOLEH, ADMIN_ROLE: ADMIN_ROLE, unitMurid: murid,
     taKini: taKini, namaKelas: namaKelas, unitKelas: unitKelas, kelasKini: kelasKini, umur: umur, kiraTingkat: kiraTingkat,
     cache: cache, setCache: setCache, ready: null, UNIT: UNIT, jenjang: jenjang
   };
@@ -91,7 +92,7 @@
   }
   var laguT = 0;
   // Bel Sekolah: hanya admin yang boleh menambah / menghapus lagu
-  if (PAGE !== 'akun' && /\/bel\//.test(location.pathname)) { var cb = cache(); if (!cb || cb.role !== 'admin') document.documentElement.classList.add('bukan-admin'); }
+  if (PAGE !== 'akun' && /\/bel\//.test(location.pathname)) { var cb = cache(); if (!cb || !ADMIN_ROLE[cb.role]) document.documentElement.classList.add('bukan-admin'); }
   var META_K = 'arisa.sync.meta', meta = jget(META_K, {}), quiet = false, dirtyT = 0;
   function touch(k){
     if (quiet || skip(k)) return;
@@ -404,7 +405,7 @@
     var p = cache();
     if (laguJalan || !p || !STAFF[p.role] || !navigator.onLine || !window.indexedDB) return Promise.resolve();
     laguJalan = true;
-    var admin = p.role === 'admin', url = '', db, ref, daftar = [], ubahDaftar = false, naik = 0, turun = 0;
+    var admin = !!ADMIN_ROLE[p.role], url = '', db, ref, daftar = [], ubahDaftar = false, naik = 0, turun = 0;
     function ambil(id){ return idb(db, 'readonly', function(st){ return st.get(id); }); }
     return A.firebase().then(function(){
       if (!A.auth.currentUser) throw new Error('belum masuk');

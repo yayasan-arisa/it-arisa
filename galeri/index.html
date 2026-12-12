@@ -103,7 +103,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 <script>
 (function(){
   var A=window.ArisaAkun,G=window.ArisaGaleri,$=function(i){return document.getElementById(i)};
-  var DIDORONG=false,P=A&&A.cache(),STAF=!!(P&&A.STAFF[P.role]),ADMIN=!!(P&&P.role==='admin'),URL_GS='',ALB=[],CUR=null,unitF='';
+  var DIDORONG=false,P=A&&A.cache(),STAF=!!(P&&A.STAFF[P.role]),ADMIN=!!(P&&A.ADMIN_ROLE[P.role]),URL_GS='',ALB=[],CUR=null,unitF='';
   var UNIT=['Yayasan','TK','SD','SMP'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function tgl(s){var p=String(s||'').split('-');return p.length===3?(+p[2])+' '+BL[+p[1]-1]+' '+p[0]:''}
