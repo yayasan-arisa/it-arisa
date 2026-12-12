@@ -166,6 +166,10 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       var out=[];
       if(bolehUbah(a)&&a.sampul!==f.id){var s=document.createElement('button');s.className='gl-b';s.textContent='Jadikan sampul';
         s.onclick=function(){A.db.collection('galeri').doc(a.id).update({sampul:f.id,upd:Date.now()}).then(function(){a.sampul=f.id;toast('Sampul album diganti');s.remove()}).catch(function(e){toast(err(e),true)})};out.push(s)}
+      if(bolehUbah(a)){var bn=document.createElement('button');bn.className='gl-b';var diBanner=function(){return a.banner===f.id};bn.textContent=diBanner()?'✓ Foto banner':'Tampilkan di banner';
+        bn.onclick=function(){var v=diBanner()?'':f.id;bn.disabled=true;
+          A.db.collection('galeri').doc(a.id).update({banner:v,upd:Date.now()}).then(function(){a.banner=v;try{localStorage.setItem('arisa.banner.baru','1')}catch(x){}
+            toast(v?'Foto ini yang tampil di banner':'Banner kembali memakai sampul / foto terbaru');bn.textContent=diBanner()?'✓ Foto banner':'Tampilkan di banner'}).catch(function(e){toast(err(e),true)}).then(function(){bn.disabled=false})};out.push(bn)}
       if(ADMIN||(STAF&&f.u===P.uid)){var d=document.createElement('button');d.className='gl-b';d.textContent='Hapus';d.style.color='#FFB4A8';
         d.onclick=function(){if(!confirm('Hapus foto ini dari galeri?'))return;d.disabled=true;
           hapusFoto(a,f).then(function(){toast('Foto dihapus');var k=F.indexOf(f);if(k>=0)F.splice(k,1);ctl.segarkan();renderAlbum()}).catch(function(e){d.disabled=false;toast(err(e),true)})};out.push(d)}
@@ -188,7 +192,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     return gs({aksi:'hapus',id:f.id}).catch(function(e){if(/not found|tidak ditemukan|Unexpected error|No item/i.test(e.message))return;throw e}).then(function(){
       var d={foto:FV.arrayRemove(f),n:FV.increment(-1),upd:Date.now()};if(a.sampul===f.id)d.sampul='';
       return A.db.collection('galeri').doc(a.id).update(d)}).then(function(){
-      a.foto=a.foto.filter(function(x){return x.id!==f.id});a.n=Math.max(0,(a.n||1)-1);if(a.sampul===f.id)a.sampul=''});
+      a.foto=a.foto.filter(function(x){return x.id!==f.id});a.n=Math.max(0,(a.n||1)-1);if(a.sampul===f.id)a.sampul='';if(a.banner===f.id)a.banner=''});
   }
   /* perkecil foto (maks 2048 px, JPEG) — sekaligus membuang data lokasi GPS dari foto */
   function kecilkan(file){

@@ -84,7 +84,8 @@
         var a = x.data(), baru = (a.foto || []).filter(function(f){ return f && f.id && (f.t || 0) >= batas; });
         if (!baru.length) return;
         baru.sort(function(f, g){ return (g.t || 0) - (f.t || 0); });
-        var pilih = baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
+        // foto pilihan untuk banner (dipilih di Galeri) > sampul > foto terbaru
+        var pilih = (a.foto || []).filter(function(f){ return f && a.banner && f.id === a.banner; })[0] || baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
         L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
       });
       L.sort(function(a, b){ return b.t - a.t; });
