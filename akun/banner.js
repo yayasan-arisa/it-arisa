@@ -23,6 +23,7 @@
     '.bz-tx{position:absolute;left:0;right:0;bottom:0;padding:22px 26px 36px;font-family:Nunito,system-ui,sans-serif}' +
     '.bz-tx b{display:block;font:800 clamp(19px,4vw,32px)/1.12 "Baloo 2",system-ui;text-shadow:0 2px 12px rgba(0,0,0,.35)}' +
     '.bz-tx span{display:block;margin-top:6px;font-weight:700;font-size:clamp(13px,2vw,16px);opacity:.92;max-width:640px}' +
+    '.bz-tx>b,.bz-tx>span:not(.bz-go){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
     '.bz-tx a.bz-go,.bz-tx span.bz-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#F6B92B;color:#1E2A3A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;width:auto;opacity:1;text-decoration:none}' +
     '.bz-sl.def{background:var(--g)}' +
     '.bz-sl.def .bz-art{position:absolute;right:6%;top:50%;transform:translateY(-58%) rotate(-6deg);width:min(32%,220px);aspect-ratio:1;border-radius:28%;box-shadow:0 20px 40px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.85)}' +
@@ -84,7 +85,7 @@
         if (!baru.length) return;
         baru.sort(function(f, g){ return (g.t || 0) - (f.t || 0); });
         var pilih = baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
-        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, judul: a.judul || 'Album baru', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
+        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
       });
       L.sort(function(a, b){ return b.t - a.t; });
       return L.slice(0, 6);
@@ -117,7 +118,7 @@
     var t = /^(\d{4})-(\d\d)-(\d\d)/.exec(g.tgl || '');
     return { id: g.id, gal: 1, img: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(g.foto) + '&sz=w1600',
       alt: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(g.foto) + '=w1600',
-      judul: '📸 ' + g.judul, ket: 'Foto baru di Galeri · ' + g.n + ' foto' + (t ? ' · ' + (+t[3]) + ' ' + BLN[+t[2] - 1] + ' ' + t[1] : ''),
+      judul: g.judul, ket: g.ket || (t ? (+t[3]) + ' ' + BLN[+t[2] - 1] + ' ' + t[1] : ''),
       href: 'galeri/index.html?a=' + encodeURIComponent(g.album) };
   }
 
@@ -136,7 +137,7 @@
     function render(){
       host.classList.toggle('one', SL.length < 2);
       track.innerHTML = SL.map(function(s, i){
-        var go = s.href ? '<span class="bz-go">Lihat album ' + AR + '</span>' : (s.link && opt.link) ? '<span class="bz-go">Buka ' + esc(APPS[s.link] || 'aplikasi') + ' ' + AR + '</span>' : '';
+        var go = s.href ? '' : (s.link && opt.link) ? '<span class="bz-go">Buka ' + esc(APPS[s.link] || 'aplikasi') + ' ' + AR + '</span>' : '';
         var lab = ' role="group" aria-label="' + (i + 1) + ' dari ' + SL.length + '"';
         if (s.def) return '<div class="bz-sl def" style="--g:' + s.g + '" data-i="' + i + '"' + lab + '><span class="bz-bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bz-bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="bz-sh"></div>' +
           '<img class="bz-art' + (s.logo ? ' logo' : '') + '" src="' + s.art + '" alt="" draggable="false"><div class="bz-tx"><b>' + esc(s.judul) + '</b><span>' + esc(s.ket) + '</span>' + go + '</div></div>';

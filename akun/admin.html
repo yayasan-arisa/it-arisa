@@ -483,8 +483,8 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
   function tglPanjang(){var d=new Date(),H=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return H[d.getDay()]+', '+d.getDate()+' '+B[d.getMonth()]+' '+d.getFullYear()}
   function tampilLap(){
     var akun=USERS.filter(function(u){return /^(guru|kepsek|admin|pending)$/.test(u.role)});
-    var G={},URUT=['TK','SD','SMP','Yayasan'];
-    akun.forEach(function(u){var g=A.jenjang(u.unit)||'Yayasan';(G[g]=G[g]||[]).push(u)});
+    var G={},URUT=['TK','SD','SMP','Staf Tata Usaha','Operator Sekolah','Yayasan'];
+    akun.forEach(function(u){var g=A.jenjang(u.unit)||(u.unit||'').trim()||'Lainnya';(G[g]=G[g]||[]).push(u)});
     Object.keys(G).forEach(function(g){if(URUT.indexOf(g)<0)URUT.push(g);G[g].sort(function(a,b){return(a.nama||'').localeCompare(b.nama||'')})});
     var tunggu=akun.filter(function(u){return u.role==='pending'}).length,GARIS='━━━━━━━━━━━━━━━',app=new URL(A.root,location.href).href;
     $('lapSdh').textContent=akun.length;$('lapTgu').textContent=tunggu;
