@@ -79,20 +79,25 @@
     return fresh;
   }
 
-  /* foto baru di Galeri ikut tampil di banner selama `hari` hari sejak diunggah (hanya untuk akun yang masuk) */
+  /* foto baru di Galeri ikut tampil di banner selama `hari` hari sejak diunggah.
+     Akun yang masuk: semua album. Belum masuk (halaman login, dilihat siapa saja): hanya album yang
+     dicentang "orang tua bisa melihat" (publik), dan bila diketuk membuka halaman album publik. */
   function fotoGaleri(A, hari){
     var p = A.cache && A.cache();
-    if (!hari || !p || !A.BOLEH || !A.BOLEH[p.role]) return Promise.resolve([]);
+    if (!hari) return Promise.resolve([]);
+    var masuk = !!(p && A.BOLEH && A.BOLEH[p.role]);
     var batas = Date.now() - hari * 864e5;
-    return A.db.collection('galeri').where('upd', '>=', batas).get().then(function(snap){
+    var q = masuk ? A.db.collection('galeri').where('upd', '>=', batas) : A.db.collection('galeri').where('publik', '==', true);
+    return q.get().then(function(snap){
       var L = [];
       snap.docs.forEach(function(x){
-        var a = x.data(), baru = (a.foto || []).filter(function(f){ return f && f.id && (f.t || 0) >= batas; });
+        var a = x.data(); if (!masuk && !((a.upd || 0) >= batas)) return;
+        var baru = (a.foto || []).filter(function(f){ return f && f.id && (f.t || 0) >= batas; });
         if (!baru.length) return;
         baru.sort(function(f, g){ return (g.t || 0) - (f.t || 0); });
         // foto pilihan untuk banner (dipilih di Galeri) > sampul > foto terbaru
         var pilih = (a.foto || []).filter(function(f){ return f && a.banner && f.id === a.banner; })[0] || baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
-        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, oleh: pilih.nm || a.olehNama || '', judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
+        L.push({ id: 'g_' + x.id, album: x.id, pub: !masuk, foto: pilih.id, oleh: pilih.nm || a.olehNama || '', judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
       });
       L.sort(function(a, b){ return b.t - a.t; });
       return L.slice(0, 6);
@@ -144,7 +149,7 @@
     return { id: g.id, gal: 1, img: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(g.foto) + '&sz=w1600',
       alt: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(g.foto) + '=w1600',
       judul: g.judul, ket: g.ket || (t ? (+t[3]) + ' ' + BLN[+t[2] - 1] + ' ' + t[1] : ''),
-      href: 'galeri/index.html?a=' + encodeURIComponent(g.album), oleh: g.oleh || '', t: g.t || 0 };
+      href: (g.pub ? 'akun/album.html?a=' : 'galeri/index.html?a=') + encodeURIComponent(g.album), oleh: g.oleh || '', t: g.t || 0 };
   }
   function slideDok(g){
     var s = slideGaleri(g); s.href = 'dokumentasi/index.html'; s.olehFoto = g.olehFoto || ''; s.oleh = g.oleh || 'Guru'; return s;
@@ -228,6 +233,7 @@
       var now = Date.now(), gal = (d.gal || []).filter(function(g){ return g.sampai > now; }).map(slideGaleri);   // lewat masa tampil -> hilang
       // dokumentasi hanya untuk guru/staf yang sedang masuk (bukan murid, bukan akun lain di HP yang sama)
       var A = window.ArisaAkun, pc = A && A.cache && A.cache();
+      if (!(pc && A.BOLEH && A.BOLEH[pc.role])) gal = gal.filter(function(g){ return /album\.html/.test(g.href); });   // belum masuk: hanya album publik
       var bolehDok = !!(pc && A.STAFF && A.STAFF[pc.role] && (d.uid || '') === pc.uid);
       var dok = bolehDok ? (d.dok || []).filter(function(g){ return g.sampai > now; }).map(slideDok) : [];
       gal = dok.concat(gal).sort(function(a, b){ return (b.t || 0) - (a.t || 0); });
