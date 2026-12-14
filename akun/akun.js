@@ -13,7 +13,7 @@
   var STAFF = { guru: 1, kepsek: 1, admin: 1 };            // guru & pimpinan: semua modul
   var ADMIN_ROLE = { admin: 1, kepsek: 1 };                 // kepala sekolah punya hak admin
   var BOLEH = { guru: 1, kepsek: 1, admin: 1, murid: 1 };   // boleh masuk aplikasi (murid: hanya Belajar)
-  var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Operator Sekolah', 'Yayasan',
+  var UNIT = ['Guru TK', 'Guru SD', 'Guru SMP', 'Kepala Sekolah TK', 'Kepala Sekolah SD', 'Kepala Sekolah SMP', 'Staf Tata Usaha', 'Pembina Pramuka', 'Operator Sekolah', 'Yayasan',
               'Murid TK', 'Murid SD', 'Murid SMP'];
   function murid(unit){ return /^Murid /.test(unit || ''); }
 
@@ -316,7 +316,7 @@
         jset('arisa.use.hari', hariK);
       } else {
       // ringkasan bulanan per guru (untuk "Guru paling aktif" di beranda): 1 dokumen per guru per bulan
-      var FV2 = firebase.firestore.FieldValue, st = {}; b2 = /^(Guru (TK|SD|SMP)|Staf Tata Usaha)$/.test(p.unit || '') ? A.db.batch() : null;
+      var FV2 = firebase.firestore.FieldValue, st = {}; b2 = /^(Guru (TK|SD|SMP)|Staf Tata Usaha|Pembina Pramuka)$/.test(p.unit || '') ? A.db.batch() : null;
       done.forEach(function(id){ var r = q[id], bl = r.tgl.slice(0, 7), o = st[bl] || (st[bl] = { total: 0, m: {} });
         o.total += r.detik; o.m[r.modul] = (o.m[r.modul] || 0) + r.detik; });
       var fotoK = rawGet('arisa.use.foto') || '', fotoBaru = '';   // foto ikut dikirim hanya saat berubah / bulan baru
@@ -350,7 +350,7 @@
   });
 
   /* "Guru paling aktif" bulan ini (beranda): dibaca dari statistik/{uid_bulan}, disimpan di HP 30 menit (hemat kuota) */
-  var GURU_UNIT = /^(Guru (TK|SD|SMP)|Staf Tata Usaha)$/;   // ikut peringkat Guru Aktif
+  var GURU_UNIT = /^(Guru (TK|SD|SMP)|Staf Tata Usaha|Pembina Pramuka)$/;   // ikut peringkat Guru Aktif
   A.teraktif = function(paksa, bulan){
     var p = cache(); if (!p || !STAFF[p.role]) return Promise.resolve(null);
     var kini = tglLokal(Date.now()).slice(0, 7), bl = bulan || kini, c = bl === kini ? jget('arisa.use.top3', null) : null;
