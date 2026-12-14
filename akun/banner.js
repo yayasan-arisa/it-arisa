@@ -23,13 +23,13 @@
     '.bz-tx{position:absolute;left:0;right:0;bottom:0;padding:22px 26px 36px;font-family:Nunito,system-ui,sans-serif}' +
     '.bz-tx b{display:block;font:800 clamp(19px,4vw,32px)/1.12 "Baloo 2",system-ui;text-shadow:0 2px 12px rgba(0,0,0,.35)}' +
     '.bz-tx span{display:block;margin-top:6px;font-weight:700;font-size:clamp(13px,2vw,16px);opacity:.92;max-width:640px}' +
-    '.bz-tx>b,.bz-tx>span:not(.bz-go):not(.bz-by){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
+    '.bz-tx>b,.bz-tx>span:not(.bz-go){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
     '.bz-tx a.bz-go,.bz-tx span.bz-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#F6B92B;color:#1E2A3A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;width:auto;opacity:1;text-decoration:none}' +
-    '.bz-by{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;margin:0 0 6px!important;padding:2px 10px 2px 2px;border-radius:999px;background:rgba(6,12,22,.55);font:800 12px/1 Nunito,system-ui!important;opacity:1!important;-webkit-line-clamp:unset!important}' +
+    '.bz-by{position:absolute;left:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:3px 11px 3px 3px;border-radius:999px;background:rgba(6,12,22,.6);color:#fff;font:800 12px/1 Nunito,system-ui;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
     '.bz-by i{flex:none;width:22px;height:22px;border-radius:50%;background:#F6B92B;color:#1E2A3A;display:grid;place-items:center;font:800 11px "Baloo 2",system-ui;font-style:normal;overflow:hidden}' +
     '.bz-by i img{width:100%;height:100%;object-fit:cover}' +
     '.bz-by em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '@media (max-width:600px){.bz-by{font-size:11px!important;margin-bottom:4px!important}.bz-by i{width:18px;height:18px;font-size:10px}}' +
+    '@media (max-width:600px){.bz-by{left:8px;top:8px;font-size:11px}.bz-by i{width:18px;height:18px;font-size:10px}}' +
     '.bz-sl.def{background:var(--g)}' +
     '.bz-sl.def .bz-art{position:absolute;right:6%;top:50%;transform:translateY(-58%) rotate(-6deg);width:min(32%,220px);aspect-ratio:1;border-radius:28%;box-shadow:0 20px 40px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.85)}' +
     '.bz-sl.def .bz-art.logo{border:0;box-shadow:none;border-radius:0;transform:translateY(-58%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.35));object-fit:contain}' +
@@ -174,9 +174,9 @@
         var lab = ' role="group" aria-label="' + (i + 1) + ' dari ' + SL.length + '"';
         if (s.def) return '<div class="bz-sl def" style="--g:' + s.g + '" data-i="' + i + '"' + lab + '><span class="bz-bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bz-bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="bz-sh"></div>' +
           '<img class="bz-art' + (s.logo ? ' logo' : '') + '" src="' + s.art + '" alt="" draggable="false"><div class="bz-tx"><b>' + esc(s.judul) + '</b><span>' + esc(s.ket) + '</span>' + go + '</div></div>';
-        var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + by(s) + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
+        var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
         var oe = s.alt ? ' onerror="if(!this.dataset.c){this.dataset.c=1;this.src=\'' + s.alt + '\'}"' : '';
-        return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '"' + oe + ' alt="" draggable="false"><img class="bz-ph" src="' + s.img + '"' + oe + ' alt="' + esc(s.judul) + '" draggable="false">' + tx + '</div>';
+        return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '"' + oe + ' alt="" draggable="false"><img class="bz-ph" src="' + s.img + '"' + oe + ' alt="' + esc(s.judul) + '" draggable="false">' + by(s) + tx + '</div>';
       }).join('');
       dots.innerHTML = SL.map(function(s, i){ return '<button aria-label="Slide ' + (i + 1) + '" data-i="' + i + '"></button>'; }).join('');
       if (idx >= SL.length) idx = 0;
