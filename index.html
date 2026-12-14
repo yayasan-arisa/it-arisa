@@ -66,6 +66,24 @@ a{color:inherit;text-decoration:none}
   .hello{margin-top:4px}.hello h1{font-size:19px}.hello p{display:none}.clock{font-size:19px}.clock small{display:none}
   .slider{margin-top:-36px;--bz-max:46vh}
   .grid{grid-template-columns:repeat(3,1fr)}.sec{margin-top:18px}}
+.tops{margin-top:22px}
+.tops .sec{margin-top:0}
+.top5{display:grid;grid-template-columns:1fr;gap:10px;max-width:620px}
+.sec .lk{color:var(--navy2);font-weight:800;font-size:13px}
+@media (prefers-color-scheme: dark){.sec .lk{color:var(--gold)}}
+.gr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);border:1px solid var(--line);min-width:0}
+.gr .rk{flex:none;width:26px;text-align:center;font:800 20px var(--f-d);color:var(--soft)}
+.gr .pp{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font:800 21px var(--f-d);overflow:hidden;box-shadow:0 0 0 3px var(--card),0 0 0 5px rgba(246,185,43,.5)}
+.gr .pp img{width:100%;height:100%;object-fit:cover}
+.gr .tx{min-width:0;flex:1}
+.gr .tx b{display:block;font:800 16px/1.2 var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .tx small{display:block;color:var(--soft);font-weight:700;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .ps{font-size:12.5px;font-weight:700;margin-top:3px}.gr .ps b{font:inherit;font-weight:800;display:inline;white-space:normal}
+.gr .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.gr .ch span{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.gr .tm{flex:none;text-align:right;font:800 15px/1.1 var(--f-d);color:var(--navy2)}
+.gr .tm small{display:block;font:700 10.5px var(--f-b);color:var(--soft)}
+.gr.g1{border-color:rgba(246,185,43,.55);background:linear-gradient(135deg,rgba(246,185,43,.13),var(--card) 60%)}
 body.murid .grid{grid-template-columns:repeat(2,1fr);max-width:620px}
 @media (prefers-reduced-motion:reduce){.track,.app,.app::after{transition:none}}
 </style>
@@ -83,6 +101,10 @@ body.murid .grid{grid-template-columns:repeat(2,1fr);max-width:620px}
 <main class="in">
   <section class="slider" aria-label="Informasi sekolah"><div id="bz"></div></section>
 
+  <section class="tops" id="topW" hidden aria-label="Guru paling aktif">
+    <div class="sec"><h2>🏆 Guru paling aktif</h2><a href="aktif/index.html" class="lk">Lihat semua ›</a></div>
+    <div class="top5" id="top5"></div><span id="topBl" hidden></span>
+  </section>
   <div class="sec"><h2>Aplikasi</h2><span id="nMod">7 modul</span></div>
   <div class="grid" id="grid"></div>
   <p class="foot">Yayasan Arisa Medan TK, SD, &amp; SMP - IT Arisa <span id="ver">2.9 (web)</span> Since 2026</p>
@@ -99,7 +121,8 @@ const APPS=[
   ['timestamp','Timestamp','Foto & video dengan tanggal, jam, lokasi','#F6A21B'],
   ['scanner','Scanner','Foto dokumen jadi PDF rapi','#3B6FB6'],
   ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797'],
-  ['galeri','Galeri','Foto kegiatan & acara sekolah','#8E44AD']];
+  ['galeri','Galeri','Foto kegiatan & acara sekolah','#8E44AD'],
+  ['aktif','Guru Aktif','Peringkat guru paling aktif tiap bulan','#D68A1E']];
 function badge(k){try{if(k==='bel'){const d=JSON.parse(localStorage.getItem('bel.data')||'{}');return d.auto?'Bel aktif':''}}catch(e){}return ''}
 const AR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 /* akun murid: hanya modul Belajar */
@@ -115,6 +138,22 @@ function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('clock').inn
   let nm='';try{const p=window.ArisaAkun&&ArisaAkun.cache();if(p&&p.nama)nm=p.nama.split(' ')[0]}catch(e){}
   $('hi').textContent=sapa()+(nm?', '+nm:'')+' 👋'}
 tick();setInterval(tick,5000);
+
+/* guru paling aktif bulan ini (dari catatan pemakaian): beranda hanya juara 1, daftar lengkap di app Guru Aktif */
+function lama(d){d=Math.round((d||0)/60);if(d<60)return d+' mnt';const j=Math.floor(d/60),m=d%60;return j+' jam'+(m?' '+m+' mnt':'')}
+const WARNA={};APPS.forEach(a=>WARNA[a[1]]=a[3]);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function tampilTop(r){
+  const g=r&&r.list&&r.list[0];if(!g||murid){$('topW').hidden=true;return}
+  const [y,m]=r.bulan.split('-');$('topBl').textContent=B[+m-1]+' '+y;
+  const ini=esc((g.nama||'?').trim().charAt(0).toUpperCase()),utama=g.mod[0];
+  const pp=g.foto?`<img src="${esc(g.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;
+  $('top5').innerHTML=`<a class="gr g1" href="aktif/index.html"><span class="rk">🥇</span><span class="pp">${pp}</span><div class="tx"><b>${esc(g.nama)}</b><small>${esc(g.unit)}</small>`+
+    (utama?`<div class="ps">Paling sering pakai <b style="color:${WARNA[utama[0]]||'inherit'}">${esc(utama[0])}</b></div>`:'')+
+    `<div class="ch">${g.mod.slice(0,3).map(x=>`<span style="--c:${WARNA[x[0]]||'#5E6F86'}">${esc(x[0])} ${lama(x[1])}</span>`).join('')}</div></div><div class="tm">${lama(g.total)}<small>bulan ini</small></div></a>`;
+  $('topW').hidden=false}
+if(!murid&&window.ArisaAkun&&ArisaAkun.teraktif){try{tampilTop(JSON.parse(localStorage.getItem('arisa.use.top')||'null'))}catch(e){}
+  setTimeout(()=>ArisaAkun.teraktif().then(tampilTop),1200)}
 
 /* slider gambar dari admin (akun/banner.js) */
 if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:!murid});

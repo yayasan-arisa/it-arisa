@@ -60,6 +60,9 @@ select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--li
 .av img{width:100%;height:100%;object-fit:cover}
 .center{text-align:center}
 .row{display:flex;gap:14px;align-items:center}
+.avw{position:relative;flex:none;cursor:pointer;border:0;background:none;padding:0}
+.avw em{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--navy,#1E3A5F);color:#fff;display:grid;place-items:center;font-size:13px;font-style:normal;box-shadow:0 0 0 2px var(--card)}
+.fa{display:flex;gap:8px;margin-top:12px}.fa .btn{margin:0;padding:10px 12px;font-size:14px;border-radius:12px;width:auto;flex:1;white-space:nowrap}.fa .btn.l{flex:0 0 auto}
 .row .av{width:58px;height:58px;font-size:26px;margin:0;flex:none;box-shadow:0 0 0 3px var(--card),0 0 0 5px rgba(246,185,43,.45)}
 .nm{font:800 20px/1.2 'Baloo 2'}.em{color:var(--mut);font-size:13px;word-break:break-all}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-top:5px;background:#E8EEF6;color:var(--navy)}
@@ -151,9 +154,11 @@ body.me .side .head{display:block;text-align:center}body.me .side .head img{widt
   <!-- profil -->
   <div class="card hide" id="vMe">
     <div class="row">
-      <div class="av" id="av"></div>
+      <button class="avw" id="avW" type="button" aria-label="Ganti foto profil"><div class="av" id="av"></div><em>📷</em></button>
       <div style="min-width:0"><div class="nm" id="nm"></div><div class="em" id="em"></div><span class="tag" id="tg"></span></div>
     </div>
+    <div class="fa hide" id="fAct"><button class="btn g" id="bFoto" type="button">📷 Ganti foto profil</button><button class="btn l hide" id="bFotoX" type="button" style="flex:0 0 auto">Hapus foto</button></div>
+    <input type="file" id="fFoto" accept="image/*" hidden>
     <div class="note hide" id="nPend">Akun Anda <b>menunggu persetujuan admin</b>. Minta admin/kepala sekolah menyetujui akun ini, lalu tekan <b>Cek lagi</b>.</div>
     <div class="note hide" id="nOff">Akun ini <b>dinonaktifkan</b>. Hubungi admin yayasan.</div>
     <a class="btn p hide" id="bOpen" href="../index.html">Buka Aplikasi</a>
@@ -233,7 +238,22 @@ body.me .side .head{display:block;text-align:center}body.me .side .head img{widt
     $('cSync').classList.toggle('hide',!ok);
     $('sInfo').textContent='Terakhir sinkron: '+fmt(+localStorage.getItem('arisa.sync.last'));
     if(ok)$('bOpen').href=tujuan();
+    $('fAct').classList.toggle('hide',!ok);$('avW').disabled=!ok;$('bFotoX').classList.toggle('hide',!p.fotoSendiri);
   }
+  /* ---------- foto profil (disimpan kecil 256 px di akun) ---------- */
+  function kecilFoto(file){return new Promise(function(ok,no){var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){URL.revokeObjectURL(url);var S=256,w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=S;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,S,S);
+      var q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>45000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};
+    im.onerror=function(){URL.revokeObjectURL(url);no(new Error('Foto tidak bisa dibuka'))};im.src=url})}
+  function pakaiFoto(d){var p=A.cache();if(!p)return;p.foto=d||(A.auth&&A.auth.currentUser&&A.auth.currentUser.photoURL)||'';p.fotoSendiri=!!d;A.setCache(p);render(p)}
+  $('avW').onclick=$('bFoto').onclick=function(){$('fFoto').click()};
+  $('fFoto').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;var b=$('bFoto');b.disabled=true;b.textContent='Menyimpan foto…';$('eMe').textContent='';
+    kecilFoto(f).then(function(d){return A.db.collection('users').doc(A.auth.currentUser.uid).update({foto:d}).then(function(){pakaiFoto(d)})})
+      .catch(function(e){$('eMe').textContent=pesan(e)}).then(function(){b.disabled=false;b.textContent='📷 Ganti foto profil'})};
+  $('bFotoX').onclick=function(){if(!confirm('Hapus foto profil? Akan kembali memakai foto akun Google.'))return;var b=this;b.disabled=true;
+    A.db.collection('users').doc(A.auth.currentUser.uid).update({foto:firebase.firestore.FieldValue.delete()}).then(function(){pakaiFoto('')})
+      .catch(function(e){$('eMe').textContent=pesan(e)}).then(function(){b.disabled=false})};
   function kembali(p){   // layar "selamat datang kembali"
     show('vBack');avatar($('bkAv'),p);
     $('bkHi').textContent='Halo, '+((p.nama||'').split(' ')[0]||'Guru')+'!';
