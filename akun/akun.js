@@ -316,7 +316,7 @@
         jset('arisa.use.hari', hariK);
       } else {
       // ringkasan bulanan per guru (untuk "Guru paling aktif" di beranda): 1 dokumen per guru per bulan
-      var FV2 = firebase.firestore.FieldValue, st = {}; b2 = /^Guru (TK|SD|SMP)$/.test(p.unit || '') ? A.db.batch() : null;
+      var FV2 = firebase.firestore.FieldValue, st = {}; b2 = /^(Guru (TK|SD|SMP)|Staf Tata Usaha)$/.test(p.unit || '') ? A.db.batch() : null;
       done.forEach(function(id){ var r = q[id], bl = r.tgl.slice(0, 7), o = st[bl] || (st[bl] = { total: 0, m: {} });
         o.total += r.detik; o.m[r.modul] = (o.m[r.modul] || 0) + r.detik; });
       var fotoK = rawGet('arisa.use.foto') || '', fotoBaru = '';   // foto ikut dikirim hanya saat berubah / bulan baru
@@ -350,16 +350,16 @@
   });
 
   /* "Guru paling aktif" bulan ini (beranda): dibaca dari statistik/{uid_bulan}, disimpan di HP 30 menit (hemat kuota) */
-  var GURU_UNIT = /^Guru (TK|SD|SMP)$/;
+  var GURU_UNIT = /^(Guru (TK|SD|SMP)|Staf Tata Usaha)$/;   // ikut peringkat Guru Aktif
   A.teraktif = function(paksa, bulan){
     var p = cache(); if (!p || !STAFF[p.role]) return Promise.resolve(null);
-    var kini = tglLokal(Date.now()).slice(0, 7), bl = bulan || kini, c = bl === kini ? jget('arisa.use.top2', null) : null;
+    var kini = tglLokal(Date.now()).slice(0, 7), bl = bulan || kini, c = bl === kini ? jget('arisa.use.top3', null) : null;
     if (!paksa && c && c.bulan === bl && Date.now() - c.t < 30 * 60000) return Promise.resolve(c);
     if (!navigator.onLine) return Promise.resolve(c);
     return A.firebase().then(function(){ return A.user(); }).then(function(u){
       if (!u) return c;
       return A.db.collection('statistik').where('bulan', '==', bl).get().then(function(snap){
-        // khusus guru: staf tata usaha, operator, kepala sekolah & yayasan tidak ikut peringkat
+        // guru & staf tata usaha; operator, kepala sekolah & yayasan tidak ikut peringkat
         var L = snap.docs.map(function(x){ return x.data(); }).filter(function(d){ return (d.total || 0) >= 60 && GURU_UNIT.test(d.unit || ''); })
           .sort(function(a, b){ return b.total - a.total; }).map(function(d){
             var m = d.m || {}, k = Object.keys(m).filter(function(x){ return m[x] > 0; }).sort(function(a, b){ return m[b] - m[a]; });
@@ -367,7 +367,7 @@
           });
         var r = { bulan: bl, t: Date.now(), list: L };
         // yang disimpan di HP cukup juara 1 (lengkap dengan foto) + 10 besar tanpa foto
-        if (bl === kini) jset('arisa.use.top2', { bulan: bl, t: r.t, n: L.length, list: L.slice(0, 10).map(function(g, i){ return i ? { uid: g.uid, nama: g.nama, unit: g.unit, foto: /^https?:/.test(g.foto) ? g.foto : '', total: g.total, mod: g.mod.slice(0, 3) } : g; }) });
+        if (bl === kini) jset('arisa.use.top3', { bulan: bl, t: r.t, n: L.length, list: L.slice(0, 10).map(function(g, i){ return i ? { uid: g.uid, nama: g.nama, unit: g.unit, foto: /^https?:/.test(g.foto) ? g.foto : '', total: g.total, mod: g.mod.slice(0, 3) } : g; }) });
         return r;
       });
     }).catch(function(e){ console.warn('teraktif', e); return c; });
