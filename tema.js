@@ -38,6 +38,8 @@
     'body.tema .card{position:relative}' +
     'body.tema .card::before{content:"";position:absolute;left:16px;right:16px;top:-10px;height:18px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 18%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 18 Q4 9 14 10 Q22 2 36 7 Q48 0 62 6 Q76 1 90 7 Q104 2 118 6 Q132 0 146 7 Q160 2 172 8 Q190 5 196 12 Q200 15 200 18Z%27 fill=%27%23F4F8FD%27/%3E%3C/svg%3E") bottom/100% 100% no-repeat;filter:drop-shadow(0 -1px 2px rgba(0,0,0,.15))}' +
     'body.tema .head img{filter:drop-shadow(0 10px 22px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(220,235,250,.35))}' +
+    '.tema-logo{position:relative;display:inline-block;line-height:0;flex:none}' +
+    '.tema-logo i{position:absolute;left:2%;width:96%;top:-12%;height:40%;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 40%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%271%27 stop-color=%27%23D8E8F8%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%27M5 27 Q2 15 15 12 Q22 2 38 6 Q50 -1 62 5 Q79 1 86 12 Q99 15 95 27 Q92 34 86 29 Q83 38 77 30 Q70 35 64 29 Q57 40 50 30 Q43 35 37 29 Q31 38 25 30 Q18 35 13 29 Q8 33 5 27Z%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2730%27 cy=%2713%27 r=%273%27 fill=%27%23fff%27 opacity=%27.9%27/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(40,70,110,.35));pointer-events:none}' +
     '.tema-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14243A;color:#fff;padding:10px 16px;border-radius:12px;z-index:2147483600;font:800 14px Nunito,system-ui;max-width:90vw;text-align:center}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -99,8 +101,16 @@
     }
     sctx.globalAlpha = 1; sraf = requestAnimationFrame(salju);
   }
+  /* logo IT Arisa tertutup salju */
+  function logoSalju(pasang){
+    var im = top ? bar.querySelector('img') : document.querySelector('.head img');
+    if (!im) return;
+    var w = im.parentNode.classList && im.parentNode.classList.contains('tema-logo') ? im.parentNode : null;
+    if (pasang && !w) { w = document.createElement('span'); w.className = 'tema-logo'; im.parentNode.insertBefore(w, im); w.appendChild(im); w.appendChild(document.createElement('i')); }
+    if (!pasang && w) { w.parentNode.insertBefore(im, w); w.remove(); }
+  }
   function mulai(){
-    document.body.classList.add('tema');
+    document.body.classList.add('tema'); logoSalju(true);
     if (!top) {   // halaman masuk / profil: salju di belakang kartu, bulan sabit & timbunan salju
       el.bl = document.createElement('div'); el.bl.className = 'tema-bulan tetap'; document.body.appendChild(el.bl);
       el.tb = document.createElement('div'); el.tb.className = 'tema-timbun tetap'; document.body.appendChild(el.tb);
@@ -117,7 +127,7 @@
       sctx = el.sj.getContext('2d'); sUkur(); sraf = requestAnimationFrame(salju); }
   }
   function henti(){
-    document.body.classList.remove('tema'); cancelAnimationFrame(raf); ctx = null; cancelAnimationFrame(sraf);
+    document.body.classList.remove('tema'); logoSalju(false); cancelAnimationFrame(raf); ctx = null; cancelAnimationFrame(sraf);
     ['cv', 'bl', 'msg', 'tb', 'sj'].forEach(function(k){ if (el[k]) el[k].remove(); el[k] = null; }); F = [];
   }
   function atur(v){ on = v; btn.setAttribute('aria-pressed', String(v)); if (v) mulai(); else henti(); }
