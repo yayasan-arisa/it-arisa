@@ -70,13 +70,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
   <div class="sum"><div><b id="sN">0</b><span>guru aktif</span></div><div><b id="sJ">0</b><span>total jam</span></div><div><b id="sM">-</b><span>aplikasi terfavorit</span></div></div>
   <div class="list" id="list"><div class="spin"></div></div>
-  <p class="note">Dihitung dari lama aplikasi dibuka (layar aktif) oleh akun guru TK, SD, SMP, staf tata usaha &amp; pembina pramuka (operator, kepala sekolah &amp; yayasan tidak ikut peringkat). Data diperbarui beberapa menit sekali.</p>
+  <p class="note">Dihitung dari lama aplikasi dibuka (layar aktif) oleh akun guru TK, SD, SMP, staf tata usaha &amp; pembina pramuka (operator, kepala sekolah &amp; yayasan tidak ikut peringkat). Setiap 1 posting di Dokumentasi dihitung setara 10 menit. Data diperbarui beberapa menit sekali.</p>
 </main>
 <script>
 (function(){
   var A=window.ArisaAkun,$=function(i){return document.getElementById(i)};
   var B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  var WARNA={'Belajar':'#2E7DD7','Bel Sekolah':'#E0483E','Absen Guru':'#1F8A4C','Timestamp':'#F6A21B','Scanner':'#3B6FB6','Dokumen':'#2B5797','Galeri':'#8E44AD','Guru Aktif':'#D68A1E','Pramuka':'#7A5A2B'};
+  var WARNA={'Belajar':'#2E7DD7','Bel Sekolah':'#E0483E','Absen Guru':'#1F8A4C','Timestamp':'#F6A21B','Scanner':'#3B6FB6','Dokumen':'#2B5797','Galeri':'#8E44AD','Guru Aktif':'#D68A1E','Pramuka':'#7A5A2B','Dokumentasi':'#0E7C86'};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function lama(d){d=Math.round((d||0)/60);if(d<60)return d+' mnt';var j=Math.floor(d/60),m=d%60;return j+' jam'+(m?' '+m+' mnt':'')}
   function kunci(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)}
@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       var ini=esc((g.nama||'?').trim().charAt(0).toUpperCase()),mx=g.mod.length?g.mod[0][1]:1,ut=g.mod[0];
       var pp=g.foto?'<img src="'+esc(g.foto)+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+ini+'\'))">':ini;
       return '<div class="gr'+(i?'':' g1')+'"><div class="t"><span class="rk">'+(MED[i]||(i+1))+'</span><span class="pp">'+pp+'</span><div class="tx"><b>'+esc(g.nama)+'</b><small>'+esc(g.unit)+'</small>'+
-        (ut?'<div class="ps">Paling sering pakai <b style="display:inline;font:inherit;font-weight:800;color:'+(WARNA[ut[0]]||'inherit')+'">'+esc(ut[0])+'</b></div>':'')+'</div><div class="tm">'+lama(g.total)+'<small>sebulan</small></div></div>'+
+        (ut?'<div class="ps">Paling sering pakai <b style="display:inline;font:inherit;font-weight:800;color:'+(WARNA[ut[0]]||'inherit')+'">'+esc(ut[0])+'</b></div>':'')+(g.dok?'<div class="ps">📸 '+g.dok+' posting dokumentasi</div>':'')+'</div><div class="tm">'+(g.total>=60||!g.dok?lama(g.total):g.dok+' 📸')+'<small>sebulan</small></div></div>'+
         '<div class="bars">'+g.mod.slice(0,5).map(function(x){return '<div class="br" style="--c:'+(WARNA[x[0]]||'#64748B')+'"><span>'+esc(x[0])+'</span><i><em style="width:'+Math.max(4,Math.round(x[1]/mx*100))+'%"></em></i><span>'+lama(x[1])+'</span></div>'}).join('')+'</div></div>'}).join('');
   }
   function muat(){

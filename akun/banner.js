@@ -23,8 +23,13 @@
     '.bz-tx{position:absolute;left:0;right:0;bottom:0;padding:22px 26px 36px;font-family:Nunito,system-ui,sans-serif}' +
     '.bz-tx b{display:block;font:800 clamp(19px,4vw,32px)/1.12 "Baloo 2",system-ui;text-shadow:0 2px 12px rgba(0,0,0,.35)}' +
     '.bz-tx span{display:block;margin-top:6px;font-weight:700;font-size:clamp(13px,2vw,16px);opacity:.92;max-width:640px}' +
-    '.bz-tx>b,.bz-tx>span:not(.bz-go){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
+    '.bz-tx>b,.bz-tx>span:not(.bz-go):not(.bz-by){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
     '.bz-tx a.bz-go,.bz-tx span.bz-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#F6B92B;color:#1E2A3A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;width:auto;opacity:1;text-decoration:none}' +
+    '.bz-by{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;margin:0 0 6px!important;padding:2px 10px 2px 2px;border-radius:999px;background:rgba(6,12,22,.55);font:800 12px/1 Nunito,system-ui!important;opacity:1!important;-webkit-line-clamp:unset!important}' +
+    '.bz-by i{flex:none;width:22px;height:22px;border-radius:50%;background:#F6B92B;color:#1E2A3A;display:grid;place-items:center;font:800 11px "Baloo 2",system-ui;font-style:normal;overflow:hidden}' +
+    '.bz-by i img{width:100%;height:100%;object-fit:cover}' +
+    '.bz-by em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '@media (max-width:600px){.bz-by{font-size:11px!important;margin-bottom:4px!important}.bz-by i{width:18px;height:18px;font-size:10px}}' +
     '.bz-sl.def{background:var(--g)}' +
     '.bz-sl.def .bz-art{position:absolute;right:6%;top:50%;transform:translateY(-58%) rotate(-6deg);width:min(32%,220px);aspect-ratio:1;border-radius:28%;box-shadow:0 20px 40px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.85)}' +
     '.bz-sl.def .bz-art.logo{border:0;box-shadow:none;border-radius:0;transform:translateY(-58%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.35));object-fit:contain}' +
@@ -66,6 +71,7 @@
         var hari = m.galeri == null ? 30 : +m.galeri || 0;
         return slideAdmin(A, m, cur).then(function(d){
           return fotoGaleri(A, hari).then(function(gal){ d.gal = gal; }, function(e){ d.gal = (cur && cur.gal) || []; console.warn('banner galeri', e); })
+            .then(function(){ return fotoDok(A, hari); }).then(function(dok){ d.dok = dok; }, function(e){ d.dok = (cur && cur.uid === uid && cur.dok) || []; console.warn('banner dokumentasi', e); })
             .then(function(){ d.cek = Date.now(); d.hari = hari; d.uid = uid; return toCache(d).then(function(){ return d; }); });
         });
       });
@@ -86,7 +92,25 @@
         baru.sort(function(f, g){ return (g.t || 0) - (f.t || 0); });
         // foto pilihan untuk banner (dipilih di Galeri) > sampul > foto terbaru
         var pilih = (a.foto || []).filter(function(f){ return f && a.banner && f.id === a.banner; })[0] || baru.filter(function(f){ return f.id === a.sampul; })[0] || baru[0];
-        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
+        L.push({ id: 'g_' + x.id, album: x.id, foto: pilih.id, oleh: pilih.nm || a.olehNama || '', judul: a.judul || 'Album baru', ket: a.ket || '', n: baru.length, tgl: a.tgl || '', t: baru[0].t, sampai: baru[0].t + hari * 864e5 });
+      });
+      L.sort(function(a, b){ return b.t - a.t; });
+      return L.slice(0, 6);
+    });
+  }
+
+  /* postingan Dokumentasi terbaru (khusus guru, kepala sekolah & yayasan) — lengkap dengan nama & foto pemosting */
+  function fotoDok(A, hari){
+    var p = A.cache && A.cache();
+    if (!hari || !p || !A.STAFF || !A.STAFF[p.role]) return Promise.resolve([]);
+    var batas = Date.now() - hari * 864e5;
+    return A.db.collection('dokumentasi').where('dibuatMs', '>=', batas).get().then(function(snap){
+      var L = [];
+      snap.docs.forEach(function(x){
+        var a = x.data(), f = (a.foto || [])[0]; if (!f || !f.id) return;
+        var foto = a.olehFoto || '';
+        L.push({ id: 'd_' + x.id, post: x.id, foto: f.id, judul: a.judul || 'Dokumentasi', ket: a.ket || '', tgl: a.tgl || '', n: (a.foto || []).length,
+          oleh: a.olehNama || '', olehFoto: foto.length < 60000 ? foto : '', t: a.dibuatMs || 0, sampai: (a.dibuatMs || 0) + hari * 864e5 });
       });
       L.sort(function(a, b){ return b.t - a.t; });
       return L.slice(0, 6);
@@ -120,7 +144,15 @@
     return { id: g.id, gal: 1, img: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(g.foto) + '&sz=w1600',
       alt: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(g.foto) + '=w1600',
       judul: g.judul, ket: g.ket || (t ? (+t[3]) + ' ' + BLN[+t[2] - 1] + ' ' + t[1] : ''),
-      href: 'galeri/index.html?a=' + encodeURIComponent(g.album) };
+      href: 'galeri/index.html?a=' + encodeURIComponent(g.album), oleh: g.oleh || '', t: g.t || 0 };
+  }
+  function slideDok(g){
+    var s = slideGaleri(g); s.href = 'dokumentasi/index.html'; s.olehFoto = g.olehFoto || ''; s.oleh = g.oleh || 'Guru'; return s;
+  }
+  function by(s){
+    if (!s.oleh) return '';
+    var ini = esc(s.oleh.trim().charAt(0).toUpperCase());
+    return '<span class="bz-by"><i>' + (s.olehFoto ? '<img src="' + esc(s.olehFoto) + '" alt="" referrerpolicy="no-referrer">' : ini) + '</i><em>' + esc(s.oleh) + '</em></span>';
   }
 
   function mount(host, opt){
@@ -142,7 +174,7 @@
         var lab = ' role="group" aria-label="' + (i + 1) + ' dari ' + SL.length + '"';
         if (s.def) return '<div class="bz-sl def" style="--g:' + s.g + '" data-i="' + i + '"' + lab + '><span class="bz-bub" style="width:180px;height:180px;left:-50px;bottom:-70px"></span><span class="bz-bub" style="width:90px;height:90px;left:42%;top:-30px"></span><div class="bz-sh"></div>' +
           '<img class="bz-art' + (s.logo ? ' logo' : '') + '" src="' + s.art + '" alt="" draggable="false"><div class="bz-tx"><b>' + esc(s.judul) + '</b><span>' + esc(s.ket) + '</span>' + go + '</div></div>';
-        var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
+        var tx = (s.judul || s.ket || go) ? '<div class="bz-sh"></div><div class="bz-tx">' + by(s) + (s.judul ? '<b>' + esc(s.judul) + '</b>' : '') + (s.ket ? '<span>' + esc(s.ket) + '</span>' : '') + go + '</div>' : '';
         var oe = s.alt ? ' onerror="if(!this.dataset.c){this.dataset.c=1;this.src=\'' + s.alt + '\'}"' : '';
         return '<div class="bz-sl" data-i="' + i + '"' + lab + '><img class="bz-bg" src="' + s.img + '"' + oe + ' alt="" draggable="false"><img class="bz-ph" src="' + s.img + '"' + oe + ' alt="' + esc(s.judul) + '" draggable="false">' + tx + '</div>';
       }).join('');
@@ -194,6 +226,11 @@
     function apply(d){
       if (!d || !Array.isArray(d.slides)) return;
       var now = Date.now(), gal = (d.gal || []).filter(function(g){ return g.sampai > now; }).map(slideGaleri);   // lewat masa tampil -> hilang
+      // dokumentasi hanya untuk guru/staf yang sedang masuk (bukan murid, bukan akun lain di HP yang sama)
+      var A = window.ArisaAkun, pc = A && A.cache && A.cache();
+      var bolehDok = !!(pc && A.STAFF && A.STAFF[pc.role] && (d.uid || '') === pc.uid);
+      var dok = bolehDok ? (d.dok || []).filter(function(g){ return g.sampai > now; }).map(slideDok) : [];
+      gal = dok.concat(gal).sort(function(a, b){ return (b.t || 0) - (a.t || 0); });
       var s = d.ver + '|' + d.slides.length + '|' + d.bawaan + '|' + gal.map(function(g){ return g.id + g.img; }).join(','); if (s === sig) return; sig = s;
       var mine = d.slides.concat(gal);
       SL = mine.length ? mine.concat(d.bawaan === false ? [] : DEFS) : DEFS;

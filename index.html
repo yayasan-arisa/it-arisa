@@ -123,6 +123,7 @@ const APPS=[
   ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797'],
   ['galeri','Galeri','Foto kegiatan & acara sekolah','#8E44AD'],
   ['pramuka','Pramuka','Siaga & Penggalang · materi, buku panduan, latihan','#7A5A2B'],
+  ['dokumentasi','Dokumentasi','Posting dokumentasi kegiatan · khusus guru','#0E7C86'],
   ['aktif','Guru Aktif','Peringkat guru paling aktif tiap bulan','#D68A1E']];
 function badge(k){try{if(k==='bel'){const d=JSON.parse(localStorage.getItem('bel.data')||'{}');return d.auto?'Bel aktif':''}}catch(e){}return ''}
 const AR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
@@ -151,7 +152,7 @@ function tampilTop(r){
   const pp=g.foto?`<img src="${esc(g.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;
   $('top5').innerHTML=`<a class="gr g1" href="aktif/index.html"><span class="rk">🥇</span><span class="pp">${pp}</span><div class="tx"><b>${esc(g.nama)}</b><small>${esc(g.unit)}</small>`+
     (utama?`<div class="ps">Paling sering pakai <b style="color:${WARNA[utama[0]]||'inherit'}">${esc(utama[0])}</b></div>`:'')+
-    `<div class="ch">${g.mod.slice(0,3).map(x=>`<span style="--c:${WARNA[x[0]]||'#5E6F86'}">${esc(x[0])} ${lama(x[1])}</span>`).join('')}</div></div><div class="tm">${lama(g.total)}<small>bulan ini</small></div></a>`;
+    `${g.dok?`<div class="ps">📸 ${g.dok} posting dokumentasi</div>`:''}<div class="ch">${g.mod.slice(0,3).map(x=>`<span style="--c:${WARNA[x[0]]||'#5E6F86'}">${esc(x[0])} ${lama(x[1])}</span>`).join('')}</div></div><div class="tm">${g.total>=60||!g.dok?lama(g.total):g.dok+' 📸'}<small>bulan ini</small></div></a>`;
   $('topW').hidden=false}
 if(!murid&&window.ArisaAkun&&ArisaAkun.teraktif){try{tampilTop(JSON.parse(localStorage.getItem('arisa.use.top3')||'null'))}catch(e){}
   setTimeout(()=>ArisaAkun.teraktif().then(tampilTop),1200)}

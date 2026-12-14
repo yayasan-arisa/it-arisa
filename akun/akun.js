@@ -351,6 +351,16 @@
 
   /* "Guru paling aktif" bulan ini (beranda): dibaca dari statistik/{uid_bulan}, disimpan di HP 30 menit (hemat kuota) */
   var GURU_UNIT = /^(Guru (TK|SD|SMP)|Staf Tata Usaha|Pembina Pramuka)$/;   // ikut peringkat Guru Aktif
+  var DOK_POIN = 600;   // 1 posting dokumentasi = setara 10 menit memakai aplikasi
+  function skor(d){ return (d.total || 0) + (d.dok || 0) * DOK_POIN; }
+  A.DOK_POIN = DOK_POIN;
+  /* catat posting dokumentasi (+1 / -1 saat dihapus) ke statistik bulan ini (ikut peringkat Guru Aktif) */
+  A.catatDok = function(delta, ms){
+    var p = cache(); if (!p || !STAFF[p.role] || !GURU_UNIT.test(p.unit || '')) return Promise.resolve();
+    var bl = tglLokal(ms || Date.now()).slice(0, 7), FV = firebase.firestore.FieldValue;
+    return A.db.collection('statistik').doc(p.uid + '_' + bl).set({ uid: p.uid, nama: p.nama, unit: p.unit || '', bulan: bl, dok: FV.increment(delta || 1), upd: Date.now() }, { merge: true })
+      .then(function(){ rawRem('arisa.use.top3'); }, function(e){ console.warn('statistik dokumentasi', e); });
+  };
   A.teraktif = function(paksa, bulan){
     var p = cache(); if (!p || !STAFF[p.role]) return Promise.resolve(null);
     var kini = tglLokal(Date.now()).slice(0, 7), bl = bulan || kini, c = bl === kini ? jget('arisa.use.top3', null) : null;
@@ -360,14 +370,14 @@
       if (!u) return c;
       return A.db.collection('statistik').where('bulan', '==', bl).get().then(function(snap){
         // guru & staf tata usaha; operator, kepala sekolah & yayasan tidak ikut peringkat
-        var L = snap.docs.map(function(x){ return x.data(); }).filter(function(d){ return (d.total || 0) >= 60 && GURU_UNIT.test(d.unit || ''); })
-          .sort(function(a, b){ return b.total - a.total; }).map(function(d){
+        var L = snap.docs.map(function(x){ return x.data(); }).filter(function(d){ return skor(d) >= 60 && GURU_UNIT.test(d.unit || ''); })
+          .sort(function(a, b){ return skor(b) - skor(a); }).map(function(d){
             var m = d.m || {}, k = Object.keys(m).filter(function(x){ return m[x] > 0; }).sort(function(a, b){ return m[b] - m[a]; });
-            return { uid: d.uid, nama: d.nama || '', unit: d.unit || '', foto: d.foto || '', total: d.total, mod: k.map(function(x){ return [x, m[x]]; }) };
+            return { uid: d.uid, nama: d.nama || '', unit: d.unit || '', foto: d.foto || '', total: d.total || 0, dok: d.dok || 0, skor: skor(d), mod: k.map(function(x){ return [x, m[x]]; }) };
           });
         var r = { bulan: bl, t: Date.now(), list: L };
         // yang disimpan di HP cukup juara 1 (lengkap dengan foto) + 10 besar tanpa foto
-        if (bl === kini) jset('arisa.use.top3', { bulan: bl, t: r.t, n: L.length, list: L.slice(0, 10).map(function(g, i){ return i ? { uid: g.uid, nama: g.nama, unit: g.unit, foto: /^https?:/.test(g.foto) ? g.foto : '', total: g.total, mod: g.mod.slice(0, 3) } : g; }) });
+        if (bl === kini) jset('arisa.use.top3', { bulan: bl, t: r.t, n: L.length, list: L.slice(0, 10).map(function(g, i){ return i ? { uid: g.uid, nama: g.nama, unit: g.unit, foto: /^https?:/.test(g.foto) ? g.foto : '', total: g.total, dok: g.dok, skor: g.skor, mod: g.mod.slice(0, 3) } : g; }) });
         return r;
       });
     }).catch(function(e){ console.warn('teraktif', e); return c; });
@@ -379,7 +389,7 @@
   /* lacak modul yang sedang dibuka: hanya waktu layar aktif & ada sentuhan dalam 5 menit terakhir */
   (function(){
     var rel = location.href.split(/[?#]/)[0].slice(ROOT.length), seg = rel.split('/')[0];
-    var NAMA = { aktif: 'Guru Aktif', belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri', pramuka: 'Pramuka' };
+    var NAMA = { aktif: 'Guru Aktif', belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri', pramuka: 'Pramuka', dokumentasi: 'Dokumentasi' };
     var modul = NAMA[seg]; if (!modul) return;
     var bagian = rel.indexOf('/') > 0 ? rel.slice(seg.length + 1).replace(/\.html$/, '').replace(/^index$/, '') : '';
     var IDLE = 5 * 60000, GAP = 3 * 60000, cur = null, tick = 0, lastAct = Date.now(), lastTick = 0;
