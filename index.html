@@ -152,7 +152,7 @@ function tampilTop(r){
     (utama?`<div class="ps">Paling sering pakai <b style="color:${WARNA[utama[0]]||'inherit'}">${esc(utama[0])}</b></div>`:'')+
     `<div class="ch">${g.mod.slice(0,3).map(x=>`<span style="--c:${WARNA[x[0]]||'#5E6F86'}">${esc(x[0])} ${lama(x[1])}</span>`).join('')}</div></div><div class="tm">${lama(g.total)}<small>bulan ini</small></div></a>`;
   $('topW').hidden=false}
-if(!murid&&window.ArisaAkun&&ArisaAkun.teraktif){try{tampilTop(JSON.parse(localStorage.getItem('arisa.use.top')||'null'))}catch(e){}
+if(!murid&&window.ArisaAkun&&ArisaAkun.teraktif){try{tampilTop(JSON.parse(localStorage.getItem('arisa.use.top2')||'null'))}catch(e){}
   setTimeout(()=>ArisaAkun.teraktif().then(tampilTop),1200)}
 
 /* slider gambar dari admin (akun/banner.js) */
