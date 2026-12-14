@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="id"><head><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="IT Arisa"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../akun/config.js"></script><script src="../akun/akun.js"></script>
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pramuka · IT Arisa</title>
+<meta name="theme-color" content="#5C4326">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--br:#6B4F2A;--br2:#8B6B3D;--gold:#F6B92B;--siaga:#2E9E5B;--galang:#C2571A;--pemb:#2E5E94;--bg:#F4F1EA;--card:#fff;--ink:#14243A;--mut:#64748B;--line:#E7E3D9;--soft:#EFEBE2;--sh:0 1px 2px rgba(20,36,58,.06),0 8px 24px rgba(20,36,58,.08)}
+@media (prefers-color-scheme: dark){:root{--bg:#14110C;--card:#221C14;--ink:#F1EBE0;--mut:#B3A58F;--line:rgba(255,255,255,.1);--soft:rgba(255,255,255,.06);--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:700 15px/1.55 Nunito,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.hd{background:radial-gradient(120% 140% at 0% 0%,#8B6B3D 0%,#6B4F2A 55%,#4A361C 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 54px}
+.hd .in,.wrap{max-width:760px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:12px}
+.ic{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;text-decoration:none;flex:none}
+.hd h1{font:800 26px/1.05 'Baloo 2',system-ui;margin:0}.hd h1 span{color:var(--gold)}
+.hd p{margin:2px 0 0;opacity:.8;font-size:13px}
+.wrap{padding:0 16px calc(40px + env(safe-area-inset-bottom));margin-top:-38px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+body.murid .tabs{grid-template-columns:repeat(3,1fr)}
+.tabs button{border:0;background:none;border-radius:13px;padding:8px 2px;font-size:12.5px;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.tabs button i{font-style:normal;font-size:20px}
+.tabs button.on{background:var(--br);color:#fff}
+.pane{margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px;text-align:left;display:flex;gap:10px;align-items:center}
+.seg button b{display:block;font:800 17px/1.1 'Baloo 2',system-ui}
+.seg button small{color:var(--mut);font-size:11.5px}
+.seg button .em{font-size:26px}
+.seg button.on[data-g=Siaga]{border-color:var(--siaga);background:rgba(46,158,91,.1)}
+.seg button.on[data-g=Penggalang]{border-color:var(--galang);background:rgba(194,87,26,.1)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut);margin:0 2px 10px}
+.prog i{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.prog i em{display:block;height:100%;background:var(--c,var(--br));border-radius:99px;transition:width .3s}
+details.ls{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin-bottom:10px;border:1px solid var(--line);overflow:hidden}
+details.ls>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+details.ls>summary::-webkit-details-marker{display:none}
+.no{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--soft)}
+.st{flex:1;min-width:0}.st b{display:block;font:800 16px/1.2 'Baloo 2',system-ui}.st small{color:var(--mut);font-size:12px}
+.ok{flex:none;font-size:18px;opacity:.25}.ls.done .ok{opacity:1}
+details.ls[open]>summary{border-bottom:1px solid var(--line)}
+.bd{padding:12px 16px 14px}
+.bd h4{font:800 15.5px 'Baloo 2',system-ui;margin:14px 0 4px;color:var(--br2)}
+@media (prefers-color-scheme: dark){.bd h4{color:var(--gold)}}
+.bd h4:first-child{margin-top:0}
+.bd p{margin:6px 0}.bd ul,.bd ol{margin:6px 0;padding-left:22px}.bd li{margin:3px 0}
+.kut{background:rgba(246,185,43,.13);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin:8px 0}
+.kut ol{margin:4px 0}
+.tip{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.mo{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:8px 0}
+.mo span{background:var(--soft);border-radius:10px;padding:6px 4px;text-align:center;font-size:13px}
+.mo b{display:block;font:800 18px 'Baloo 2',system-ui}
+.bd .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13.5px;background:var(--br);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.g{background:var(--soft);color:var(--ink)}
+.qz{display:grid;gap:10px}
+.qc{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;text-decoration:none;border:2px solid transparent}
+.qc .em{font-size:40px;flex:none}
+.qc b{display:block;font:800 20px/1.1 'Baloo 2',system-ui}
+.qc small{color:var(--mut);font-size:12.5px;display:block}
+.qc .go{margin-left:auto;font-size:22px;color:var(--mut)}
+.qc.s{border-color:rgba(46,158,91,.4)}.qc.p{border-color:rgba(194,87,26,.4)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px}
+.card h3{font:800 18px 'Baloo 2',system-ui;margin:0 0 4px}
+.toc{columns:2;column-gap:16px;font-size:13.5px;padding-left:20px;margin:6px 0}
+.toc li{break-inside:avoid}
+.book h2{font:800 20px 'Baloo 2',system-ui;margin:22px 0 6px;color:var(--br2);border-bottom:2px solid var(--line);padding-bottom:4px}
+@media (prefers-color-scheme: dark){.book h2{color:var(--gold)}}
+.book h3{font:800 16.5px 'Baloo 2',system-ui;margin:16px 0 4px}
+.book .bd{padding:0}
+textarea,select,input{font:inherit;width:100%;border:2px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card);color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.grp div{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.grp div b{display:block;font:800 15px 'Baloo 2',system-ui}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)}
+.chk input{width:auto;margin-top:4px}
+.note{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+@media print{
+  .hd,.tabs,.noprint,.act{display:none!important}
+  body{background:#fff;color:#000;font-size:12px}.wrap{margin:0;padding:0;max-width:none}
+  .pane{display:none!important}#p-buku{display:block!important}
+  .card{box-shadow:none;padding:0}.book h2{break-after:avoid;color:#000}
+}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in bar">
+  <a class="ic" href="../index.html" aria-label="Kembali"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div><h1>Pramuka <span>IT Arisa</span></h1><p>Siaga &amp; Penggalang · materi, buku panduan, latihan</p></div>
+</div></header>
+<main class="wrap">
+  <nav class="tabs" id="tabs">
+    <button data-t="materi" class="on"><i>📖</i>Materi</button>
+    <button data-t="buku"><i>📘</i>Buku Panduan</button>
+    <button data-t="latihan"><i>✍️</i>Latihan</button>
+    <button data-t="pembina" id="tPemb"><i>🧑‍🏫</i>Pembina</button>
+  </nav>
+
+  <section class="pane" id="p-materi">
+    <div class="seg" id="seg">
+      <button data-g="Siaga" class="on"><span class="em">🐣</span><span><b>Siaga</b><small>7–10 tahun · SD kelas 1–4</small></span></button>
+      <button data-g="Penggalang"><span class="em">🏕️</span><span><b>Penggalang</b><small>11–15 tahun · SD 5–6 &amp; SMP</small></span></button>
+    </div>
+    <div class="prog" id="prog"><span id="progT">0 dari 0 bab selesai</span><i><em id="progB" style="width:0"></em></i></div>
+    <div id="ls"></div>
+  </section>
+
+  <section class="pane" id="p-buku" hidden>
+    <div class="card noprint">
+      <h3>📘 Buku Panduan Pramuka</h3>
+      <p style="margin:0;color:var(--mut);font-size:13.5px">Buku saku untuk peserta didik dan pembina: kode kehormatan, sejarah, organisasi, keterampilan dasar, dan daftar istilah. Bisa dicetak atau disimpan sebagai PDF.</p>
+      <div class="act" style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="cetak">🖨️ Cetak / Simpan PDF</button></div>
+    </div>
+    <div class="card book" id="book"></div>
+  </section>
+
+  <section class="pane" id="p-latihan" hidden>
+    <div class="qz">
+      <a class="qc s" href="latihan.html?g=Siaga"><span class="em">🐣</span><span><b>Latihan Siaga</b><small>Mengenal Pramuka · Dwisatya &amp; Dwidarma · Barung · Tali-temali · Sandi morse · Arah mata angin</small></span><span class="go">›</span></a>
+      <a class="qc p" href="latihan.html?g=Penggalang"><span class="em">🏕️</span><span><b>Latihan Penggalang</b><small>Sejarah · Trisatya · Dasadarma · Regu · Pionering · Morse · Kompas · Tanda jejak · P3K</small></span><span class="go">›</span></a>
+    </div>
+    <p class="note">Soal pilihan ganda dengan 3 tingkat kesulitan. Setiap jawaban disertai penjelasan, jadi sekalian belajar.</p>
+  </section>
+
+  <section class="pane" id="p-pembina" hidden>
+    <div id="pb"></div>
+  </section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var murid=false;try{var pf=window.ArisaAkun&&ArisaAkun.cache();murid=!!(pf&&pf.role==='murid')}catch(e){}
+if(murid){document.body.classList.add('murid');$('tPemb').remove()}
+
+/* ======================= ISI MATERI ======================= */
+var DWISATYA='<div class="kut"><b>Dwisatya</b><br>Demi kehormatanku aku berjanji akan bersungguh-sungguh:<ol><li>Menjalankan kewajibanku terhadap Tuhan Yang Maha Esa, Negara Kesatuan Republik Indonesia, dan mengikuti tata krama keluarga.</li><li>Setiap hari berbuat kebaikan.</li></ol></div>';
+var DWIDARMA='<div class="kut"><b>Dwidarma</b><ol><li>Siaga berbakti kepada ayah dan ibundanya.</li><li>Siaga berani dan tidak putus asa.</li></ol></div>';
+var TRISATYA='<div class="kut"><b>Trisatya</b><br>Demi kehormatanku aku berjanji akan bersungguh-sungguh:<ol><li>Menjalankan kewajibanku terhadap Tuhan Yang Maha Esa dan Negara Kesatuan Republik Indonesia, dan mengamalkan Pancasila.</li><li>Menolong sesama hidup dan mempersiapkan diri membangun masyarakat.</li><li>Menepati Dasadarma.</li></ol></div>';
+var DASADARMA='<div class="kut"><b>Dasadarma</b><ol><li>Takwa kepada Tuhan Yang Maha Esa.</li><li>Cinta alam dan kasih sayang sesama manusia.</li><li>Patriot yang sopan dan kesatria.</li><li>Patuh dan suka bermusyawarah.</li><li>Rela menolong dan tabah.</li><li>Rajin, terampil, dan gembira.</li><li>Hemat, cermat, dan bersahaja.</li><li>Disiplin, berani, dan setia.</li><li>Bertanggung jawab dan dapat dipercaya.</li><li>Suci dalam pikiran, perkataan, dan perbuatan.</li></ol></div>';
+var MORSE={A:'•–',B:'–•••',C:'–•–•',D:'–••',E:'•',F:'••–•',G:'––•',H:'••••',I:'••',J:'•–––',K:'–•–',L:'•–••',M:'––',N:'–•',O:'–––',P:'•––•',Q:'––•–',R:'•–•',S:'•••',T:'–',U:'••–',V:'•••–',W:'•––',X:'–••–',Y:'–•––',Z:'––••'};
+var TABMORSE='<div class="mo">'+Object.keys(MORSE).map(function(k){return '<span><b>'+k+'</b>'+MORSE[k]+'</span>'}).join('')+'</div>';
+var SIMPUL='<table><tr><th>Simpul</th><th>Kegunaan</th></tr><tr><td>Simpul mati</td><td>Menyambung dua tali yang sama besar. Caranya: ujung kanan di atas kiri lalu dililit, kemudian ujung kiri di atas kanan lalu dililit lagi.</td></tr><tr><td>Simpul anyam</td><td>Menyambung dua tali yang tidak sama besar (tali besar dibuat lengkungan, tali kecil dianyamkan).</td></tr><tr><td>Simpul pangkal</td><td>Mengikat tali pada tiang/tongkat; untuk memulai dan mengakhiri ikatan.</td></tr><tr><td>Simpul jangkar</td><td>Mengikat jangkar, timba, atau benda berat yang digantung.</td></tr><tr><td>Simpul kursi</td><td>Membuat dua lingkaran seperti tempat duduk untuk mengangkat atau menurunkan orang.</td></tr><tr><td>Simpul tiang</td><td>Membuat lingkaran tetap di ujung tali, misalnya untuk menolong orang yang jatuh ke lubang.</td></tr></table>';
+var ARAH8='<table><tr><th>Arah</th><th>Sudut</th><th>Arah</th><th>Sudut</th></tr><tr><td>Utara</td><td>0° / 360°</td><td>Selatan</td><td>180°</td></tr><tr><td>Timur laut</td><td>45°</td><td>Barat daya</td><td>225°</td></tr><tr><td>Timur</td><td>90°</td><td>Barat</td><td>270°</td></tr><tr><td>Tenggara</td><td>135°</td><td>Barat laut</td><td>315°</td></tr></table>';
+var P3K='<h4>Isi kotak P3K</h4><ul><li>Kasa steril, plester, perban gulung &amp; perban segitiga (mitela)</li><li>Cairan antiseptik dan kapas</li><li>Gunting kecil dan pinset</li><li>Sarung tangan sekali pakai</li></ul><h4>Pertolongan sederhana</h4><table><tr><th>Kejadian</th><th>Yang dilakukan</th></tr><tr><td>Luka lecet</td><td>Cuci dengan air bersih, beri antiseptik, tutup dengan kasa/plester.</td></tr><tr><td>Luka bakar ringan</td><td>Aliri air bersih yang mengalir ±10–20 menit. Jangan diolesi pasta gigi, mentega, atau kecap.</td></tr><tr><td>Mimisan</td><td>Duduk, kepala sedikit menunduk ke depan, tekan cuping hidung ±10 menit. Jangan menengadah.</td></tr><tr><td>Pingsan</td><td>Baringkan di tempat teduh, tinggikan kaki, longgarkan pakaian, jangan dikerumuni.</td></tr><tr><td>Keseleo</td><td>Istirahatkan, kompres dingin, balut, dan tinggikan bagian yang keseleo.</td></tr></table><div class="tip">⚠️ Selalu panggil orang dewasa / pembina. Untuk luka berat, segera bawa ke puskesmas atau rumah sakit.</div>';
+
+var L={
+Siaga:[
+ {i:'⚜️',t:'Apa itu Pramuka?',s:'Arti, lambang, dan semboyan',b:'<p><b>Pramuka</b> adalah singkatan dari <b>Praja Muda Karana</b>, artinya <i>orang muda yang suka berkarya</i>. Gerakan Pramuka adalah organisasi pendidikan di luar sekolah untuk membentuk anak yang beriman, berakhlak mulia, mandiri, dan cinta tanah air.</p><h4>Lambang tunas kelapa</h4><p>Lambang Gerakan Pramuka adalah <b>tunas kelapa</b>, diciptakan oleh <b>Soenardjo Atmodipuro</b>. Pohon kelapa bisa tumbuh di mana saja dan seluruh bagiannya bermanfaat. Artinya, anggota Pramuka harus bisa menyesuaikan diri dan berguna bagi orang lain.</p><h4>Tokoh penting</h4><ul><li><b>Lord Baden-Powell</b> — Bapak Pramuka Dunia.</li><li><b>Sri Sultan Hamengkubuwono IX</b> — Bapak Pramuka Indonesia.</li></ul><h4>Hari Pramuka</h4><p>Diperingati setiap <b>14 Agustus</b>.</p><h4>Semboyan</h4><div class="kut">"Satyaku kudarmakan, darmaku kubaktikan"</div>'},
+ {i:'🐣',t:'Golongan Siaga',s:'Usia, kiasan dasar, dan tingkatan',b:'<p>Golongan Pramuka dibagi menurut usia:</p><table><tr><th>Golongan</th><th>Usia</th></tr><tr><td><b>Siaga</b></td><td>7–10 tahun</td></tr><tr><td>Penggalang</td><td>11–15 tahun</td></tr><tr><td>Penegak</td><td>16–20 tahun</td></tr><tr><td>Pandega</td><td>21–25 tahun</td></tr></table><h4>Kiasan dasar</h4><p>Nama <b>Siaga</b> diambil dari masa bangsa Indonesia mulai <i>menyiagakan diri</i> untuk merdeka, ditandai berdirinya <b>Budi Utomo tahun 1908</b> (Kebangkitan Nasional).</p><h4>Tingkatan Siaga</h4><ol><li><b>Siaga Mula</b></li><li><b>Siaga Bantu</b></li><li><b>Siaga Tata</b></li></ol><p>Untuk naik tingkat, Siaga harus menyelesaikan <b>Syarat Kecakapan Umum (SKU)</b> dan mendapat <b>Tanda Kecakapan Umum (TKU)</b>. Siaga yang sangat berprestasi bisa menjadi <b>Pramuka Siaga Garuda</b>.</p>'},
+ {i:'🤞',t:'Dwisatya & Dwidarma',s:'Janji dan ketentuan moral Siaga',b:'<p>Kode kehormatan Pramuka Siaga terdiri atas <b>Dwisatya</b> (janji) dan <b>Dwidarma</b> (ketentuan moral). <i>Dwi</i> artinya dua.</p>'+DWISATYA+DWIDARMA+'<h4>Contoh pengamalan</h4><ul><li>Membantu ayah dan ibu di rumah tanpa disuruh.</li><li>Berani mencoba lagi walaupun gagal.</li><li>Berbuat satu kebaikan setiap hari, misalnya menyapa teman atau membuang sampah pada tempatnya.</li></ul>'},
+ {i:'🟡',t:'Barung & Perindukan',s:'Satuan Siaga dan pembinanya',b:'<ul><li><b>Barung</b>: kelompok kecil berisi 6–10 Siaga, dipimpin <b>Pemimpin Barung</b> dan dibantu Wakil Pemimpin Barung.</li><li>Nama barung memakai <b>warna</b>, misalnya Barung Merah, Biru, Kuning, Hijau.</li><li>Beberapa barung membentuk <b>Perindukan</b>. Pemimpin barung terbaik dipilih menjadi <b>Sulung</b> (pemimpin perindukan).</li><li>Pembina Siaga dipanggil <b>Yanda</b> (pembina putra) dan <b>Bunda</b> (pembina putri).</li><li>Siaga berbaris dalam bentuk <b>lingkaran</b>.</li><li>Pertemuan besar untuk Siaga disebut <b>Pesta Siaga</b>.</li></ul><h4>Salam Siaga</h4><p>Siaga memberi hormat dengan <b>dua jari</b> (telunjuk dan jari tengah) di pelipis kanan, melambangkan Dwisatya dan Dwidarma.</p>'},
+ {i:'🪢',t:'Tali-temali dasar',s:'Simpul yang wajib dikuasai',b:'<p>Tali-temali dipakai untuk mendirikan tenda, membuat tandu, menimba air, dan banyak lagi.</p>'+SIMPUL+'<div class="tip">💡 Latihan: buat simpul mati dengan dua tali sepatu, lalu coba tarik. Simpul mati yang benar tidak akan bergeser.</div>'},
+ {i:'📡',t:'Sandi Morse',s:'Titik dan garis',b:'<p>Sandi Morse adalah cara mengirim pesan dengan tanda <b>titik (•)</b> = bunyi pendek dan <b>garis (–)</b> = bunyi panjang. Bisa dikirim dengan peluit, senter, atau ketukan.</p>'+TABMORSE+'<div class="tip">💡 Mulai hafalkan huruf yang mudah: E •, T –, I ••, M ––, S •••, O –––. Isyarat minta tolong <b>SOS</b> = ••• ––– •••</div>'},
+ {i:'🧭',t:'Arah mata angin',s:'Mengenal arah dan kompas',b:'<p>Ada 4 arah utama: <b>Utara, Timur, Selatan, Barat</b>. Di antaranya ada timur laut, tenggara, barat daya, dan barat laut.</p><ul><li>Matahari terbit di <b>timur</b> dan terbenam di <b>barat</b>.</li><li>Jarum kompas yang berwarna selalu menunjuk ke <b>utara</b>.</li><li>Kalau kita menghadap utara, maka timur di kanan, barat di kiri, dan selatan di belakang.</li></ul>'+ARAH8},
+ {i:'🩹',t:'Menolong & P3K sederhana',s:'Rela menolong sesama',b:'<p><b>P3K</b> = Pertolongan Pertama Pada Kecelakaan. Siaga belajar menolong diri sendiri dan teman untuk luka-luka kecil.</p>'+P3K}
+],
+Penggalang:[
+ {i:'📜',t:'Sejarah Pramuka',s:'Dari dunia sampai Indonesia',b:'<h4>Di dunia</h4><ul><li><b>Lord Robert Baden-Powell</b> mengadakan perkemahan pertama di <b>Pulau Brownsea, Inggris, tahun 1907</b>.</li><li>Tahun 1908 ia menulis buku <i>Scouting for Boys</i>. Kepanduan lalu menyebar ke seluruh dunia.</li></ul><h4>Di Indonesia</h4><ul><li>Kepanduan masuk ke Indonesia pada masa penjajahan Belanda (1912). Pada 1916 berdiri <b>JPO</b> (<i>Javaansche Padvinders Organisatie</i>), organisasi kepanduan pertama milik bangsa Indonesia, didirikan Mangkunegara VII.</li><li>Berbagai organisasi kepanduan kemudian dilebur menjadi <b>Gerakan Pramuka</b> melalui Keputusan Presiden No. 238 Tahun 1961.</li><li>Pada <b>14 Agustus 1961</b> Gerakan Pramuka diperkenalkan kepada masyarakat, sehingga tanggal itu diperingati sebagai <b>Hari Pramuka</b>.</li><li>Kini Gerakan Pramuka diatur dalam <b>UU No. 12 Tahun 2010</b> tentang Gerakan Pramuka.</li></ul><h4>Tokoh</h4><ul><li>Bapak Pramuka Dunia: <b>Lord Baden-Powell</b></li><li>Bapak Pramuka Indonesia: <b>Sri Sultan Hamengkubuwono IX</b></li><li>Pencipta lambang tunas kelapa: <b>Soenardjo Atmodipuro</b></li></ul>'},
+ {i:'🏕️',t:'Golongan Penggalang',s:'Usia, kiasan dasar, dan tingkatan',b:'<p>Penggalang adalah Pramuka berusia <b>11–15 tahun</b>.</p><h4>Kiasan dasar</h4><p>Diambil dari masa bangsa Indonesia <i>menggalang</i> persatuan, ditandai <b>Sumpah Pemuda 28 Oktober 1928</b>.</p><h4>Tingkatan</h4><ol><li><b>Penggalang Ramu</b></li><li><b>Penggalang Rakit</b></li><li><b>Penggalang Terap</b></li></ol><p>Setelah Terap, Penggalang yang berprestasi dapat menjadi <b>Pramuka Penggalang Garuda</b>.</p><h4>Tanda kecakapan</h4><ul><li><b>SKU</b> (Syarat Kecakapan Umum) → mendapat <b>TKU</b> (Tanda Kecakapan Umum).</li><li><b>SKK</b> (Syarat Kecakapan Khusus) → mendapat <b>TKK</b> (Tanda Kecakapan Khusus), misalnya TKK Pengamat, Juru Masak, Pengatur Ruangan, Berkemah.</li></ul>'},
+ {i:'✋',t:'Trisatya & Dasadarma',s:'Kode kehormatan Penggalang',b:'<p>Kode kehormatan Penggalang: <b>Trisatya</b> (tiga janji) dan <b>Dasadarma</b> (sepuluh ketentuan moral).</p>'+TRISATYA+DASADARMA+'<h4>Salam Penggalang</h4><p>Hormat dengan <b>tiga jari</b> (telunjuk, tengah, manis) di pelipis kanan, melambangkan Trisatya.</p>'},
+ {i:'🦅',t:'Regu & Pasukan',s:'Satuan Penggalang',b:'<ul><li><b>Regu</b>: kelompok kecil 6–8 Penggalang, dipimpin <b>Pemimpin Regu (Pinru)</b> dibantu <b>Wakil Pemimpin Regu (Wapinru)</b>.</li><li>Nama regu putra memakai nama <b>hewan</b> (Elang, Harimau, Rajawali), regu putri memakai nama <b>bunga</b> (Mawar, Melati, Anggrek).</li><li>Beberapa regu membentuk <b>Pasukan</b>, dipimpin <b>Pratama</b> (Pemimpin Regu Utama).</li><li><b>Dewan Penggalang</b>: para Pinru, Wapinru, dan Pratama yang merencanakan kegiatan pasukan bersama pembina.</li><li>Pembina Penggalang dipanggil <b>Kakak</b>.</li></ul><h4>Kegiatan Penggalang</h4><ul><li><b>Persami</b> — Perkemahan Sabtu Minggu.</li><li><b>Lomba Tingkat (LT)</b> — lomba antar-regu dari gugus depan sampai nasional.</li><li><b>Jambore</b> — pertemuan besar Penggalang (Jambore Daerah, Nasional, Dunia).</li></ul>'},
+ {i:'🚩',t:'Upacara & baris-berbaris',s:'Angkare dan aba-aba',b:'<p>Penggalang berbaris dalam formasi <b>angkare</b>, yaitu bentuk huruf <b>U</b>. Pembina berdiri di bagian yang terbuka.</p><h4>Aba-aba dasar</h4><table><tr><th>Aba-aba</th><th>Gerakan</th></tr><tr><td>Siap, grak!</td><td>Sikap sempurna: badan tegak, tumit rapat, tangan lurus di samping badan, pandangan ke depan.</td></tr><tr><td>Istirahat di tempat, grak!</td><td>Kaki kiri dibuka selebar bahu, tangan di belakang.</td></tr><tr><td>Hormat, grak!</td><td>Memberi hormat dengan tiga jari.</td></tr><tr><td>Lencang kanan, grak!</td><td>Tangan kanan diluruskan ke samping untuk merapikan barisan.</td></tr></table>'},
+ {i:'🪢',t:'Tali-temali & pionering',s:'Simpul, ikatan, dan bangunan',b:SIMPUL+'<h4>Ikatan</h4><table><tr><th>Ikatan</th><th>Kegunaan</th></tr><tr><td>Ikatan palang</td><td>Menyatukan dua tongkat bersilang tegak lurus (tanda +).</td></tr><tr><td>Ikatan silang</td><td>Menyatukan dua tongkat bersilang miring (tanda ×).</td></tr><tr><td>Ikatan kaki tiga</td><td>Menyatukan tiga tongkat menjadi penyangga (tripod).</td></tr><tr><td>Ikatan sejajar</td><td>Menyambung atau menyatukan dua tongkat yang sejajar.</td></tr></table><h4>Pionering</h4><p>Pionering adalah membuat bangunan dari tongkat dan tali, misalnya <b>gapura perkemahan, menara pandang, tiang bendera, rak sepatu, dan tandu</b>. Setiap ikatan selalu dimulai dan diakhiri dengan <b>simpul pangkal</b>.</p>'},
+ {i:'📡',t:'Sandi & isyarat',s:'Morse dan semaphore',b:'<h4>Sandi Morse</h4>'+TABMORSE+'<p>Morse bisa dikirim dengan peluit (pendek/panjang), senter, atau bendera. Isyarat bahaya: <b>SOS</b> = ••• ––– •••</p><h4>Semaphore</h4><p>Semaphore adalah isyarat dengan <b>dua bendera</b>. Setiap huruf ditunjukkan dengan posisi kedua tangan yang berbeda. Bendera semaphore berwarna merah dan kuning.</p>'},
+ {i:'🧭',t:'Kompas & peta',s:'Azimut dan back azimut',b:ARAH8+'<h4>Azimut</h4><p><b>Azimut</b> adalah sudut yang diukur dari arah utara searah jarum jam menuju sasaran.</p><p><b>Back azimut</b> (azimut balik) adalah arah sebaliknya:</p><ul><li>Jika azimut &lt; 180°, back azimut = azimut + 180°. Contoh: 60° → 240°.</li><li>Jika azimut ≥ 180°, back azimut = azimut − 180°. Contoh: 250° → 70°.</li></ul><h4>Peta pita</h4><p>Peta pita adalah catatan perjalanan berbentuk pita: arah, jarak, dan tanda-tanda penting di kiri-kanan jalan (rumah ibadah, sungai, jembatan, pohon besar).</p>'},
+ {i:'➡️',t:'Tanda jejak',s:'Membaca petunjuk di alam',b:'<p>Tanda jejak dibuat dari batu, ranting, atau goresan di tanah untuk memberi petunjuk kepada regu di belakang.</p><table><tr><th>Tanda</th><th>Arti</th></tr><tr><td>→ anak panah</td><td>Ikuti jalan ke arah ini</td></tr><tr><td>✕ silang</td><td>Jangan lewat jalan ini</td></tr><tr><td>⊙ lingkaran bertitik</td><td>Sudah sampai / aku sudah pulang</td></tr><tr><td>□ dengan angka &amp; panah</td><td>Ada pesan tersembunyi sejauh … langkah ke arah panah</td></tr><tr><td>Panah bercabang dua</td><td>Regu berpencar ke dua arah</td></tr></table><div class="tip">💡 Saat menjelajah, jangan merusak tanaman. Hapus tanda jejak setelah kegiatan selesai.</div>'},
+ {i:'🩹',t:'P3K',s:'Pertolongan pertama',b:P3K},
+ {i:'⛺',t:'Perkemahan',s:'Persiapan dan tata cara berkemah',b:'<h4>Perlengkapan pribadi</h4><ul><li>Seragam Pramuka lengkap, pakaian ganti, jaket, sandal</li><li>Perlengkapan ibadah, alat mandi, obat pribadi</li><li>Senter, botol minum, alat makan, kantong sampah</li><li>Buku catatan, alat tulis, tali, pisau lipat (dengan izin pembina)</li></ul><h4>Perlengkapan regu</h4><ul><li>Tenda, tongkat/pasak, tali, palu, terpal alas</li><li>Alat masak, bahan makanan, kotak P3K, bendera regu</li></ul><h4>Memilih tempat berkemah</h4><ul><li>Tanah datar, tidak di bawah pohon rapuh, tidak di cekungan yang bisa tergenang.</li><li>Dekat sumber air bersih tetapi tidak terlalu dekat sungai.</li><li>Buat <b>parit</b> di sekeliling tenda agar air hujan tidak masuk.</li><li>Pintu tenda tidak menghadap arah datangnya angin.</li></ul><h4>Di perkemahan</h4><ul><li>Jaga kebersihan: sampah dipilah dan dibuang di tempatnya.</li><li>Patuhi jadwal kegiatan dan aturan pembina.</li><li>Saat pulang, bersihkan kembali lokasi seperti semula.</li></ul>'}
+]};
+
+/* ======================= MATERI ======================= */
+var BACA={};try{BACA=JSON.parse(localStorage.getItem('pramuka.baca')||'{}')||{}}catch(e){}
+var G='Siaga';try{if(localStorage.getItem('pramuka.g')==='Penggalang')G='Penggalang'}catch(e){}
+function simpan(){try{localStorage.setItem('pramuka.baca',JSON.stringify(BACA))}catch(e){}}
+function materi(){
+  [].forEach.call($('seg').children,function(b){b.classList.toggle('on',b.dataset.g===G)});
+  var A=L[G],c=G==='Siaga'?'var(--siaga)':'var(--galang)';
+  $('ls').innerHTML=A.map(function(x,i){var k=G+i;
+    return '<details class="ls'+(BACA[k]?' done':'')+'" data-k="'+k+'"><summary><span class="no">'+x.i+'</span><span class="st"><b>'+(i+1)+'. '+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="ok">✅</span></summary><div class="bd">'+x.b+
+      '<div class="act"><button class="btn" data-sdh="'+k+'">'+(BACA[k]?'✓ Sudah dipelajari':'Tandai sudah dipelajari')+'</button><a class="btn g" href="latihan.html?g='+G+'">✍️ Latihan soal</a></div></div></details>'}).join('');
+  var n=A.filter(function(_,i){return BACA[G+i]}).length;
+  $('progT').textContent=n+' dari '+A.length+' bab selesai';$('progB').style.width=Math.round(n/A.length*100)+'%';$('prog').style.setProperty('--c',c);
+}
+$('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;G=b.dataset.g;try{localStorage.setItem('pramuka.g',G)}catch(x){}materi()};
+$('ls').onclick=function(e){var b=e.target.closest('[data-sdh]');if(!b)return;var k=b.dataset.sdh;BACA[k]=!BACA[k];if(!BACA[k])delete BACA[k];simpan();
+  var d=b.closest('details');d.classList.toggle('done',!!BACA[k]);b.textContent=BACA[k]?'✓ Sudah dipelajari':'Tandai sudah dipelajari';
+  var A=L[G],n=A.filter(function(_,i){return BACA[G+i]}).length;$('progT').textContent=n+' dari '+A.length+' bab selesai';$('progB').style.width=Math.round(n/A.length*100)+'%';
+  if(BACA[k]){var nx=d.nextElementSibling;d.open=false;if(nx&&!nx.open){nx.open=true;nx.scrollIntoView({behavior:'smooth',block:'start'})}}};
+materi();
+
+/* ======================= PEMBINA ======================= */
+var PB=[
+ {i:'🧑‍🏫',t:'Peran pembina & Sistem Among',s:'Dasar membina peserta didik',b:'<p>Pembina Pramuka adalah orang dewasa yang membimbing peserta didik agar tumbuh beriman, berkarakter, terampil, dan cinta tanah air. Di gugus depan sekolah, pembina biasanya guru yang telah mengikuti <b>Kursus Mahir Dasar (KMD)</b>.</p><h4>Sistem Among</h4><p>Pembina menerapkan tiga semboyan Ki Hajar Dewantara:</p><ul><li><b>Ing ngarsa sung tuladha</b> — di depan memberi teladan.</li><li><b>Ing madya mangun karsa</b> — di tengah membangun semangat.</li><li><b>Tut wuri handayani</b> — di belakang memberi dorongan.</li></ul><h4>Panggilan pembina</h4><table><tr><th>Golongan</th><th>Panggilan</th><th>Satuan</th></tr><tr><td>Siaga</td><td>Yanda / Bunda</td><td>Barung → Perindukan</td></tr><tr><td>Penggalang</td><td>Kakak</td><td>Regu → Pasukan</td></tr></table>'},
+ {i:'🎯',t:'Prinsip Dasar & Metode Kepramukaan',s:'Pegangan dalam setiap kegiatan',b:'<h4>Prinsip Dasar Kepramukaan</h4><ol><li>Iman dan takwa kepada Tuhan Yang Maha Esa.</li><li>Peduli terhadap bangsa dan tanah air, sesama hidup, dan alam seisinya.</li><li>Peduli terhadap diri sendiri.</li><li>Taat kepada Kode Kehormatan Pramuka.</li></ol><h4>Metode Kepramukaan</h4><ol><li>Pengamalan Kode Kehormatan Pramuka.</li><li>Belajar sambil melakukan.</li><li>Kegiatan berkelompok, bekerja sama, dan berkompetisi.</li><li>Kegiatan yang menarik dan menantang.</li><li>Kegiatan di alam terbuka.</li><li>Kehadiran orang dewasa yang memberikan bimbingan, dorongan, dan dukungan.</li><li>Penghargaan berupa tanda kecakapan.</li><li>Satuan terpisah antara putra dan putri.</li></ol>'},
+ {i:'⏱️',t:'Susunan latihan rutin',s:'Contoh latihan mingguan 120 menit',b:'<table><tr><th>Waktu</th><th>Kegiatan</th></tr><tr><td>10 menit</td><td>Upacara pembukaan latihan</td></tr><tr><td>10 menit</td><td>Permainan pemanasan / lagu / tepuk</td></tr><tr><td>60 menit</td><td>Materi inti (keterampilan, SKU) — praktik per barung/regu</td></tr><tr><td>20 menit</td><td>Permainan atau lomba yang menerapkan materi</td></tr><tr><td>10 menit</td><td>Evaluasi, cerita/renungan dari pembina</td></tr><tr><td>10 menit</td><td>Upacara penutupan latihan</td></tr></table><div class="tip">💡 Siaga mudah bosan: pecah materi inti menjadi kegiatan 10–15 menit yang diselingi permainan dan nyanyian.</div>'},
+ {i:'🚩',t:'Tata upacara latihan',s:'Pembukaan & penutupan Siaga dan Penggalang',b:'<h4>Upacara pembukaan — Penggalang (formasi angkare)</h4><ol><li>Pasukan disiapkan oleh Pratama/Pinru dalam barisan angkare.</li><li>Pembina memasuki lapangan; penghormatan kepada pembina.</li><li>Laporan Pratama kepada pembina bahwa pasukan siap.</li><li>Pengibaran bendera Merah Putih.</li><li>Mengheningkan cipta.</li><li>Pembacaan Pancasila, diikuti seluruh peserta.</li><li>Pembacaan Trisatya dan Dasadarma.</li><li>Amanat / pengarahan pembina.</li><li>Laporan selesai; pembina meninggalkan lapangan; barisan dibubarkan untuk latihan.</li></ol><h4>Upacara pembukaan — Siaga (formasi lingkaran)</h4><ol><li>Siaga membentuk lingkaran besar bersama Yanda/Bunda.</li><li>Salam Siaga dan penghormatan kepada bendera.</li><li>Doa bersama.</li><li>Pembacaan Dwisatya dan Dwidarma.</li><li>Pesan singkat Yanda/Bunda, tepuk Pramuka atau lagu.</li></ol><h4>Upacara penutupan</h4><ol><li>Barisan disiapkan kembali (angkare / lingkaran).</li><li>Penurunan bendera.</li><li>Pesan dan evaluasi dari pembina.</li><li>Doa penutup.</li><li>Penghormatan, laporan selesai, barisan dibubarkan.</li></ol>'},
+ {i:'🗓️',t:'Program latihan 1 semester',s:'12 pertemuan siap pakai',b:'<table><tr><th>#</th><th>Siaga</th><th>Penggalang</th></tr>'+[
+  ['Perkenalan, aturan latihan, Dwisatya','Perkenalan, pembentukan regu, Trisatya'],
+  ['Dwidarma & salam Siaga','Dasadarma & salam Penggalang'],
+  ['Baris dalam lingkaran, tepuk & lagu','Baris-berbaris & formasi angkare'],
+  ['Simpul mati & simpul hidup','Simpul mati, anyam, pangkal'],
+  ['Sandi Morse dasar (E, T, I, M, S, O)','Sandi Morse lengkap & peluit'],
+  ['Arah mata angin & matahari','Kompas, azimut, back azimut'],
+  ['Menjaga kebersihan diri & lingkungan','P3K: luka, mimisan, pingsan, keseleo'],
+  ['Permainan Kim (melatih daya ingat)','Ikatan palang, silang, kaki tiga'],
+  ['Mengenal lambang & sejarah Pramuka','Pionering: tiang bendera / gapura mini'],
+  ['Cerita & bakti di lingkungan sekolah','Tanda jejak & penjelajahan sekitar sekolah'],
+  ['Persiapan Pesta Siaga / perkemahan','Persiapan Persami (tenda, regu, menu)'],
+  ['Uji SKU & pelantikan','Uji SKU & pelantikan']
+ ].map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>'},
+ {i:'🎲',t:'Permainan untuk latihan',s:'Seru dan mendidik',b:'<table><tr><th>Permainan</th><th>Cara bermain</th><th>Melatih</th></tr><tr><td>Kim lihat</td><td>Letakkan 15 benda di meja, tutup setelah 1 menit. Regu menuliskan benda yang diingat.</td><td>Daya ingat, ketelitian</td></tr><tr><td>Pesan berantai</td><td>Pembina membisikkan kalimat ke anggota pertama, diteruskan sampai yang terakhir.</td><td>Mendengar, komunikasi</td></tr><tr><td>Estafet sandi</td><td>Tiap anggota berlari mengambil satu huruf Morse, regu menyusun kata.</td><td>Morse, kerja sama</td></tr><tr><td>Lomba simpul</td><td>Pembina menyebut nama simpul, regu tercepat dan benar mendapat poin.</td><td>Tali-temali</td></tr><tr><td>Cari harta karun</td><td>Ikuti tanda jejak dan petunjuk arah kompas sampai menemukan "harta".</td><td>Tanda jejak, kompas</td></tr><tr><td>Lingkaran nama (Siaga)</td><td>Dalam lingkaran, lempar bola sambil menyebut nama teman.</td><td>Keakraban</td></tr></table>'},
+ {i:'✅',t:'Daftar periksa Persami',s:'Supaya perkemahan aman dan lancar',chk:['Izin kepala sekolah dan surat izin orang tua','Data kesehatan & nomor darurat peserta','Lokasi aman, ada air bersih dan toilet','Pembagian regu/barung dan petugas','Jadwal kegiatan (siang, malam, pagi)','Kotak P3K dan nomor puskesmas terdekat','Tenda, tali, pasak, terpal, bendera regu','Menu makan & peralatan masak','Api unggun: izin, pemadam/air, petugas','Rencana jika hujan','Rencana kebersihan & penutupan lokasi']},
+ {i:'🔀',t:'Alat: bagi regu / barung acak',s:'Tempel nama peserta, langsung dibagi',tool:1}
+];
+var CHK={};try{CHK=JSON.parse(localStorage.getItem('pramuka.chk')||'{}')||{}}catch(e){}
+var NAMA_K={Siaga:['Merah','Biru','Kuning','Hijau','Jingga','Ungu','Putih','Cokelat'],Putra:['Elang','Harimau','Rajawali','Garuda','Kijang','Banteng','Singa','Kancil'],Putri:['Mawar','Melati','Anggrek','Kenanga','Cempaka','Teratai','Dahlia','Tulip']};
+function pembina(){
+  $('pb').innerHTML=PB.map(function(x,i){var b=x.b||'';
+    if(x.chk)b='<div class="chk">'+x.chk.map(function(c,j){return '<label><input type="checkbox" data-c="'+j+'"'+(CHK[j]?' checked':'')+'> <span>'+esc(c)+'</span></label>'}).join('')+'</div><div class="act"><button class="btn g" id="chkR">Kosongkan centang</button></div>';
+    if(x.tool)b='<p style="margin-top:0">Tulis satu nama per baris. Nama kelompok otomatis sesuai golongan.</p><textarea id="nm" placeholder="Ahmad&#10;Budi&#10;Citra&#10;…"></textarea><div class="row"><select id="gl"><option value="Siaga">Siaga (barung warna)</option><option value="Putra">Penggalang putra (hewan)</option><option value="Putri">Penggalang putri (bunga)</option></select><select id="jm">'+[4,5,6,7,8,10].map(function(n){return '<option'+(n===6?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div><small style="color:var(--mut)">Kolom kanan: jumlah anggota per kelompok</small><div class="act"><button class="btn" id="bagi">🔀 Bagi sekarang</button><button class="btn g" id="bagiWa" hidden>Kirim ke WhatsApp</button></div><div class="grp" id="hasil"></div>';
+    return '<details class="ls"><summary><span class="no">'+x.i+'</span><span class="st"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span></summary><div class="bd">'+b+'</div></details>'}).join('');
+  var TEKS='';
+  $('pb').addEventListener('change',function(e){var c=e.target.dataset.c;if(c==null)return;if(e.target.checked)CHK[c]=1;else delete CHK[c];try{localStorage.setItem('pramuka.chk',JSON.stringify(CHK))}catch(x){}});
+  $('pb').addEventListener('click',function(e){
+    if(e.target.id==='chkR'){CHK={};try{localStorage.removeItem('pramuka.chk')}catch(x){}[].forEach.call($('pb').querySelectorAll('[data-c]'),function(i){i.checked=false})}
+    if(e.target.id==='bagi'){
+      var n=$('nm').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);if(!n.length){$('hasil').innerHTML='<div>Belum ada nama.</div>';return}
+      for(var i=n.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=n[i];n[i]=n[j];n[j]=t}
+      var per=+$('jm').value,k=Math.max(1,Math.round(n.length/per)),gs=[];for(i=0;i<k;i++)gs.push([]);n.forEach(function(x,i){gs[i%k].push(x)});
+      var jn=$('gl').value,nm=NAMA_K[jn],lab=jn==='Siaga'?'Barung':'Regu';
+      $('hasil').innerHTML=gs.map(function(g,i){return '<div><b>'+lab+' '+(nm[i]||i+1)+'</b>'+g.map(esc).join('<br>')+'</div>'}).join('');
+      TEKS='*PEMBAGIAN '+lab.toUpperCase()+'*\n━━━━━━━━━━━━━━━\n'+gs.map(function(g,i){return '*'+lab+' '+(nm[i]||i+1)+'*\n'+g.map(function(x,j){return (j+1)+'. '+x}).join('\n')}).join('\n\n');
+      $('bagiWa').hidden=false;
+    }
+    if(e.target.id==='bagiWa'&&TEKS)window.open('https://wa.me/?text='+encodeURIComponent(TEKS),'_blank');
+  });
+}
+if(!murid)pembina();
+
+/* ======================= BUKU PANDUAN ======================= */
+var ISTILAH=[['Gudep','Gugus Depan, pangkalan Pramuka (biasanya di sekolah)'],['Kwarran','Kwartir Ranting, tingkat kecamatan'],['Kwarcab','Kwartir Cabang, tingkat kabupaten/kota'],['Kwarda','Kwartir Daerah, tingkat provinsi'],['Kwarnas','Kwartir Nasional, tingkat pusat'],['Barung','Kelompok kecil Siaga'],['Perindukan','Gabungan barung Siaga'],['Sulung','Pemimpin perindukan Siaga'],['Regu','Kelompok kecil Penggalang'],['Pasukan','Gabungan regu Penggalang'],['Pinru / Wapinru','Pemimpin regu / wakilnya'],['Pratama','Pemimpin Regu Utama, pemimpin pasukan'],['Angkare','Barisan berbentuk huruf U'],['SKU / TKU','Syarat / Tanda Kecakapan Umum'],['SKK / TKK','Syarat / Tanda Kecakapan Khusus'],['Persami','Perkemahan Sabtu Minggu'],['Pesta Siaga','Pertemuan besar golongan Siaga'],['Jambore','Pertemuan besar golongan Penggalang'],['Raimuna','Pertemuan besar Penegak dan Pandega'],['LT','Lomba Tingkat, lomba antar-regu Penggalang'],['Kacu','Setangan leher merah putih'],['KMD','Kursus Mahir Dasar untuk calon pembina']];
+function buku(){
+  var bab=[
+    ['Kata pengantar','<p>Buku panduan ini disusun untuk peserta didik Pramuka golongan Siaga dan Penggalang di lingkungan Yayasan Arisa (TK, SD, SMP IT Arisa) serta para pembinanya. Gunakan bersama menu <b>Materi</b> dan <b>Latihan</b> di aplikasi ini.</p><p><b>Seragam:</b> kemeja cokelat muda dan celana/rok cokelat tua, setangan leher (kacu) merah putih, topi/peci atau jilbab cokelat, dan atribut sesuai ketentuan gugus depan.</p><h3>Susunan organisasi</h3><p>Kwartir Nasional (pusat) → Kwartir Daerah (provinsi) → Kwartir Cabang (kabupaten/kota) → Kwartir Ranting (kecamatan) → <b>Gugus Depan</b> (pangkalan, misalnya sekolah).</p>'],
+    ['Kode kehormatan',DWISATYA+DWIDARMA+TRISATYA+DASADARMA]
+  ];
+  L.Siaga.forEach(function(x){if(!/Dwisatya/.test(x.t))bab.push(['Siaga: '+x.t,x.b])});
+  L.Penggalang.forEach(function(x){if(!/Trisatya/.test(x.t))bab.push(['Penggalang: '+x.t,x.b])});
+  bab.push(['Daftar istilah','<table>'+ISTILAH.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>'}).join('')+'</table>']);
+  $('book').innerHTML='<h2 style="margin-top:0">Daftar isi</h2><ol class="toc">'+bab.map(function(b,i){return '<li><a href="#bab'+i+'">'+esc(b[0])+'</a></li>'}).join('')+'</ol>'+
+    bab.map(function(b,i){return '<h2 id="bab'+i+'">'+(i+1)+'. '+esc(b[0])+'</h2><div class="bd">'+b[1].replace(/<h4>/g,'<h3>').replace(/<\/h4>/g,'</h3>')+'</div>'}).join('');
+}
+var bukuSiap=false;
+$('cetak').onclick=function(){window.print()};
+
+/* ======================= TAB ======================= */
+function tab(t){if(t==='pembina'&&murid)t='materi';
+  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+  ['materi','buku','latihan','pembina'].forEach(function(x){var p=$('p-'+x);if(p)p.hidden=x!==t});
+  if(t==='buku'&&!bukuSiap){buku();bukuSiap=true}
+  try{history.replaceState(null,'',location.pathname+location.search+'#'+t)}catch(e){}}
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(b){tab(b.dataset.t);window.scrollTo({top:0})}};
+window.addEventListener('beforeprint',function(){if(!bukuSiap){buku();bukuSiap=true}});
+var h0=(location.hash||'').slice(1);tab(['materi','buku','latihan','pembina'].indexOf(h0)>=0?h0:'materi');
+})();
+</script>
+<script src="../pwa.js"></script>
+</body></html>

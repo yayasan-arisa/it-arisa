@@ -66,10 +66,10 @@
   if (PAGE !== 'akun') {
     var c0 = cache();
     if (!c0 || !BOLEH[c0.role]) { toLogin(); return; }
-    // akun murid hanya boleh membuka beranda, Belajar & Galeri (melihat saja)
+    // akun murid hanya boleh membuka beranda, Belajar, Pramuka & Galeri (melihat saja)
     if (c0.role === 'murid') {
       var rel0 = location.href.split(/[?#]/)[0].slice(ROOT.length);
-      if (rel0 && rel0 !== 'index.html' && !/^(belajar|galeri)\//.test(rel0)) {
+      if (rel0 && rel0 !== 'index.html' && !/^(belajar|pramuka|galeri)\//.test(rel0)) {
         document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'index.html'); return;
       }
     }
@@ -379,7 +379,7 @@
   /* lacak modul yang sedang dibuka: hanya waktu layar aktif & ada sentuhan dalam 5 menit terakhir */
   (function(){
     var rel = location.href.split(/[?#]/)[0].slice(ROOT.length), seg = rel.split('/')[0];
-    var NAMA = { aktif: 'Guru Aktif', belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri' };
+    var NAMA = { aktif: 'Guru Aktif', belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri', pramuka: 'Pramuka' };
     var modul = NAMA[seg]; if (!modul) return;
     var bagian = rel.indexOf('/') > 0 ? rel.slice(seg.length + 1).replace(/\.html$/, '').replace(/^index$/, '') : '';
     var IDLE = 5 * 60000, GAP = 3 * 60000, cur = null, tick = 0, lastAct = Date.now(), lastTick = 0;
