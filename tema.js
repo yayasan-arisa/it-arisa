@@ -1,4 +1,4 @@
-/* IT Arisa - tema libur akhir tahun & tahun baru (beranda)
+/* IT Arisa - tema salju libur akhir tahun & tahun baru (beranda, halaman masuk & profil)
    Aktif otomatis 14 Desember s.d. 2 Januari, lalu hilang sendiri.
    Kembang api tampil ±4 detik setiap beranda dibuka, lalu berhenti.
    Disesuaikan untuk sekolah Islam: tanpa simbol keagamaan (pohon natal, santa, lonceng, dsb.) —
@@ -11,7 +11,8 @@
   var aktif = (m === 11 && d >= 14) || (m === 0 && d <= 2);
   if (!aktif) return;
   var top = document.querySelector('.top'), bar = top && top.querySelector('.bar'), hello = top && top.querySelector('.hello');
-  if (!top || !bar) return;
+  var akun = !top && document.querySelector('.lay');   // halaman masuk / profil (akun/index.html)
+  if (!(top && bar) && !akun) return;
   var thBaru = m === 11 ? y + 1 : y;
   var fase = m === 0 ? 'baru' : d === 31 ? 'malam' : 'akhir';
 
@@ -30,6 +31,13 @@
     '.tema-timbun{position:absolute;left:0;right:0;bottom:-1px;height:26px;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 26%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 14 Q25 2 50 12 T100 10 T150 13 T200 8 T250 12 T300 9 T350 13 T400 10 V26 H0Z%27 fill=%27%23F4F8FD%27/%3E%3C/svg%3E") bottom/100% 100% no-repeat}' +
     'body.tema .app::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 13%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 0 H200 V5 Q190 12 178 7 T150 8 T120 6 T95 10 T70 6 T45 9 T22 6 T0 9Z%27 fill=%27%23DCEBFA%27/%3E%3C/svg%3E") top/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,120,170,.25))}' +
     '@media (prefers-color-scheme: dark){body.tema .app::before{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}}' +
+    '.tema-salju.belakang{z-index:0}' +
+    '.tema-bulan.tetap{position:fixed;left:auto;right:18%;top:calc(18px + env(safe-area-inset-top,0px));width:40px;height:40px;box-shadow:11px -6px 0 0 #F8E6A6}' +
+    '.tema-timbun.tetap{position:fixed;height:46px;bottom:0;z-index:0;opacity:.95}' +
+    '.tema-btn.tetap{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top,0px));z-index:45;margin:0}' +
+    'body.tema .card{position:relative}' +
+    'body.tema .card::before{content:"";position:absolute;left:16px;right:16px;top:-10px;height:18px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 18%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 18 Q4 9 14 10 Q22 2 36 7 Q48 0 62 6 Q76 1 90 7 Q104 2 118 6 Q132 0 146 7 Q160 2 172 8 Q190 5 196 12 Q200 15 200 18Z%27 fill=%27%23F4F8FD%27/%3E%3C/svg%3E") bottom/100% 100% no-repeat;filter:drop-shadow(0 -1px 2px rgba(0,0,0,.15))}' +
+    'body.tema .head img{filter:drop-shadow(0 10px 22px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(220,235,250,.35))}' +
     '.tema-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14243A;color:#fff;padding:10px 16px;border-radius:12px;z-index:2147483600;font:800 14px Nunito,system-ui;max-width:90vw;text-align:center}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -37,7 +45,8 @@
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'tema-btn'; btn.textContent = '❄️';
   btn.title = 'Tema salju akhir tahun'; btn.setAttribute('aria-label', 'Tema salju akhir tahun');
-  bar.insertBefore(btn, document.getElementById('akunSlot'));
+  if (top) bar.insertBefore(btn, document.getElementById('akunSlot'));
+  else { btn.classList.add('tetap'); document.body.appendChild(btn); }
 
   var hariLagi = Math.ceil((new Date(thBaru, 0, 1) - new Date(y, m, d)) / 864e5);
   var PESAN = {
@@ -92,6 +101,13 @@
   }
   function mulai(){
     document.body.classList.add('tema');
+    if (!top) {   // halaman masuk / profil: salju di belakang kartu, bulan sabit & timbunan salju
+      el.bl = document.createElement('div'); el.bl.className = 'tema-bulan tetap'; document.body.appendChild(el.bl);
+      el.tb = document.createElement('div'); el.tb.className = 'tema-timbun tetap'; document.body.appendChild(el.tb);
+      if (!diam) { el.sj = document.createElement('canvas'); el.sj.className = 'tema-salju belakang'; el.sj.setAttribute('aria-hidden', 'true'); document.body.appendChild(el.sj);
+        sctx = el.sj.getContext('2d'); sUkur(); sraf = requestAnimationFrame(salju); }
+      return;
+    }
     el.cv = document.createElement('canvas'); el.cv.className = 'tema-cv'; top.insertBefore(el.cv, top.firstChild);
     el.bl = document.createElement('div'); el.bl.className = 'tema-bulan'; top.insertBefore(el.bl, top.firstChild);
     if (hello) { el.msg = document.createElement('div'); el.msg.className = 'tema-msg'; el.msg.textContent = PESAN[fase]; var tx = hello.firstElementChild; (tx || hello).appendChild(el.msg); }
@@ -101,13 +117,13 @@
       sctx = el.sj.getContext('2d'); sUkur(); sraf = requestAnimationFrame(salju); }
   }
   function henti(){
-    document.body.classList.remove('tema'); cancelAnimationFrame(raf); cancelAnimationFrame(sraf);
+    document.body.classList.remove('tema'); cancelAnimationFrame(raf); ctx = null; cancelAnimationFrame(sraf);
     ['cv', 'bl', 'msg', 'tb', 'sj'].forEach(function(k){ if (el[k]) el[k].remove(); el[k] = null; }); F = [];
   }
   function atur(v){ on = v; btn.setAttribute('aria-pressed', String(v)); if (v) mulai(); else henti(); }
   function toast(t){ var x = document.createElement('div'); x.className = 'tema-toast'; x.textContent = t; document.body.appendChild(x); setTimeout(function(){ x.remove(); }, 2400); }
   btn.onclick = function(){ atur(!on); try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} toast(on ? '❄️ Tema salju dinyalakan' : 'Tema salju dimatikan'); };
-  addEventListener('resize', function(){ if (on && ctx) { ukur(); bintang(); if (el.sj) sUkur(); } });
-  document.addEventListener('visibilitychange', function(){ if (!on || diam) return; cancelAnimationFrame(raf); cancelAnimationFrame(sraf); if (!document.hidden) { kembangApi(); raf = requestAnimationFrame(gambar); if (el.sj) sraf = requestAnimationFrame(salju); } });
+  addEventListener('resize', function(){ if (!on) return; if (ctx) { ukur(); bintang(); } if (el.sj) sUkur(); });
+  document.addEventListener('visibilitychange', function(){ if (!on || diam) return; cancelAnimationFrame(raf); cancelAnimationFrame(sraf); if (!document.hidden) { if (ctx) { kembangApi(); raf = requestAnimationFrame(gambar); } if (el.sj) sraf = requestAnimationFrame(salju); } });
   btn.setAttribute('aria-pressed', String(on)); if (on) mulai();
 })();
