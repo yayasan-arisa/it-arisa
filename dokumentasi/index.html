@@ -131,7 +131,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       if(unitF==='Postingan saya')return p.oleh===P.uid;
       return !unitF||p.unit===unitF});
     $('more').classList.toggle('hide',habis);
-    var S=MURID&&(!unitF||unitF==='Postingan saya')?KIR:[];
+    var S=MURID&&(!unitF||unitF==='Postingan saya')?KIR.filter(function(k){return !k.album}):[];   // kiriman untuk album tampil di Galeri
     if(!L.length&&!S.length){$('feed').innerHTML='<div class="empty">'+(POST.length?'Tidak ada postingan di sini.':'Belum ada dokumentasi. Jadilah yang pertama membagikan foto kegiatan!')+'</div>';return}
     $('feed').innerHTML='';
     S.forEach(function(k){$('feed').appendChild(kartuKirim(k))});
@@ -143,7 +143,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
      Foto kiriman disimpan sementara di kiriman/{uid_0..2}/foto/{0..3}; baru masuk Google Drive setelah disetujui. */
   function muatKiriman(){
     return siap.then(function(){var c=A.db.collection('kiriman');return (MURID?c.where('oleh','==',P.uid):c.where('status','==','tunggu')).get()}).then(function(s){
-      KIR=s.docs.map(function(x){var o=x.data();o.id=x.id;return o}).sort(function(a,b){return MURID?b.dibuatMs-a.dibuatMs:a.dibuatMs-b.dibuatMs});
+      KIR=s.docs.map(function(x){var o=x.data();o.id=x.id;return o}).filter(function(k){return MURID||!k.album}).sort(function(a,b){return MURID?b.dibuatMs-a.dibuatMs:a.dibuatMs-b.dibuatMs});
       if(MURID)tampil();else antrean();
     }).catch(function(e){console.warn('kiriman murid',e)});
   }
@@ -206,7 +206,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
   function kirimMurid(d,files,foto){
     var pakai=KIR.map(function(k){return k.id}),id='';
     for(var i=0;i<MAKSKIR;i++)if(pakai.indexOf(P.uid+'_'+i)<0){id=P.uid+'_'+i;break}
-    if(!id)return Promise.reject(new Error('Masih ada '+MAKSKIR+' kiriman yang belum selesai. Tunggu guru memeriksa, atau hapus salah satu.'));
+    if(!id)return Promise.reject(new Error('Masih ada '+MAKSKIR+' kiriman (Dokumentasi dan Galeri) yang belum selesai. Tunggu guru memeriksa, atau hapus salah satu.'));
     return files.reduce(function(pr,f){return pr.then(function(L){return kecilkan(f,1280,600000).then(function(c){L.push(c);return L})})},Promise.resolve([])).then(function(L){
       var k={judul:d.judul,tgl:d.tgl,unit:d.unit,ket:d.ket,oleh:P.uid,olehNama:String(P.nama||'Murid').slice(0,60),olehUnit:P.kelas?(+P.tingkat>0?'Kelas ':'')+P.kelas:(P.unit||''),olehFoto:foto,status:'tunggu',dibuatMs:Date.now()};
       var b=A.db.batch(),r=A.db.collection('kiriman').doc(id);b.set(r,k);

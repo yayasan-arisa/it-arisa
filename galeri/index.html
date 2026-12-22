@@ -43,7 +43,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 .ahd .meta{color:var(--mut);font-size:13px;margin-top:4px}
 .ahd .ket{margin-top:8px;white-space:pre-wrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-#aSuka{display:contents}#aSuka .sk,#aSuka .km{height:44px;font-size:14px}
+#aSuka{display:contents}#aSuka .sk,#aSuka .krm{height:44px;font-size:14px}
 .prog{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}
 .prog .b{height:8px;border-radius:99px;background:rgba(127,140,160,.25);overflow:hidden;margin-top:6px}.prog .b i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
 #fotos{margin-top:14px}
@@ -62,6 +62,9 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 .toast.bad{background:var(--bad)}
 .spin{width:34px;height:34px;border:4px solid rgba(30,58,95,.15);border-top-color:var(--navy);border-radius:50%;margin:40px auto;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
+.krm{background:#fff;border:1px solid rgba(30,58,95,.12);border-radius:14px;padding:12px;margin-top:12px}.krm b{display:block;color:#14243A}.krm small{color:#5b6b80;font-size:13px}.krm .kf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;min-height:60px}.krm .kf img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}.krm .acts{margin-top:4px}
+.krm .st{font-size:13.5px;border-radius:10px;padding:8px 10px;background:#FFF5D6;color:#6B4E00;margin:8px 0}.krm .st.x{background:#FDE8E4;color:#8E2A1B}
+.anb{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border:1.5px solid #F2B81F;background:#FFF9E6;border-radius:14px;font:inherit;font-weight:700;color:#14243A;text-align:left;cursor:pointer}.anb span{flex:1}.anb i{font-style:normal;color:#1E3A5F}
 .hide{display:none!important}
 </style>
 </head><body>
@@ -79,6 +82,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       <button class="btn y hide" id="bBaru">+ Album baru</button>
     </div>
     <div class="note hide" id="nUrl">Galeri belum disambungkan ke Google Drive. Admin: buka <b>Rekap &amp; Admin → Galeri</b> lalu tempel alamat Web app.</div>
+    <div id="antre" class="hide"><button type="button" class="anb" id="aBuka" aria-expanded="false"></button><div id="aIsi"></div></div>
     <div class="albums" id="albums"><div class="spin"></div></div>
   </section>
 
@@ -98,6 +102,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       <div class="prog hide" id="prog"><span id="pTx"></span><div class="b"><i id="pBar"></i></div></div>
       <input type="file" id="file" accept="image/*" multiple hidden>
     </div>
+    <div id="kirSaya"></div>
     <div id="fotos"></div>
   </section>
 </main>
@@ -105,7 +110,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 <script>
 (function(){
   var A=window.ArisaAkun,G=window.ArisaGaleri,$=function(i){return document.getElementById(i)};
-  var DIDORONG=false,P=A&&A.cache(),STAF=!!(P&&A.STAFF[P.role]),ADMIN=!!(P&&A.ADMIN_ROLE[P.role]),URL_GS='',ALB=[],CUR=null,unitF='';
+  var DIDORONG=false,P=A&&A.cache(),STAF=!!(P&&A.STAFF[P.role]),ADMIN=!!(P&&A.ADMIN_ROLE[P.role]),MURID=!!(P&&P.role==='murid'),KIR=[],MAKSKIR=3,URL_GS='',ALB=[],CUR=null,unitF='';
   var UNIT=['Yayasan','TK','SD','SMP'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function tgl(s){var p=String(s||'').split('-');return p.length===3?(+p[2])+' '+BL[+p[1]-1]+' '+p[0]:''}
@@ -160,11 +165,12 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     $('aMeta').innerHTML='<span class="tag">'+esc(a.unit||'Yayasan')+'</span>'+esc(tgl(a.tgl))+' · '+(a.n||0)+' foto'+(a.olehNama?' · dibuat '+esc(a.olehNama):'')+(a.publik?' · <span class="tag" style="background:#E3F5EA;color:#1F6B3A">bisa dilihat orang tua</span>':'');
     $('aKet').textContent=a.ket||'';
     var sk=$('aSuka');sk.innerHTML='';sk.appendChild(G.suka(A,'galeri',a));sk.appendChild(G.komentar(A,'galeri',a));
-    $('bUp').classList.toggle('hide',!STAF);
+    $('bUp').classList.toggle('hide',!STAF&&!MURID);if(MURID)$('bUp').textContent='+ Kirim foto';
+    kirimanSaya();
     $('bEdit').classList.toggle('hide',!bolehUbah(a));
     $('bDelA').classList.toggle('hide',!(ADMIN||(bolehUbah(a)&&!(a.n>0))));
     var F=a.foto.slice().reverse();   // terbaru di atas
-    if(!F.length){$('fotos').innerHTML='<div class="empty">Belum ada foto di album ini.'+(STAF?' Tekan <b>+ Tambah foto</b>.':'')+'</div>';$('fotos').classList.remove('gl-grid');return}
+    if(!F.length){$('fotos').innerHTML='<div class="empty">Belum ada foto di album ini.'+(STAF?' Tekan <b>+ Tambah foto</b>.':MURID?' Tekan <b>+ Kirim foto</b>.':'')+'</div>';$('fotos').classList.remove('gl-grid');return}
     G.grid($('fotos'),F,{aksi:function(f,i,ctl){
       var out=[];
       if(bolehUbah(a)&&a.sampul!==f.id){var s=document.createElement('button');s.className='gl-b';s.textContent='Jadikan sampul';
@@ -173,7 +179,8 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
         bn.onclick=function(){var v=diBanner()?'':f.id;bn.disabled=true;
           A.db.collection('galeri').doc(a.id).update({banner:v,upd:Date.now()}).then(function(){a.banner=v;try{localStorage.setItem('arisa.banner.baru','1')}catch(x){}
             toast(v?'Foto ini yang tampil di banner':'Banner kembali memakai sampul / foto terbaru');bn.textContent=diBanner()?'✓ Foto banner':'Tampilkan di banner'}).catch(function(e){toast(err(e),true)}).then(function(){bn.disabled=false})};out.push(bn)}
-      if(ADMIN||(STAF&&f.u===P.uid)){var d=document.createElement('button');d.className='gl-b';d.textContent='Hapus';d.style.color='#FFB4A8';
+      if(ADMIN||(STAF&&(f.u===P.uid||f.mr))){   // foto kiriman murid boleh dihapus guru mana pun
+        var d=document.createElement('button');d.className='gl-b';d.textContent='Hapus';d.style.color='#FFB4A8';
         d.onclick=function(){if(!confirm('Hapus foto ini dari galeri?'))return;d.disabled=true;
           hapusFoto(a,f).then(function(){toast('Foto dihapus');var k=F.indexOf(f);if(k>=0)F.splice(k,1);ctl.segarkan();renderAlbum()}).catch(function(e){d.disabled=false;toast(err(e),true)})};out.push(d)}
       return out}});
@@ -198,17 +205,20 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       a.foto=a.foto.filter(function(x){return x.id!==f.id});a.n=Math.max(0,(a.n||1)-1);if(a.sampul===f.id)a.sampul='';if(a.banner===f.id)a.banner=''});
   }
   /* perkecil foto (maks 2048 px, JPEG) — sekaligus membuang data lokasi GPS dari foto */
-  function kecilkan(file){
+  function kecilkan(file,sisi,maks){   // maks: batas panjang data (kiriman murid disimpan dulu di Firestore)
     return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
-      im.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,2048/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+      im.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,(sisi||2048)/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
         var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
-        ok({data:c.toDataURL('image/jpeg',.86).split(',')[1],w:w,h:h})};
+        var q=.86,D=c.toDataURL('image/jpeg',q).split(',')[1];while(maks&&D.length>maks&&q>.3){q-=.12;D=c.toDataURL('image/jpeg',q).split(',')[1]}
+        if(maks&&D.length>900000){no(new Error(file.name+' terlalu besar'));return}
+        ok({data:D,w:w,h:h})};
       im.onerror=function(){URL.revokeObjectURL(u);no(new Error(file.name+' bukan gambar yang bisa dibuka'))};im.src=u});
   }
-  $('bUp').onclick=function(){if(!URL_GS){toast('Galeri belum disambungkan ke Google Drive. Minta admin mengaturnya.',true);return}$('file').click()};
+  $('bUp').onclick=function(){if(!URL_GS&&!MURID){toast('Galeri belum disambungkan ke Google Drive. Minta admin mengaturnya.',true);return}$('file').click()};
   $('file').onchange=function(){
     var files=[].slice.call(this.files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name)});this.value='';
     if(!files.length)return;
+    if(MURID){kirimMurid(CUR,files);return}
     var a=CUR,FV=firebase.firestore.FieldValue,done=0,gagal=0,berjalan=0,idx=0,b=$('bUp');
     b.disabled=true;$('prog').classList.remove('hide');
     function upd(){$('pTx').textContent='Mengunggah '+done+' dari '+files.length+' foto'+(gagal?' · '+gagal+' gagal':'')+'…';$('pBar').style.width=Math.round(done/files.length*100)+'%'}
@@ -227,6 +237,85 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       lanjut();lanjut();   // 2 foto sekaligus
     }).then(function(){b.disabled=false;$('pTx').textContent=(done-gagal)+' foto berhasil diunggah'+(gagal?', '+gagal+' gagal':'')+'.';setTimeout(function(){$('prog').classList.add('hide')},4000)});
   };
+
+  /* ---------- kiriman foto murid ----------
+     Memakai koleksi kiriman yang sama dengan Dokumentasi (maks. 3 per murid), ditandai dengan field album.
+     Foto baru masuk album & Google Drive setelah disetujui guru. */
+  function muatKiriman(){
+    if(!STAF&&!MURID)return;
+    var c=A.db.collection('kiriman');
+    return (MURID?c.where('oleh','==',P.uid):c.where('status','==','tunggu')).get().then(function(s){
+      KIR=s.docs.map(function(x){var o=x.data();o.id=x.id;return o}).filter(function(k){return MURID||k.album}).sort(function(x,y){return x.dibuatMs-y.dibuatMs});
+      if(MURID)kirimanSaya();else antrean();
+    }).catch(function(e){console.warn('kiriman murid',e)});
+  }
+  function fotoKirim(k){
+    if(k._f)return Promise.resolve(k._f);
+    return A.db.collection('kiriman').doc(k.id).collection('foto').get().then(function(s){
+      return k._f=s.docs.map(function(x){var o=x.data();o.i=+x.id;return o}).sort(function(x,y){return x.i-y.i})});
+  }
+  function kartuKirim(k){
+    var el=document.createElement('div'),tolak=k.status==='tolak';el.className='krm';el.dataset.kir=k.id;
+    el.innerHTML=(MURID?'<b>Kiriman fotomu</b><div class="st'+(tolak?' x':'')+'">'+(tolak?'Belum bisa ditayangkan.'+(k.alasan?' Pesan guru: '+esc(k.alasan):''):'⏳ Menunggu persetujuan guru.')+'</div>'
+        :'<b>'+esc(k.olehNama)+'</b><small>'+esc(k.olehUnit||'Murid')+' · untuk album <b style="display:inline">'+esc(k.judul)+'</b></small>')+
+      '<div class="kf"></div><div class="acts">'+(MURID?'<button class="btn g" data-k="b">'+(tolak?'Hapus':'Batalkan kiriman')+'</button>':'<button class="btn y" data-k="y">✓ Setujui</button><button class="btn r" data-k="n">Tolak</button>')+'</div>';
+    var h=el.querySelector('.kf');
+    if(tolak)h.remove();else fotoKirim(k).then(function(F){F.forEach(function(f,i){var im=new Image();im.alt='Foto '+(i+1);im.src='data:image/jpeg;base64,'+f.data;
+      im.onclick=function(){var w=document.createElement('div');w.className='sheet';w.style.cssText='align-items:center;background:rgba(6,12,22,.92)';var g=new Image();g.src=im.src;g.alt='';g.style.cssText='max-width:100%;max-height:100%';w.appendChild(g);w.onclick=function(){w.remove()};document.body.appendChild(w)};
+      h.appendChild(im)})}).catch(function(e){h.textContent=err(e)});
+    el.onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;var t=b.dataset.k;if(t==='y')setujui(k,el);if(t==='n')tolakKirim(k);if(t==='b')batal(k)};
+    return el;
+  }
+  function kirimanSaya(){var h=$('kirSaya');h.innerHTML='';if(MURID&&CUR)KIR.forEach(function(k){if(k.album===CUR.id)h.appendChild(kartuKirim(k))})}
+  function antrean(){
+    var b=$('aBuka'),buka=b.getAttribute('aria-expanded')==='true';
+    $('antre').classList.toggle('hide',!KIR.length);
+    b.innerHTML='📥<span>'+KIR.length+' kiriman foto murid menunggu persetujuan</span><i>'+(buka?'Tutup':'Periksa')+'</i>';
+    $('aIsi').innerHTML='';if(buka)KIR.slice(0,5).forEach(function(k){$('aIsi').appendChild(kartuKirim(k))});   // 5 dulu, hemat kuota
+  }
+  $('aBuka').onclick=function(){this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true');antrean()};
+  function hapusKirim(b,k){var r=A.db.collection('kiriman').doc(k.id);for(var i=0;i<4;i++)b.delete(r.collection('foto').doc(String(i)));return r}
+  function buang(k){KIR=KIR.filter(function(x){return x!==k});if(MURID)kirimanSaya();else antrean()}
+  function setujui(k,el){
+    var a=ALB.find(function(x){return x.id===k.album}),H=[],FV=firebase.firestore.FieldValue,B=el.querySelectorAll('.acts button');
+    if(!URL_GS){toast('Galeri belum disambungkan ke Google Drive. Minta admin mengaturnya.',true);return}
+    if(!a){toast('Albumnya sudah dihapus. Tolak kiriman ini.',true);return}
+    function kunci(v){[].forEach.call(B,function(b){b.disabled=v})}
+    kunci(true);B[0].textContent='Menayangkan…';
+    fotoKirim(k).then(function(F){
+      if(!F.length)throw new Error('Foto kiriman tidak ditemukan.');
+      return F.reduce(function(pr,f,i){return pr.then(function(){return gs({aksi:'unggah',album:a.id,judul:a.judul,nama:'murid-'+(i+1)+'.jpg',mime:'image/jpeg',data:f.data})}).then(function(j){H.push({id:j.id,w:f.w,h:f.h,u:k.oleh,nm:k.olehNama,t:Date.now(),mr:1})})},Promise.resolve());
+    }).then(function(){
+      var d={foto:FV.arrayUnion.apply(FV,H),n:FV.increment(H.length),upd:Date.now()},b=A.db.batch();if(!a.sampul)d.sampul=H[0].id;
+      b.update(A.db.collection('galeri').doc(a.id),d);b.delete(hapusKirim(b,k));
+      return b.commit().then(function(){a.foto=a.foto.concat(H);a.n=(a.n||0)+H.length;if(!a.sampul)a.sampul=H[0].id;buang(k);daftar();try{localStorage.setItem('arisa.banner.baru','1')}catch(x){}toast('Foto '+k.olehNama+' sudah masuk album 🎉')});
+    }).catch(function(e){
+      H.forEach(function(f){gs({aksi:'hapus',id:f.id}).catch(function(x){console.warn(x)})});   // jangan tinggalkan foto di Drive
+      kunci(false);B[0].textContent='✓ Setujui';toast(err(e),true);
+    });
+  }
+  function tolakKirim(k){
+    var p=prompt('Pesan untuk '+k.olehNama+' (boleh kosong):','');if(p===null)return;
+    var b=A.db.batch(),r=hapusKirim(b,k);b.update(r,{status:'tolak',alasan:p.trim().slice(0,200)});
+    b.commit().then(function(){buang(k);toast('Kiriman ditolak')}).catch(function(e){toast(err(e),true)});
+  }
+  function batal(k){
+    if(k.status!=='tolak'&&!confirm('Batalkan kiriman foto ini?'))return;
+    var b=A.db.batch();b.delete(hapusKirim(b,k));b.commit().then(function(){buang(k);toast('Kiriman dihapus')}).catch(function(e){toast(err(e),true)});
+  }
+  function kirimMurid(a,files){
+    var pakai=KIR.map(function(k){return k.id}),id='',b0=$('bUp');
+    for(var i=0;i<MAKSKIR;i++)if(pakai.indexOf(P.uid+'_'+i)<0){id=P.uid+'_'+i;break}
+    if(!id){toast('Masih ada '+MAKSKIR+' kiriman (Galeri dan Dokumentasi) yang belum selesai. Tunggu guru, atau hapus salah satu.',true);return}
+    if(files.length>4){toast('Maksimal 4 foto sekali kirim. Diambil 4 yang pertama.',true);files=files.slice(0,4)}
+    b0.disabled=true;b0.textContent='Mengirim…';
+    files.reduce(function(pr,f){return pr.then(function(L){return kecilkan(f,1280,600000).then(function(c){L.push(c);return L})})},Promise.resolve([])).then(function(L){
+      var k={judul:a.judul,tgl:a.tgl||'',unit:a.unit||'Yayasan',ket:'',album:a.id,oleh:P.uid,olehNama:String(P.nama||'Murid').slice(0,60),olehUnit:P.kelas?(+P.tingkat>0?'Kelas ':'')+P.kelas:(P.unit||''),olehFoto:'',status:'tunggu',dibuatMs:Date.now()};
+      var b=A.db.batch(),r=A.db.collection('kiriman').doc(id);b.set(r,k);
+      L.forEach(function(c,i){b.set(r.collection('foto').doc(String(i)),{oleh:P.uid,data:c.data,w:c.w,h:c.h})});
+      return b.commit().then(function(){k.id=id;k._f=L;KIR.push(k);kirimanSaya();toast('Terkirim! Menunggu persetujuan guru ⏳')});
+    }).catch(function(e){toast(err(e),true)}).then(function(){b0.disabled=false;b0.textContent='+ Kirim foto'});
+  }
 
   /* ---------- buat / ubah / hapus album ---------- */
   function lembar(a){
@@ -271,7 +360,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     else prompt('Salin link album:',link);
   };
 
-  muat().then(function(){daftar();var id=new URLSearchParams(location.search).get('a');if(id){history.replaceState({a:id},'',location.href);buka(id,false)}})
+  muat().then(function(){muatKiriman();daftar();var id=new URLSearchParams(location.search).get('a');if(id){history.replaceState({a:id},'',location.href);buka(id,false)}})
     .catch(function(e){$('albums').innerHTML='<div class="empty">'+esc(err(e))+'</div>'});
 })();
 </script>
