@@ -35,6 +35,27 @@ body.murid .tabs{grid-template-columns:repeat(3,1fr)}
 .seg button .em{font-size:26px}
 .seg button.on[data-g=Siaga]{border-color:var(--siaga);background:rgba(46,158,91,.1)}
 .seg button.on[data-g=Penggalang]{border-color:var(--galang);background:rgba(194,87,26,.1)}
+.seg button[data-g=Teknik]{grid-column:1/-1}.seg button.on[data-g=Teknik]{border-color:var(--pemb);background:rgba(46,94,148,.12)}
+.sb{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+.sb>summary{padding:11px 14px;font-weight:800;cursor:pointer;background:var(--soft)}.sb>div{padding:10px 12px 12px}
+.sb>div>:first-child{margin-top:0}
+.alat{border:2px solid var(--gold);border-radius:14px;padding:12px;margin:10px 0}.alat h4{margin:0 0 6px}.alat h4+*{margin-top:0}
+.alat [hidden]{display:none!important}.has .hr{white-space:nowrap;display:inline-block;margin-right:14px}.has,.mo span,.co{letter-spacing:1.5px}.mo b,.co b{letter-spacing:0}
+.alat label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:8px}.alat textarea{min-height:64px;margin-top:8px}.alat .kk{font-size:13px;color:var(--mut);min-height:20px}
+.pil{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pil button{border:2px solid var(--line);background:none;border-radius:10px;padding:8px;font-weight:800;font-size:13.5px}.pil button.on{background:var(--pemb);border-color:var(--pemb);color:#fff}.pil button:disabled{opacity:.4}
+.has{background:var(--soft);border-radius:12px;padding:12px;font-size:19px;line-height:1.5;overflow-wrap:anywhere;margin-bottom:8px;min-height:50px}
+.vis{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;overflow-x:auto}.kt{display:inline-flex;flex-wrap:wrap;gap:4px}.gs svg{height:32px;display:block}
+.kc{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin:8px 0}.kc span{background:var(--soft);border-radius:10px;padding:5px 4px;text-align:center}.kc b{display:block;font-size:14px}.kc svg{height:30px;max-width:100%}
+.pap{width:auto}.pap td,.pap th{text-align:center;min-width:30px;padding:5px}
+.ps{table-layout:fixed;font-size:11.5px}.ps td,.ps th{padding:4px 0;text-align:center}.ps th{width:38px;font-size:10px}
+.sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:8px 0}.sm span{background:var(--soft);border-radius:12px;padding:6px 4px;text-align:center}.sm svg{width:100%;max-width:120px;display:block;margin:0 auto}.sm b{font-size:14px}
+.tb{display:flex;gap:12px;align-items:center}.tb>span{flex:0 0 130px;background:var(--soft);border-radius:12px;padding:6px}.tb svg{width:100%;display:block}.pl{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pl button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 0;font:800 20px 'Baloo 2',system-ui}.pl .y{background:#2E9E5B;color:#fff}.pl .n{background:#C0392B;color:#fff}
+.tjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.tj{background:var(--soft);border-radius:12px;padding:8px;text-align:center}.tj svg{width:74px;height:74px}.tj b{display:block;font-size:14px;line-height:1.2}.tj small{color:var(--mut);font-size:12px;line-height:1.3;display:block;margin-top:2px}
+.sp{border-top:1px dashed var(--line);padding-top:10px;margin-top:12px}.sp:first-child{border:0;padding:0;margin:0}.sp h4{margin-top:0}
+.fg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}.fg img{background:#fff;border-radius:12px;padding:8px;max-height:190px;max-width:calc(50% - 4px)}.fg img:only-child{max-width:100%}.fg svg{width:150px;background:var(--soft);border-radius:12px;padding:6px}.fg.lb svg{width:230px;max-width:100%}
+.tj svg.bs{width:112px;height:112px}
+.wn{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #888;margin-right:6px;vertical-align:-2px}
+.kr{font-size:11.5px;color:var(--mut)}
 .prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut);margin:0 2px 10px}
 .prog i{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
 .prog i em{display:block;height:100%;background:var(--c,var(--br));border-radius:99px;transition:width .3s}
@@ -90,6 +111,7 @@ textarea{min-height:130px;resize:vertical}
   .hd,.tabs,.noprint,.act{display:none!important}
   body{background:#fff;color:#000;font-size:12px}.wrap{margin:0;padding:0;max-width:none}
   .pane{display:none!important}#p-buku{display:block!important}
+  .sb{border:0;overflow:visible}.sb>summary{background:none;padding:6px 0;list-style:none}.sb>div{padding:0}.sp,.tj,.fg{break-inside:avoid}
   .card{box-shadow:none;padding:0}.book h2{break-after:avoid;color:#000}
 }
 </style>
@@ -111,6 +133,7 @@ textarea{min-height:130px;resize:vertical}
     <div class="seg" id="seg">
       <button data-g="Siaga" class="on"><span class="em">🐣</span><span><b>Siaga</b><small>7–10 tahun · SD kelas 1–4</small></span></button>
       <button data-g="Penggalang"><span class="em">🏕️</span><span><b>Penggalang</b><small>11–15 tahun · SD 5–6 &amp; SMP</small></span></button>
+      <button data-g="Teknik"><span class="em">🧰</span><span><b>Keterampilan</b><small>Sandi, semaphore, tanda jejak, tali-menali, pionering, SKU &amp; SKK, regu</small></span></button>
     </div>
     <div class="prog" id="prog"><span id="progT">0 dari 0 bab selesai</span><i><em id="progB" style="width:0"></em></i></div>
     <div id="ls"></div>
@@ -137,6 +160,9 @@ textarea{min-height:130px;resize:vertical}
     <div id="pb"></div>
   </section>
 </main>
+<script src="teknik.js"></script>
+<script src="teknik2.js"></script>
+<script src="teknik3.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -180,18 +206,21 @@ Penggalang:[
  {i:'⛺',t:'Perkemahan',s:'Persiapan dan tata cara berkemah',b:'<h4>Perlengkapan pribadi</h4><ul><li>Seragam Pramuka lengkap, pakaian ganti, jaket, sandal</li><li>Perlengkapan ibadah, alat mandi, obat pribadi</li><li>Senter, botol minum, alat makan, kantong sampah</li><li>Buku catatan, alat tulis, tali, pisau lipat (dengan izin pembina)</li></ul><h4>Perlengkapan regu</h4><ul><li>Tenda, tongkat/pasak, tali, palu, terpal alas</li><li>Alat masak, bahan makanan, kotak P3K, bendera regu</li></ul><h4>Memilih tempat berkemah</h4><ul><li>Tanah datar, tidak di bawah pohon rapuh, tidak di cekungan yang bisa tergenang.</li><li>Dekat sumber air bersih tetapi tidak terlalu dekat sungai.</li><li>Buat <b>parit</b> di sekeliling tenda agar air hujan tidak masuk.</li><li>Pintu tenda tidak menghadap arah datangnya angin.</li></ul><h4>Di perkemahan</h4><ul><li>Jaga kebersihan: sampah dipilah dan dibuang di tempatnya.</li><li>Patuhi jadwal kegiatan dan aturan pembina.</li><li>Saat pulang, bersihkan kembali lokasi seperti semula.</li></ul>'}
 ]};
 
+L.Teknik=window.PramukaTeknik?PramukaTeknik.bab:[];
+
 /* ======================= MATERI ======================= */
 var BACA={};try{BACA=JSON.parse(localStorage.getItem('pramuka.baca')||'{}')||{}}catch(e){}
-var G='Siaga';try{if(localStorage.getItem('pramuka.g')==='Penggalang')G='Penggalang'}catch(e){}
+var G='Siaga';try{var g0=localStorage.getItem('pramuka.g');if(L[g0])G=g0}catch(e){}
 function simpan(){try{localStorage.setItem('pramuka.baca',JSON.stringify(BACA))}catch(e){}}
 function materi(){
   [].forEach.call($('seg').children,function(b){b.classList.toggle('on',b.dataset.g===G)});
-  var A=L[G],c=G==='Siaga'?'var(--siaga)':'var(--galang)';
+  var A=L[G],c=G==='Siaga'?'var(--siaga)':G==='Teknik'?'var(--pemb)':'var(--galang)';
   $('ls').innerHTML=A.map(function(x,i){var k=G+i;
     return '<details class="ls'+(BACA[k]?' done':'')+'" data-k="'+k+'"><summary><span class="no">'+x.i+'</span><span class="st"><b>'+(i+1)+'. '+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><span class="ok">✅</span></summary><div class="bd">'+x.b+
-      '<div class="act"><button class="btn" data-sdh="'+k+'">'+(BACA[k]?'✓ Sudah dipelajari':'Tandai sudah dipelajari')+'</button><a class="btn g" href="latihan.html?g='+G+'">✍️ Latihan soal</a></div></div></details>'}).join('');
+      '<div class="act"><button class="btn" data-sdh="'+k+'">'+(BACA[k]?'✓ Sudah dipelajari':'Tandai sudah dipelajari')+'</button><a class="btn g" href="latihan.html?g='+(G==='Teknik'?'Penggalang':G)+'">✍️ Latihan soal</a></div></div></details>'}).join('');
   var n=A.filter(function(_,i){return BACA[G+i]}).length;
   $('progT').textContent=n+' dari '+A.length+' bab selesai';$('progB').style.width=Math.round(n/A.length*100)+'%';$('prog').style.setProperty('--c',c);
+  if(G==='Teknik'&&PramukaTeknik.pasang)PramukaTeknik.pasang($('ls'));
 }
 $('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;G=b.dataset.g;try{localStorage.setItem('pramuka.g',G)}catch(x){}materi()};
 $('ls').onclick=function(e){var b=e.target.closest('[data-sdh]');if(!b)return;var k=b.dataset.sdh;BACA[k]=!BACA[k];if(!BACA[k])delete BACA[k];simpan();
@@ -258,6 +287,7 @@ function buku(){
   ];
   L.Siaga.forEach(function(x){if(!/Dwisatya/.test(x.t))bab.push(['Siaga: '+x.t,x.b])});
   L.Penggalang.forEach(function(x){if(!/Trisatya/.test(x.t))bab.push(['Penggalang: '+x.t,x.b])});
+  L.Teknik.forEach(function(x){bab.push(['Keterampilan: '+x.t,x.b.replace(/<div class="alat[^>]*><\/div>/,'').replace(/<details class="sb">/g,'<details class="sb" open>')])});
   bab.push(['Daftar istilah','<table>'+ISTILAH.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>'}).join('')+'</table>']);
   $('book').innerHTML='<h2 style="margin-top:0">Daftar isi</h2><ol class="toc">'+bab.map(function(b,i){return '<li><a href="#bab'+i+'">'+esc(b[0])+'</a></li>'}).join('')+'</ol>'+
     bab.map(function(b,i){return '<h2 id="bab'+i+'">'+(i+1)+'. '+esc(b[0])+'</h2><div class="bd">'+b[1].replace(/<h4>/g,'<h3>').replace(/<\/h4>/g,'</h3>')+'</div>'}).join('');
