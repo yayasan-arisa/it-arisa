@@ -91,5 +91,99 @@
     return { tutup: tutup, tampil: tampil };
   }
 
-  window.ArisaGaleri = { grid: grid, lihat: lihat, src: src, unduh: unduh, img: img };
+  /* tombol suka (❤️): data disimpan di dokumen album/postingan sebagai suka: { uid: nama } */
+  var cssSuka = '.sk{display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:rgba(127,140,160,.12);font:800 13px Nunito,system-ui;color:inherit;overflow:hidden}' +
+    '.sk button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:6px 6px 6px 11px;display:inline-flex;align-items:center;gap:5px}' +
+    '.sk button.n{padding:6px 11px 6px 4px;opacity:.8}.sk button.n:hover{text-decoration:underline}' +
+    '.sk.on{background:rgba(225,48,72,.12);color:#D62A47}.sk i{font-style:normal;font-size:16px;transition:transform .2s}.sk.pop i{transform:scale(1.35)}' +
+    '.sk-who{position:fixed;inset:0;z-index:2147483300;background:rgba(6,12,22,.5);display:flex;align-items:flex-end;justify-content:center}' +
+    '.sk-who div{background:#fff;color:#14243A;width:100%;max-width:420px;max-height:70vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));font:700 14px Nunito,system-ui}' +
+    '.sk-who b{display:block;font:800 18px "Baloo 2",system-ui;margin-bottom:8px}.sk-who p{margin:0;padding:7px 0;border-bottom:1px solid #EEE}' +
+    '@media (prefers-color-scheme: dark){.sk-who div{background:#16233A;color:#E9EFF6}.sk-who p{border-color:rgba(255,255,255,.1)}}';
+  var st2 = document.createElement('style'); st2.textContent = cssSuka; document.head.appendChild(st2);
+  function suka(A, koleksi, obj){
+    var P = A.cache && A.cache(), uid = P && P.uid, el = document.createElement('span'); el.className = 'sk';
+    el.innerHTML = '<button type="button" class="h"><i></i><span>Suka</span></button><button type="button" class="n"></button>';
+    var bh = el.querySelector('.h'), bn = el.querySelector('.n'), sibuk = false;
+    function n(){ return Object.keys(obj.suka || {}).length; }
+    function tampil(){ var on = !!(uid && obj.suka && obj.suka[uid]), k = n();
+      el.classList.toggle('on', on); bh.querySelector('i').textContent = on ? '❤️' : '🤍'; bh.setAttribute('aria-pressed', String(on));
+      bh.setAttribute('aria-label', on ? 'Batal suka' : 'Suka'); bn.textContent = k ? String(k) : ''; bn.hidden = !k; bn.setAttribute('aria-label', k + ' orang menyukai'); }
+    bh.onclick = function(e){ e.stopPropagation(); if (!uid || sibuk) return;
+      var FV = firebase.firestore.FieldValue, on = !!(obj.suka && obj.suka[uid]), nama = String(P.nama || 'Pengguna').slice(0, 60), d = {};
+      obj.suka = Object.assign({}, obj.suka); if (on) delete obj.suka[uid]; else obj.suka[uid] = nama;
+      d['suka.' + uid] = on ? FV.delete() : nama; sibuk = true; tampil();
+      if (!on) { el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); }, 220); }
+      A.db.collection(koleksi).doc(obj.id).update(d).catch(function(err){ console.warn('suka', err);
+        obj.suka = Object.assign({}, obj.suka); if (on) obj.suka[uid] = nama; else delete obj.suka[uid]; tampil();
+        alert(/permission/i.test(err && (err.code || err.message)) ? 'Belum bisa menyukai — minta admin memperbarui Rules Firestore.' : 'Gagal, periksa internet.'); })
+        .then(function(){ sibuk = false; }); };
+    bn.onclick = function(e){ e.stopPropagation(); var s = obj.suka || {}, L = Object.keys(s).map(function(k){ return s[k]; }).sort();
+      var w = document.createElement('div'); w.className = 'sk-who';
+      w.innerHTML = '<div><b>❤️ Disukai ' + L.length + ' orang</b>' + L.map(function(x){ return '<p>' + String(x).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</p>'; }).join('') + '</div>';
+      w.onclick = function(ev){ if (ev.target === w) w.remove(); }; document.body.appendChild(w); };
+    tampil(); return el;
+  }
+  /* komentar: sub-koleksi {koleksi}/{id}/komentar, jumlah di field nKomen */
+  var cssKom = '.km{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;background:rgba(127,140,160,.12);font:800 13px Nunito,system-ui;color:inherit;padding:6px 12px;cursor:pointer}' +
+    '.km-sh{position:fixed;inset:0;z-index:2147483300;background:rgba(6,12,22,.5);display:flex;align-items:flex-end;justify-content:center}' +
+    '.km-bx{background:#fff;color:#14243A;width:100%;max-width:520px;height:min(78vh,640px);border-radius:20px 20px 0 0;display:flex;flex-direction:column;font:700 14px Nunito,system-ui}' +
+    '@media (min-width:600px){.km-sh{align-items:center}.km-bx{border-radius:20px}}' +
+    '.km-hd{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid #EEE}.km-hd b{flex:1;font:800 18px "Baloo 2",system-ui}' +
+    '.km-hd button{border:0;background:#F1F3F6;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;color:inherit}' +
+    '.km-ls{flex:1;overflow:auto;padding:8px 16px}' +
+    '.km-it{display:flex;gap:10px;padding:9px 0}.km-av{flex:none;width:34px;height:34px;border-radius:50%;background:#F6B92B;color:#1E2A3A;display:grid;place-items:center;font:800 15px "Baloo 2",system-ui;overflow:hidden}.km-av img{width:100%;height:100%;object-fit:cover}' +
+    '.km-tx{flex:1;min-width:0;background:#F3F5F8;border-radius:4px 14px 14px 14px;padding:7px 11px}.km-tx b{font-size:13px}.km-tx small{color:#7A8799;font-size:11.5px;margin-left:6px}.km-tx p{margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word}' +
+    '.km-tx .del{border:0;background:none;color:#C0392B;font:800 11.5px Nunito;cursor:pointer;padding:0;margin-left:6px}' +
+    '.km-kosong{text-align:center;color:#7A8799;padding:30px 10px}' +
+    '.km-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #EEE}' +
+    '.km-in textarea{flex:1;resize:none;height:44px;max-height:110px;border:2px solid #E3E7EC;border-radius:14px;padding:10px 12px;font:700 14px Nunito,system-ui;background:inherit;color:inherit}' +
+    '.km-in button{flex:none;border:0;border-radius:14px;background:#0E7C86;color:#fff;font:800 14px Nunito;padding:0 16px;cursor:pointer}.km-in button:disabled{opacity:.5}' +
+    '@media (prefers-color-scheme: dark){.km-bx{background:#16233A;color:#E9EFF6}.km-hd,.km-in{border-color:rgba(255,255,255,.1)}.km-hd button{background:rgba(255,255,255,.1)}.km-tx{background:rgba(255,255,255,.07)}.km-in textarea{border-color:rgba(255,255,255,.15)}}';
+  var st3 = document.createElement('style'); st3.textContent = cssKom; document.head.appendChild(st3);
+  function escK(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kapan(t){ var d = (Date.now() - t) / 1000; if (d < 60) return 'baru saja'; if (d < 3600) return Math.floor(d / 60) + ' mnt'; if (d < 86400) return Math.floor(d / 3600) + ' jam';
+    if (d < 7 * 86400) return Math.floor(d / 86400) + ' hari'; var x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); }
+  function komentar(A, koleksi, obj, judul){
+    var P = A.cache && A.cache(), admin = !!(P && A.ADMIN_ROLE && A.ADMIN_ROLE[P.role]);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'km';
+    function tampil(){ var k = obj.nKomen || 0; b.innerHTML = '💬 ' + (k ? k : 'Komentar'); b.setAttribute('aria-label', k + ' komentar'); }
+    b.onclick = function(e){ e.stopPropagation(); buka(); };
+    function buka(){
+      var ref = A.db.collection(koleksi).doc(obj.id), kol = ref.collection('komentar'), FV = firebase.firestore.FieldValue, L = [];
+      var sh = document.createElement('div'); sh.className = 'km-sh';
+      sh.innerHTML = '<div class="km-bx" role="dialog" aria-label="Komentar"><div class="km-hd"><b>💬 Komentar</b><button type="button" aria-label="Tutup">✕</button></div>' +
+        '<div class="km-ls"><div class="km-kosong">Memuat…</div></div>' +
+        (P ? '<div class="km-in"><textarea maxlength="500" placeholder="Tulis komentar…" aria-label="Tulis komentar"></textarea><button type="button">Kirim</button></div>' : '') + '</div>';
+      document.body.appendChild(sh);
+      var ls = sh.querySelector('.km-ls'), ta = sh.querySelector('textarea'), kirim = sh.querySelector('.km-in button');
+      var tutup = function(){ sh.remove(); tampil(); };
+      sh.querySelector('.km-hd button').onclick = tutup; sh.onclick = function(ev){ if (ev.target === sh) tutup(); };
+      function daftar(){
+        if (!L.length) { ls.innerHTML = '<div class="km-kosong">Belum ada komentar. Jadilah yang pertama!</div>'; return; }
+        ls.innerHTML = L.map(function(c, i){ var ini = escK((c.nama || '?').trim().charAt(0).toUpperCase());
+          return '<div class="km-it"><span class="km-av">' + (c.foto ? '<img src="' + escK(c.foto) + '" alt="" referrerpolicy="no-referrer">' : ini) + '</span><div class="km-tx"><b>' + escK(c.nama) + '</b><small>' + kapan(c.t || 0) + '</small>' +
+            ((P && (c.uid === P.uid || admin)) ? '<button class="del" data-i="' + i + '">Hapus</button>' : '') + '<p>' + escK(c.teks) + '</p></div></div>'; }).join('');
+        ls.scrollTop = ls.scrollHeight;
+      }
+      ls.onclick = function(ev){ var x = ev.target.closest('.del'); if (!x) return; var c = L[+x.dataset.i]; if (!c || !confirm('Hapus komentar ini?')) return;
+        kol.doc(c.id).delete().then(function(){ L = L.filter(function(y){ return y !== c; }); obj.nKomen = L.length; daftar();
+          return ref.update({ nKomen: FV.increment(-1) }); }).catch(function(err){ console.warn(err); alert('Gagal menghapus komentar.'); }); };
+      kol.orderBy('t').limit(200).get().then(function(snap){ L = snap.docs.map(function(x){ var o = x.data(); o.id = x.id; return o; }); L.sort(function(a, c){ return (a.t || 0) - (c.t || 0); });
+        if ((obj.nKomen || 0) !== L.length) obj.nKomen = L.length; daftar(); })
+        .catch(function(err){ console.warn(err); ls.innerHTML = '<div class="km-kosong">' + (/permission/i.test(err && (err.code || err.message)) ? 'Komentar belum aktif — minta admin memperbarui Rules Firestore.' : 'Gagal memuat komentar.') + '</div>'; });
+      if (kirim) kirim.onclick = function(){
+        var t = ta.value.trim(); if (!t) return; kirim.disabled = true;
+        var foto = (P.foto || ''), c = { uid: P.uid, nama: String(P.nama || 'Pengguna').slice(0, 60), teks: t.slice(0, 500), t: Date.now() };
+        if (foto && foto.length < 60000) c.foto = foto;
+        var d = kol.doc();
+        d.set(c).then(function(){ c.id = d.id; L.push(c); obj.nKomen = L.length; ta.value = ''; daftar(); return ref.update({ nKomen: FV.increment(1) }); })
+          .catch(function(err){ console.warn(err); alert(/permission/i.test(err && (err.code || err.message)) ? 'Komentar belum aktif — minta admin memperbarui Rules Firestore.' : 'Gagal mengirim, periksa internet.'); })
+          .then(function(){ kirim.disabled = false; });
+      };
+      if (ta) ta.onkeydown = function(ev){ if (ev.key === 'Enter' && !ev.shiftKey && !('ontouchstart' in window)) { ev.preventDefault(); kirim.click(); } };
+    }
+    tampil(); return b;
+  }
+  window.ArisaGaleri = { grid: grid, lihat: lihat, src: src, unduh: unduh, img: img, suka: suka, komentar: komentar };
 })();

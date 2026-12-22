@@ -78,7 +78,8 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 .cl.n1{grid-template-columns:1fr}.cl.n1 button{aspect-ratio:4/3}
 .cl.n3 button:first-child{grid-column:1/3;aspect-ratio:16/9}
 .cl button em{position:absolute;inset:0;background:rgba(6,12,22,.55);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo 2',system-ui;font-style:normal}
-.pf{padding:8px 14px 12px;color:var(--mut);font-size:12.5px;display:flex;gap:10px;align-items:center}
+.pf{padding:8px 14px 12px;color:var(--mut);font-size:12.5px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pf .sl{display:flex;gap:6px;flex-wrap:wrap}.pf .sk,.pf .km{color:var(--ink)}.pf .sk.on{color:#D62A47}
 .pf .up{color:var(--teal)}
 .menu{position:absolute;z-index:60;background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;min-width:170px}
 .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;font:800 14px Nunito;color:var(--ink);cursor:pointer}
@@ -95,7 +96,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 </head><body>
 <header class="hd"><div class="in bar">
   <a class="ic" href="../index.html" aria-label="Kembali"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <div style="flex:1;min-width:0"><h1>Dokumentasi <span>Arisa</span></h1><p>🔒 Khusus guru, kepala sekolah &amp; yayasan</p></div>
+  <div style="flex:1;min-width:0"><h1>Dokumentasi <span>Arisa</span></h1><p id="sub">🔒 Khusus warga sekolah IT Arisa</p></div>
 </div></header>
 <main class="wrap">
   <div class="tool">
@@ -112,7 +113,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 <script>
 (function(){
   var A=window.ArisaAkun,G=window.ArisaGaleri,$=function(i){return document.getElementById(i)};
-  var P=A&&A.cache(),STAF=!!(P&&A.STAFF&&A.STAFF[P.role]),ADMIN=!!(P&&A.ADMIN_ROLE&&A.ADMIN_ROLE[P.role]);
+  var P=A&&A.cache(),STAF=!!(P&&A.STAFF&&A.STAFF[P.role]),MURID=!!(P&&P.role==='murid'),ADMIN=!!(P&&A.ADMIN_ROLE&&A.ADMIN_ROLE[P.role]);
   var URL_GS='',POST=[],unitF='',akhir=null,habis=false,HAL=15;
   var UNIT=['Yayasan','TK','SD','SMP'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -123,9 +124,10 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
   function avatar(nama,foto){var i=esc((nama||'?').trim().charAt(0).toUpperCase());return '<span class="av">'+(foto?'<img src="'+esc(foto)+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+i+'\'))">':i)+'</span>'}
   var bolehUbah=function(p){return ADMIN||(STAF&&p.oleh===P.uid)};
   // murid & akun belum disetujui tidak boleh membuka halaman ini (akun.js juga mengalihkan murid ke beranda)
-  if(!A||!A.aktif||!STAF){$('feed').innerHTML='<div class="empty">🔒 Dokumentasi hanya untuk guru, kepala sekolah &amp; yayasan.</div>';$('bPost').classList.add('hide');return}
+  if(!A||!A.aktif||!(STAF||MURID)){$('feed').innerHTML='<div class="empty">🔒 Dokumentasi hanya untuk warga sekolah IT Arisa. Silakan masuk dulu.</div>';$('bPost').classList.add('hide');return}
+  if(MURID)$('bPost').classList.add('hide');   // murid: hanya melihat & menyukai
 
-  $('fUnit').innerHTML=['Semua'].concat(UNIT).concat(['Postingan saya']).map(function(u){return '<button class="chip" data-u="'+(u==='Semua'?'':u)+'" aria-pressed="'+(u==='Semua')+'">'+u+'</button>'}).join('');
+  $('fUnit').innerHTML=['Semua'].concat(UNIT).concat(MURID?[]:['Postingan saya']).map(function(u){return '<button class="chip" data-u="'+(u==='Semua'?'':u)+'" aria-pressed="'+(u==='Semua')+'">'+u+'</button>'}).join('');
   $('fUnit').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;unitF=b.dataset.u;[].forEach.call(this.children,function(c){c.setAttribute('aria-pressed',c===b)});tampil()};
 
   /* ---------- data ---------- */
@@ -160,13 +162,14 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     el.innerHTML='<div class="ph">'+avatar(p.olehNama,p.olehFoto)+'<div class="who"><b>'+esc(p.olehNama||'Guru')+'</b><small>'+esc(p.olehUnit||'')+(p.olehUnit?' · ':'')+lalu(p.dibuatMs||0)+'</small></div>'+(bolehUbah(p)?'<button class="more" aria-label="Pilihan">⋯</button>':'')+'</div>'+
       '<div class="pt"><h3>'+esc(p.judul)+'</h3><div class="meta"><span class="tag">'+esc(p.unit||'Yayasan')+'</span>'+esc(tgl(p.tgl))+'</div>'+(ket?'<p class="'+(ket.length>180?'cut':'')+'">'+esc(ket)+'</p>'+(ket.length>180?'<button class="lagi">Selengkapnya</button>':''):'')+'</div>'+
       '<div class="cl n'+Math.min(F.length,4)+'"></div>'+
-      '<div class="pf">📷 '+F.length+' foto'+(p.n>0?'':' · <span class="up">sedang diunggah…</span>')+'</div>';
+      '<div class="pf"><span class="sl"></span><span>📷 '+F.length+' foto'+(p.n>0?'':' · <span class="up">sedang diunggah…</span>')+'</span></div>';
     var cl=el.querySelector('.cl'),tampak=F.length===3?3:Math.min(F.length,4);
     F.slice(0,tampak).forEach(function(f,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Foto '+(i+1));
       b.appendChild(G.img(f.id,F.length===1||(F.length===3&&!i)?900:500));
       if(i===3&&F.length>4){var m=document.createElement('em');m.textContent='+'+(F.length-4);b.appendChild(m)}
       b.onclick=function(){G.lihat(F,i,{})};cl.appendChild(b)});
     if(!F.length)cl.remove();
+    if(p.n>0){var sl=el.querySelector('.sl');sl.appendChild(G.suka(A,'dokumentasi',p));sl.appendChild(G.komentar(A,'dokumentasi',p))}
     var lg=el.querySelector('.lagi');if(lg)lg.onclick=function(){el.querySelector('.pt p').classList.remove('cut');lg.remove()};
     var mo=el.querySelector('.more');if(mo)mo.onclick=function(e){e.stopPropagation();menu(mo,p)};
     return el;

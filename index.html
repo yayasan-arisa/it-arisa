@@ -123,13 +123,13 @@ const APPS=[
   ['dokumen','Dokumen','Buka Word, Excel, PDF, PowerPoint','#2B5797'],
   ['galeri','Galeri','Foto kegiatan & acara sekolah','#8E44AD'],
   ['pramuka','Pramuka','Siaga & Penggalang · materi, buku panduan, latihan','#7A5A2B'],
-  ['dokumentasi','Dokumentasi','Posting dokumentasi kegiatan · khusus guru','#0E7C86'],
+  ['dokumentasi','Dokumentasi','Foto kegiatan dari para guru · bisa disukai ❤️','#0E7C86'],
   ['aktif','Guru Aktif','Peringkat guru paling aktif tiap bulan','#D68A1E']];
 function badge(k){try{if(k==='bel'){const d=JSON.parse(localStorage.getItem('bel.data')||'{}');return d.auto?'Bel aktif':''}}catch(e){}return ''}
 const AR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 /* akun murid: hanya modul Belajar */
 let murid=false;try{const p=window.ArisaAkun&&ArisaAkun.cache();murid=!!(p&&p.role==='murid')}catch(e){}
-const LIST=murid?APPS.filter(a=>a[0]==='belajar'||a[0]==='pramuka'||a[0]==='galeri'):APPS;
+const LIST=murid?APPS.filter(a=>a[0]==='belajar'||a[0]==='pramuka'||a[0]==='galeri'||a[0]==='dokumentasi'):APPS;
 $('nMod').textContent=LIST.length+' modul';if(murid)document.body.classList.add('murid')
 $('grid').innerHTML=LIST.map(([k,n,d,c])=>{const b=badge(k);return `<a class="app" href="${k}/index.html" style="--c:${c}"><img src="img/${k}.jpg" alt=""><b>${n}</b><small>${d}</small>${b?`<em>${b}</em>`:''}<span class="ar">${AR}</span></a>`}).join('');
 

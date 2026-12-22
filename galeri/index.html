@@ -42,7 +42,8 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
 .ahd h2{font:800 24px/1.15 'Baloo 2',system-ui;margin:0}
 .ahd .meta{color:var(--mut);font-size:13px;margin-top:4px}
 .ahd .ket{margin-top:8px;white-space:pre-wrap}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+#aSuka{display:contents}#aSuka .sk,#aSuka .km{height:44px;font-size:14px}
 .prog{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}
 .prog .b{height:8px;border-radius:99px;background:rgba(127,140,160,.25);overflow:hidden;margin-top:6px}.prog .b i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
 #fotos{margin-top:14px}
@@ -89,6 +90,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
       <div class="ket" id="aKet"></div>
       <div class="acts">
         <button class="btn y hide" id="bUp">+ Tambah foto</button>
+        <span id="aSuka"></span>
         <button class="btn g" id="bShare">Bagikan</button>
         <button class="btn g hide" id="bEdit">Ubah album</button>
         <button class="btn r hide" id="bDelA">Hapus album</button>
@@ -135,7 +137,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     if(!L.length){h.innerHTML='<div class="empty">'+(ALB.length?'Tidak ada album yang cocok.':'Belum ada album.'+(STAF?' Tekan <b>+ Album baru</b> untuk mulai.':''))+'</div>';return}
     L.forEach(function(a){
       var b=document.createElement('button');b.type='button';b.className='al';
-      b.innerHTML='<div class="cv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><em>'+(a.n||0)+' foto</em></div>'+
+      b.innerHTML='<div class="cv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><em>'+(a.n||0)+' foto'+(a.suka&&Object.keys(a.suka).length?' · ❤️ '+Object.keys(a.suka).length:'')+(a.nKomen?' · 💬 '+a.nKomen:'')+'</em></div>'+
         '<div class="tx"><b>'+esc(a.judul)+'</b><small><span class="tag">'+esc(a.unit||'Yayasan')+'</span>'+esc(tgl(a.tgl))+'</small></div>';
       var sp=a.sampul||(a.foto[0]&&a.foto[0].id);if(sp){var im=G.img(sp,600);b.querySelector('.cv').appendChild(im)}
       b.onclick=function(){buka(a.id,true)};
@@ -157,6 +159,7 @@ body{background:var(--bg);color:var(--ink);font:700 15px/1.45 Nunito,system-ui,s
     $('aJudul').textContent=a.judul;
     $('aMeta').innerHTML='<span class="tag">'+esc(a.unit||'Yayasan')+'</span>'+esc(tgl(a.tgl))+' · '+(a.n||0)+' foto'+(a.olehNama?' · dibuat '+esc(a.olehNama):'')+(a.publik?' · <span class="tag" style="background:#E3F5EA;color:#1F6B3A">bisa dilihat orang tua</span>':'');
     $('aKet').textContent=a.ket||'';
+    var sk=$('aSuka');sk.innerHTML='';sk.appendChild(G.suka(A,'galeri',a));sk.appendChild(G.komentar(A,'galeri',a));
     $('bUp').classList.toggle('hide',!STAF);
     $('bEdit').classList.toggle('hide',!bolehUbah(a));
     $('bDelA').classList.toggle('hide',!(ADMIN||(bolehUbah(a)&&!(a.n>0))));

@@ -104,10 +104,10 @@
     });
   }
 
-  /* postingan Dokumentasi terbaru (khusus guru, kepala sekolah & yayasan) — lengkap dengan nama & foto pemosting */
+  /* postingan Dokumentasi terbaru (akun yang masuk: guru, staf & murid; tidak untuk orang luar) — lengkap dengan nama & foto pemosting */
   function fotoDok(A, hari){
     var p = A.cache && A.cache();
-    if (!hari || !p || !A.STAFF || !A.STAFF[p.role]) return Promise.resolve([]);
+    if (!hari || !p || !A.BOLEH || !A.BOLEH[p.role]) return Promise.resolve([]);
     var batas = Date.now() - hari * 864e5;
     return A.db.collection('dokumentasi').where('dibuatMs', '>=', batas).get().then(function(snap){
       var L = [];
@@ -231,10 +231,10 @@
     function apply(d){
       if (!d || !Array.isArray(d.slides)) return;
       var now = Date.now(), gal = (d.gal || []).filter(function(g){ return g.sampai > now; }).map(slideGaleri);   // lewat masa tampil -> hilang
-      // dokumentasi hanya untuk guru/staf yang sedang masuk (bukan murid, bukan akun lain di HP yang sama)
+      // dokumentasi hanya untuk akun yang sedang masuk (bukan orang luar, bukan akun lain di HP yang sama)
       var A = window.ArisaAkun, pc = A && A.cache && A.cache();
       if (!(pc && A.BOLEH && A.BOLEH[pc.role])) gal = gal.filter(function(g){ return /album\.html/.test(g.href); });   // belum masuk: hanya album publik
-      var bolehDok = !!(pc && A.STAFF && A.STAFF[pc.role] && (d.uid || '') === pc.uid);
+      var bolehDok = !!(pc && A.BOLEH && A.BOLEH[pc.role] && (d.uid || '') === pc.uid);
       var dok = bolehDok ? (d.dok || []).filter(function(g){ return g.sampai > now; }).map(slideDok) : [];
       gal = dok.concat(gal).sort(function(a, b){ return (b.t || 0) - (a.t || 0); });
       var s = d.ver + '|' + d.slides.length + '|' + d.bawaan + '|' + gal.map(function(g){ return g.id + g.img; }).join(','); if (s === sig) return; sig = s;

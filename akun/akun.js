@@ -66,10 +66,10 @@
   if (PAGE !== 'akun') {
     var c0 = cache();
     if (!c0 || !BOLEH[c0.role]) { toLogin(); return; }
-    // akun murid hanya boleh membuka beranda, Belajar, Pramuka & Galeri (melihat saja)
+    // akun murid hanya boleh membuka beranda, Belajar, Pramuka, Galeri & Dokumentasi (melihat saja) (melihat saja)
     if (c0.role === 'murid') {
       var rel0 = location.href.split(/[?#]/)[0].slice(ROOT.length);
-      if (rel0 && rel0 !== 'index.html' && !/^(belajar|pramuka|galeri)\//.test(rel0)) {
+      if (rel0 && rel0 !== 'index.html' && !/^(belajar|pramuka|galeri|dokumentasi)\//.test(rel0)) {
         document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'index.html'); return;
       }
     }
