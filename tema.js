@@ -29,8 +29,8 @@
     '@media (max-width:600px){.tema-bulan{left:auto;right:42%;width:26px;height:26px;box-shadow:7px -4px 0 0 #F8E6A6}.tema-msg{font-size:11.5px}}' +
     '.tema-salju{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}' +
     '.tema-timbun{position:absolute;left:0;right:0;bottom:-1px;height:26px;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 26%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 14 Q25 2 50 12 T100 10 T150 13 T200 8 T250 12 T300 9 T350 13 T400 10 V26 H0Z%27 fill=%27%23F4F8FD%27/%3E%3C/svg%3E") bottom/100% 100% no-repeat}' +
-    'body.tema .app::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 13%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 0 H200 V5 Q190 12 178 7 T150 8 T120 6 T95 10 T70 6 T45 9 T22 6 T0 9Z%27 fill=%27%23DCEBFA%27/%3E%3C/svg%3E") top/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,120,170,.25))}' +
-    '@media (prefers-color-scheme: dark){body.tema .app::before{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}}' +
+    'body.tema .pin::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 13%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 0 H200 V5 Q190 12 178 7 T150 8 T120 6 T95 10 T70 6 T45 9 T22 6 T0 9Z%27 fill=%27%23DCEBFA%27/%3E%3C/svg%3E") top/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(80,120,170,.25))}' +
+    '@media (prefers-color-scheme: dark){body.tema .pin::before{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}}' +
     '.tema-salju.belakang{z-index:0}' +
     '.tema-bulan.tetap{position:fixed;left:auto;right:18%;top:calc(18px + env(safe-area-inset-top,0px));width:40px;height:40px;box-shadow:11px -6px 0 0 #F8E6A6}' +
     '.tema-timbun.tetap{position:fixed;height:46px;bottom:0;z-index:0;opacity:.95}' +
