@@ -101,14 +101,14 @@
     '.sk-who b{display:block;font:800 18px "Baloo 2",system-ui;margin-bottom:8px}.sk-who p{margin:0;padding:7px 0;border-bottom:1px solid #EEE}' +
     '@media (prefers-color-scheme: dark){.sk-who div{background:#16233A;color:#E9EFF6}.sk-who p{border-color:rgba(255,255,255,.1)}}';
   var st2 = document.createElement('style'); st2.textContent = cssSuka; document.head.appendChild(st2);
-  function suka(A, koleksi, obj){
+  function suka(A, koleksi, obj, ubah){
     var P = A.cache && A.cache(), uid = P && P.uid, el = document.createElement('span'); el.className = 'sk';
     el.innerHTML = '<button type="button" class="h"><i></i><span>Suka</span></button><button type="button" class="n"></button>';
     var bh = el.querySelector('.h'), bn = el.querySelector('.n'), sibuk = false;
     function n(){ return Object.keys(obj.suka || {}).length; }
     function tampil(){ var on = !!(uid && obj.suka && obj.suka[uid]), k = n();
       el.classList.toggle('on', on); bh.querySelector('i').textContent = on ? '❤️' : '🤍'; bh.setAttribute('aria-pressed', String(on));
-      bh.setAttribute('aria-label', on ? 'Batal suka' : 'Suka'); bn.textContent = k ? String(k) : ''; bn.hidden = !k; bn.setAttribute('aria-label', k + ' orang menyukai'); }
+      bh.setAttribute('aria-label', on ? 'Batal suka' : 'Suka'); bn.textContent = k ? String(k) : ''; bn.hidden = !k; bn.setAttribute('aria-label', k + ' orang menyukai'); if (ubah) ubah(); }
     bh.onclick = function(e){ e.stopPropagation(); if (!uid || sibuk) return;
       var FV = firebase.firestore.FieldValue, on = !!(obj.suka && obj.suka[uid]), nama = String(P.nama || 'Pengguna').slice(0, 60), d = {};
       obj.suka = Object.assign({}, obj.suka); if (on) delete obj.suka[uid]; else obj.suka[uid] = nama;
@@ -144,10 +144,10 @@
   function escK(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function kapan(t){ var d = (Date.now() - t) / 1000; if (d < 60) return 'baru saja'; if (d < 3600) return Math.floor(d / 60) + ' mnt'; if (d < 86400) return Math.floor(d / 3600) + ' jam';
     if (d < 7 * 86400) return Math.floor(d / 86400) + ' hari'; var x = new Date(t); return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); }
-  function komentar(A, koleksi, obj, judul){
+  function komentar(A, koleksi, obj, ubah){
     var P = A.cache && A.cache(), admin = !!(P && A.ADMIN_ROLE && A.ADMIN_ROLE[P.role]);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'km';
-    function tampil(){ var k = obj.nKomen || 0; b.innerHTML = '💬 ' + (k ? k : 'Komentar'); b.setAttribute('aria-label', k + ' komentar'); }
+    function tampil(){ var k = obj.nKomen || 0; b.innerHTML = '💬 ' + (k && !ubah ? k : 'Komentar'); b.setAttribute('aria-label', k + ' komentar'); if (ubah) ubah(); }
     b.onclick = function(e){ e.stopPropagation(); buka(); };
     function buka(){
       var ref = A.db.collection(koleksi).doc(obj.id), kol = ref.collection('komentar'), FV = firebase.firestore.FieldValue, L = [];
