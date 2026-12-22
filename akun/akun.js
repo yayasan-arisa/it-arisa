@@ -69,7 +69,7 @@
     // akun murid hanya boleh membuka beranda, Belajar, Pramuka, Galeri & Dokumentasi (melihat saja) (melihat saja)
     if (c0.role === 'murid') {
       var rel0 = location.href.split(/[?#]/)[0].slice(ROOT.length);
-      if (rel0 && rel0 !== 'index.html' && !/^(belajar|pramuka|galeri|dokumentasi)\//.test(rel0)) {
+      if (rel0 && rel0 !== 'index.html' && !/^(belajar|pramuka|galeri|dokumentasi)\/|^aktif\/murid\.html$/.test(rel0)) {
         document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'index.html'); return;
       }
     }
@@ -295,7 +295,7 @@
     flushing = true;
     return A.firebase().then(function(){
       if (!A.auth.currentUser || A.auth.currentUser.uid !== p.uid) return;
-      var b = A.db.batch(), b2 = null, col = A.db.collection('pemakaian'), done = ids.slice(0, 400);
+      var b = A.db.batch(), b2 = null, fotoBaruM = '', col = A.db.collection('pemakaian'), done = ids.slice(0, 400);
       if (p.role === 'murid') {   // murid banyak: digabung jadi 1 catatan per hari per modul (hemat ruang & kuota)
         var g = {};
         done.forEach(function(id){ var r = q[id], key = r.tgl + '_' + r.modul.replace(/\W/g, '');
@@ -310,6 +310,18 @@
             tgl: r.tgl, hari: r.hari, bulan: r.tgl.slice(0, 7), perangkat: r.perangkat, gabung: true };
           if (o.bagian.length) d.bagian = FV.arrayUnion.apply(FV, o.bagian);
           b.set(col.doc(p.uid + '_' + key), d, { merge: true });
+        });
+        // ringkasan bulanan per murid (untuk "Murid paling aktif"): 1 dokumen per murid per bulan
+        var kls = p.kelas ? ((+p.tingkat > 0 ? 'Kelas ' : '') + p.kelas) : '', stm = {}; b2 = A.db.batch();
+        done.forEach(function(id){ var r = q[id], bl = r.tgl.slice(0, 7), o = stm[bl] || (stm[bl] = { total: 0, m: {} });
+          o.total += r.detik; o.m[r.modul] = (o.m[r.modul] || 0) + r.detik; });
+        var fotoM = rawGet('arisa.use.foto') || '';
+        Object.keys(stm).forEach(function(bl){ var o = stm[bl], m = {};
+          Object.keys(o.m).forEach(function(k){ m[k] = FV.increment(o.m[k]); });
+          var d = { uid: p.uid, nama: p.nama, unit: p.unit || '', kelas: kls, bulan: bl, total: FV.increment(o.total), m: m, upd: Date.now() };
+          var fk = bl + '|' + (p.foto || '');
+          if (fk !== fotoM) { d.foto = (p.foto || '').length < 60000 ? (p.foto || '') : ''; fotoBaruM = fk; }
+          b2.set(A.db.collection('statmurid').doc(p.uid + '_' + bl), d, { merge: true });
         });
         var bt = tglLokal(Date.now() - 3 * 86400000);   // ingatan jam mulai harian cukup 3 hari
         Object.keys(hariK).forEach(function(k){ if (k.slice(0, 10) < bt) delete hariK[k]; });
@@ -339,7 +351,7 @@
         done.forEach(function(id){ if (q2[id] && q2[id].detik === q[id].detik) delete q2[id]; });
         jset(USE_Q, q2);
         // statistik terpisah: kalau gagal (mis. aturan lama), catatan pemakaian tetap tersimpan
-        if (b2) return b2.commit().then(function(){ if (fotoBaru) rawSet('arisa.use.foto', fotoBaru); }, function(e){ console.warn('statistik', e); });
+        if (b2) return b2.commit().then(function(){ if (fotoBaru || fotoBaruM) rawSet('arisa.use.foto', fotoBaru || fotoBaruM); }, function(e){ console.warn('statistik', e); });
       });
     }).catch(function(e){ console.warn('catatan pemakaian tertunda', e); })
       .then(function(){ flushing = false; });
@@ -381,6 +393,27 @@
         return r;
       });
     }).catch(function(e){ console.warn('teraktif', e); return c; });
+  };
+
+  /* "Murid paling aktif" bulan ini: dibaca dari statmurid/{uid_bulan}, disimpan di HP 30 menit */
+  A.muridAktif = function(paksa, bulan){
+    var p = cache(); if (!p || !BOLEH[p.role]) return Promise.resolve(null);
+    var kini = tglLokal(Date.now()).slice(0, 7), bl = bulan || kini, c = bl === kini ? jget('arisa.use.mtop', null) : null;
+    if (!paksa && c && c.bulan === bl && Date.now() - c.t < 30 * 60000) return Promise.resolve(c);
+    if (!navigator.onLine) return Promise.resolve(c);
+    return A.firebase().then(function(){ return A.user(); }).then(function(u){
+      if (!u) return c;
+      return A.db.collection('statmurid').where('bulan', '==', bl).get().then(function(snap){
+        var L = snap.docs.map(function(x){ return x.data(); }).filter(function(d){ return (d.total || 0) >= 60 && /^Murid /.test(d.unit || ''); })
+          .sort(function(a, b){ return b.total - a.total; }).map(function(d){
+            var m = d.m || {}, k = Object.keys(m).filter(function(x){ return m[x] > 0; }).sort(function(a, b){ return m[b] - m[a]; });
+            return { uid: d.uid, nama: d.nama || '', unit: d.unit || '', kelas: d.kelas || '', foto: d.foto || '', total: d.total, mod: k.map(function(x){ return [x, m[x]]; }) };
+          });
+        var r = { bulan: bl, t: Date.now(), list: L };
+        if (bl === kini) jset('arisa.use.mtop', { bulan: bl, t: r.t, n: L.length, list: L.slice(0, 10).map(function(g, i){ return i ? { uid: g.uid, nama: g.nama, unit: g.unit, kelas: g.kelas, foto: /^https?:/.test(g.foto) ? g.foto : '', total: g.total, mod: g.mod.slice(0, 3) } : g; }) });
+        return r;
+      });
+    }).catch(function(e){ console.warn('murid aktif', e); return c; });
   };
 
   if (PAGE === 'akun') return;

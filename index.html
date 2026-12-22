@@ -69,6 +69,8 @@ a{color:inherit;text-decoration:none}
 .tops{margin-top:22px}
 .tops .sec{margin-top:0}
 .top5{display:grid;grid-template-columns:1fr;gap:10px;max-width:620px}
+.gr.gm{border-color:rgba(46,158,91,.5);background:linear-gradient(135deg,rgba(46,158,91,.13),var(--card) 60%)}
+.gr.gm .pp{background:#7ED7A0}
 .sec .lk{color:var(--navy2);font-weight:800;font-size:13px}
 @media (prefers-color-scheme: dark){.sec .lk{color:var(--gold)}}
 .gr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);border:1px solid var(--line);min-width:0}
@@ -104,6 +106,10 @@ body.murid .grid{grid-template-columns:repeat(2,1fr);max-width:620px}
   <section class="tops" id="topW" hidden aria-label="Guru paling aktif">
     <div class="sec"><h2>🏆 Guru paling aktif</h2><a href="aktif/index.html" class="lk">Lihat semua ›</a></div>
     <div class="top5" id="top5"></div><span id="topBl" hidden></span>
+  </section>
+  <section class="tops" id="mtopW" hidden aria-label="Murid paling aktif">
+    <div class="sec"><h2>🌟 Murid paling aktif</h2><a href="aktif/murid.html" class="lk">Lihat semua ›</a></div>
+    <div class="top5" id="mtop5"></div>
   </section>
   <div class="sec"><h2>Aplikasi</h2><span id="nMod">7 modul</span></div>
   <div class="grid" id="grid"></div>
@@ -156,6 +162,18 @@ function tampilTop(r){
   $('topW').hidden=false}
 if(!murid&&window.ArisaAkun&&ArisaAkun.teraktif){try{tampilTop(JSON.parse(localStorage.getItem('arisa.use.top3')||'null'))}catch(e){}
   setTimeout(()=>ArisaAkun.teraktif().then(tampilTop),1200)}
+
+/* murid paling aktif bulan ini (semua akun bisa melihat): beranda juara 1, daftar lengkap di aktif/murid.html */
+function tampilMurid(r){
+  const g=r&&r.list&&r.list[0];if(!g){$('mtopW').hidden=true;return}
+  const ini=esc((g.nama||'?').trim().charAt(0).toUpperCase()),utama=g.mod[0];
+  const pp=g.foto?`<img src="${esc(g.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;
+  $('mtop5').innerHTML=`<a class="gr g1 gm" href="aktif/murid.html"><span class="rk">🥇</span><span class="pp">${pp}</span><div class="tx"><b>${esc(g.nama)}</b><small>${esc(g.kelas||g.unit)}${g.kelas&&g.unit?' · '+esc(g.unit.replace('Murid ','')):''}</small>`+
+    (utama?`<div class="ps">Paling sering pakai <b style="color:${WARNA[utama[0]]||'inherit'}">${esc(utama[0])}</b></div>`:'')+
+    `<div class="ch">${g.mod.slice(0,3).map(x=>`<span style="--c:${WARNA[x[0]]||'#5E6F86'}">${esc(x[0])} ${lama(x[1])}</span>`).join('')}</div></div><div class="tm">${lama(g.total)}<small>bulan ini</small></div></a>`;
+  $('mtopW').hidden=false}
+if(window.ArisaAkun&&ArisaAkun.muridAktif){try{tampilMurid(JSON.parse(localStorage.getItem('arisa.use.mtop')||'null'))}catch(e){}
+  setTimeout(()=>ArisaAkun.muridAktif().then(tampilMurid),1500)}
 
 /* slider gambar dari admin (akun/banner.js) */
 if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:!murid});
