@@ -65,5 +65,26 @@
     var mo=el.querySelector('.more');if(mo)mo.onclick=function(e){e.stopPropagation();menu(mo,p)};
     return el;
   }
-  window.ArisaKartu={kartu:kartu,avatar:avatar,esc:esc,tgl:tgl,lalu:lalu};
+  /* Posting murid langsung tayang dengan foto di Firestore (kiriman/{uid_0..2}, status "tayang").
+     Setiap kali guru membuka aplikasi, fotonya dipindahkan ke Google Drive lalu kiriman sementaranya dihapus. */
+  function hapusKiriman(A,b,id){var r=A.db.collection('kiriman').doc(id);for(var i=0;i<4;i++)b.delete(r.collection('foto').doc(String(i)));b.delete(r)}
+  function pindah(A,url,selesai){
+    var P=A.cache(),db=A.db;if(!url||!P||!A.STAFF[P.role])return Promise.resolve();
+    return db.collection('kiriman').where('status','==','tayang').get().then(function(s){
+      return s.docs.reduce(function(pr,x){return pr.then(function(){
+        var k=x.data(),rk=db.collection('kiriman').doc(x.id),rp=db.collection('dokumentasi').doc(k.post),H=[];
+        return rp.get().then(function(d){
+          if(!d.exists||d.data().kir!==x.id){var b=db.batch();hapusKiriman(A,b,x.id);return b.commit()}
+          return rk.collection('foto').get().then(function(fs){
+            return fs.docs.reduce(function(q,f){return q.then(function(){var o=f.data();return A.gs(url,{aksi:'unggah',album:'dok_'+k.post,judul:'Dokumentasi - '+k.judul,nama:'murid-'+(+f.id+1)+'.jpg',mime:'image/jpeg',data:o.data}).then(function(j){H.push({id:j.id,w:o.w,h:o.h,t:Date.now()})})})},Promise.resolve())
+          }).then(function(){if(!H.length)throw new Error('foto kosong');
+            // transaksi: jangan sampai dua guru memindahkan kiriman yang sama
+            return db.runTransaction(function(t){return t.get(rp).then(function(a){return t.get(rk).then(function(c){
+              if(!a.exists||a.data().kir!==x.id||!c.exists||c.data().post!==k.post)throw new Error('sudah dipindahkan');
+              t.update(rp,{foto:H,n:H.length,kir:'',upd:Date.now()});hapusKiriman(A,t,x.id)})})});
+          }).then(function(){if(selesai)selesai(k.post,H)})
+        }).catch(function(e){console.warn('pindah foto murid',e);H.forEach(function(h){A.gs(url,{aksi:'hapus',id:h.id}).catch(function(){})})})})},Promise.resolve());
+    }).catch(function(e){console.warn('kiriman tayang',e)});
+  }
+  window.ArisaKartu={pindah:pindah,hapusKiriman:hapusKiriman,kartu:kartu,avatar:avatar,esc:esc,tgl:tgl,lalu:lalu};
 })();

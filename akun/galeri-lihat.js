@@ -27,11 +27,19 @@
   function src(id, w){ return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 400); }
   function cadangan(id, w){ return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + (w || 400); }
   function unduh(id){ return 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id); }
+  /* foto posting murid yang belum dipindahkan ke Drive: id "kiriman:<uid>_<0..2>:<0..3>" (isi di Firestore) */
+  var FS = /^kiriman:([^:\/]+_[0-2]):([0-3])$/, simpan = {};
+  function sementara(id){
+    var m = FS.exec(id), A = window.ArisaAkun;
+    return simpan[id] || (simpan[id] = A.db.collection('kiriman').doc(m[1]).collection('foto').doc(m[2]).get().then(function(s){
+      if (!s.exists) throw new Error('foto sudah dipindahkan'); return 'data:image/jpeg;base64,' + s.data().data; }).catch(function(e){ delete simpan[id]; throw e; }));
+  }
   function img(id, w, cls){
     var i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.referrerPolicy = 'no-referrer';
     if (cls) i.className = cls;
     i.onload = function(){ i.classList.add('ok'); };
     i.onerror = function(){ if (!i.dataset.c) { i.dataset.c = 1; i.src = cadangan(id, w); } };
+    if (FS.test(id)) { i.onerror = null; i.loading = 'eager'; sementara(id).then(function(d){ i.src = d; }, function(e){ console.warn('foto kiriman', e); }); return i; }
     i.src = src(id, w); return i;
   }
   var SVG = {
@@ -71,7 +79,7 @@
       if (cur) cur.remove();
       cur = img(f.id, 1600); cur.loading = 'eager'; cur.draggable = false; stg.insertBefore(cur, stg.firstChild.nextSibling);
       box.querySelector('.gl-n').textContent = (i + 1) + ' / ' + fotos.length;
-      box.querySelector('[data-k="d"]').href = unduh(f.id);
+      var dl = box.querySelector('[data-k="d"]'); dl.href = unduh(f.id); dl.style.visibility = FS.test(f.id) ? 'hidden' : '';
       box.querySelector('.gl-tx').textContent = f.nm ? 'Diunggah oleh ' + f.nm : '';
       var ext = box.querySelector('.gl-ext'); ext.innerHTML = '';
       if (opt.aksi) (opt.aksi(f, i, { tutup: tutup, segarkan: function(){ tampil(i); } }) || []).forEach(function(e){ ext.appendChild(e); });

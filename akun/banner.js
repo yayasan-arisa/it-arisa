@@ -112,7 +112,7 @@
     return A.db.collection('dokumentasi').where('dibuatMs', '>=', batas).get().then(function(snap){
       var L = [];
       snap.docs.forEach(function(x){
-        var a = x.data(), f = (a.foto || [])[0]; if (!f || !f.id) return;
+        var a = x.data(), f = (a.foto || [])[0]; if (!f || !f.id || /^kiriman:/.test(f.id)) return;   // foto murid ikut banner setelah pindah ke Drive
         var foto = a.olehFoto || '';
         L.push({ id: 'd_' + x.id, post: x.id, foto: f.id, judul: a.judul || 'Dokumentasi', ket: a.ket || '', tgl: a.tgl || '', n: (a.foto || []).length,
           oleh: a.olehNama || '', olehFoto: foto.length < 60000 ? foto : '', t: a.dibuatMs || 0, sampai: (a.dibuatMs || 0) + hari * 864e5 });

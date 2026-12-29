@@ -195,7 +195,8 @@ if(window.ArisaBanner)ArisaBanner.mount($('bz'),{link:!murid});
     return A.db.collection('dokumentasi').orderBy('dibuatMs','desc').limit(10).get()}).then(s=>{
     const L=s.docs.map(x=>Object.assign(x.data(),{id:x.id})).filter(p=>p.n>0).sort((a,b)=>b.dibuatMs-a.dibuatMs);
     $('feed').innerHTML=L.length?'':'<div class="kosong">Belum ada kegiatan. Jadilah yang pertama membagikan! 📷</div>';
-    L.forEach(p=>{p.foto=p.foto||[];$('feed').appendChild(K.kartu(A,p))})})
+    L.forEach(p=>{p.foto=p.foto||[];$('feed').appendChild(K.kartu(A,p))});
+    if(A.STAFF[P.role])A.db.collection('pengaturan').doc('galeri').get().then(x=>K.pindah(A,x.exists&&x.data().url)).catch(()=>{})})
   .catch(e=>{console.warn('linimasa',e);$('feed').innerHTML='<div class="kosong">'+(navigator.onLine?'Kegiatan belum bisa dimuat.':'Tidak ada internet.')+'</div>'});
 })();
 
