@@ -425,6 +425,7 @@
     var NAMA = { aktif: 'Guru Aktif', belajar: 'Belajar', bel: 'Bel Sekolah', absen: 'Absen Guru', timestamp: 'Timestamp', scanner: 'Scanner', dokumen: 'Dokumen', galeri: 'Galeri', pramuka: 'Pramuka', dokumentasi: 'Dokumentasi' };
     var modul = NAMA[seg]; if (!modul) return;
     var bagian = rel.indexOf('/') > 0 ? rel.slice(seg.length + 1).replace(/\.html$/, '').replace(/^index$/, '') : '';
+    if (bagian === 'latih') { var qs = /[?&]m=(pai|ing|ipa)&j=(tk|sd|smp)\b/.exec(location.search); bagian = qs ? qs[1] + '-' + qs[2] : ''; }
     var IDLE = 5 * 60000, GAP = 3 * 60000, cur = null, tick = 0, lastAct = Date.now(), lastTick = 0;
     function simpan(){ if (cur) jset(USE_C, cur); }
     function tutup(c){ if (!c) return; antre({ id: c.id, modul: c.modul, bagian: c.bagian, mulai: c.mulai, selesai: c.last,

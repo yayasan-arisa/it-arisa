@@ -285,7 +285,7 @@ a.nm{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d4e3;t
   $('gUnit').innerHTML+=A.UNIT.map(function(x){return '<option>'+x+'</option>'}).join('');
   /* ---------------- pemakaian modul ---------------- */
   var PK=null,MODUL=['Belajar','Timestamp','Absen Guru','Bel Sekolah','Scanner','Dokumen'];
-  var BAG={tk:'Matematika TK',sd:'Matematika SD',smp:'Matematika SMP','bi-tk':'B. Indonesia TK','bi-sd':'B. Indonesia SD','bi-smp':'B. Indonesia SMP'};
+  var BAG={tk:'Matematika TK',sd:'Matematika SD',smp:'Matematika SMP','bi-tk':'B. Indonesia TK','bi-sd':'B. Indonesia SD','bi-smp':'B. Indonesia SMP','pai-tk':'P. Islam TK','pai-sd':'P. Islam SD','pai-smp':'P. Islam SMP','ing-tk':'B. Inggris TK','ing-sd':'B. Inggris SD','ing-smp':'B. Inggris SMP','ipa-tk':'IPA TK','ipa-sd':'IPAS SD','ipa-smp':'IPA SMP'};
   function menit(dt){return Math.round(dt/60)}
   function durasi(dt){var m=Math.round(dt/60);if(m<1)return'<1 menit';if(m<60)return m+' menit';return Math.floor(m/60)+' jam '+(m%60)+' menit'}
   function jamStr(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')}

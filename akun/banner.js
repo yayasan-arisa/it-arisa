@@ -10,7 +10,7 @@
     { def: 1, judul: 'Selamat datang di IT Arisa', ket: 'Aplikasi sekolah TK, SD & SMP IT Arisa — semua kebutuhan guru dalam satu tempat.', art: 'img/logo.png', logo: 1, g: 'linear-gradient(135deg,#1E3A5F,#2E5E94 60%,#3B7BC0)' },
     { def: 1, judul: 'Absen guru tercatat otomatis', ket: 'Kirim izin lewat WhatsApp, rekap bulanan langsung siap untuk kepala sekolah.', art: 'img/absen.jpg', link: 'absen', g: 'linear-gradient(135deg,#0F6B3A,#1F8A4C 55%,#3DB36D)' },
     { def: 1, judul: 'Foto & video bercap waktu', ket: 'Timestamp menambahkan tanggal, jam, lokasi, dan peta ke setiap dokumentasi kegiatan.', art: 'img/timestamp.jpg', link: 'timestamp', g: 'linear-gradient(135deg,#B8610A,#E58A12 55%,#F6B92B)' },
-    { def: 1, judul: 'Belajar sambil bermain', ket: 'Matematika & Bahasa Indonesia untuk TK, SD, SMP — lengkap dengan mode versus.', art: 'img/belajar.jpg', link: 'belajar', g: 'linear-gradient(135deg,#5B2A86,#7B3FB5 55%,#2E7DD7)' }];
+    { def: 1, judul: 'Belajar sambil bermain', ket: 'Matematika, B. Indonesia, Pelajaran Islam, B. Inggris, dan IPA untuk TK, SD, SMP.', art: 'img/belajar.jpg', link: 'belajar', g: 'linear-gradient(135deg,#5B2A86,#7B3FB5 55%,#2E7DD7)' }];
   var AR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   var CSS = '' +
     '.bz{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(10,22,40,.28);aspect-ratio:16/9;width:100%;background:#16304F;touch-action:pan-y;user-select:none;-webkit-user-select:none;max-height:var(--bz-max,none)}' +
